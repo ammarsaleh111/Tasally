@@ -2,15 +2,18 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useId, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import { useTheme } from './ThemeProviderNew';
 import AuthButton from './AuthButton';
-import InstallAppHeaderButton from './InstallAppHeaderButton';
 import { logout, useAppSession } from '@/utils/sessionManager';
 
 export default function SiteHeader() {
   const { appearance, toggleAppearance } = useTheme();
   const session = useAppSession();
+  const pathname = usePathname();
+  const menuId = useId();
+  const menuButton = useRef(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -30,12 +33,20 @@ export default function SiteHeader() {
     { href: '/games', label: 'Games', icon: '🎮' },
     { href: '/profile', label: 'Profile', icon: '👤' },
     { href: '/themes', label: 'Themes', icon: '🎭' },
+    { href: '/premium', label: 'Premium', icon: '✦' },
     { href: '/leaderboard', label: 'Leaderboard', icon: '🏆' },
   ];
 
   return (
     <>
-      <nav 
+      <nav
+        aria-label="Main"
+        onKeyDown={event => {
+          if (event.key === 'Escape' && isMobileMenuOpen) {
+            setIsMobileMenuOpen(false);
+            menuButton.current?.focus();
+          }
+        }}
         className={`
           w-full sticky top-0 z-50
           transition-all duration-300 ease-out
@@ -62,23 +73,25 @@ export default function SiteHeader() {
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-1">
+            <div className="hidden lg:flex items-center gap-1">
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={pathname === link.href ? "page" : undefined}
                   className="
                     px-3 py-2 rounded-lg
                     text-sm font-medium
                     text-[hsl(var(--muted-foreground))]
                     hover:text-[hsl(var(--foreground))]
                     hover:bg-[hsl(var(--surface-hover))]
+                    aria-[current=page]:bg-[hsl(var(--surface-hover))] aria-[current=page]:text-[hsl(var(--foreground))]
                     transition-all duration-200
                     focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]
                     flex items-center gap-2
                   "
                 >
-                  <span className="text-base">{link.icon}</span>
+                  <span className="text-base" aria-hidden="true">{link.icon}</span>
                   <span>{link.label}</span>
                 </Link>
               ))}
@@ -147,9 +160,10 @@ export default function SiteHeader() {
 
               {/* Mobile Menu Button */}
               <button
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                ref={menuButton}
+                onClick={() => setIsMobileMenuOpen(open => !open)}
                 className="
-                  md:hidden p-2.5 rounded-lg
+                  lg:hidden p-2.5 rounded-lg
                   text-[hsl(var(--muted-foreground))]
                   hover:text-[hsl(var(--foreground))]
                   hover:bg-[hsl(var(--surface-hover))]
@@ -158,6 +172,7 @@ export default function SiteHeader() {
                 "
                 aria-label="Toggle menu"
                 aria-expanded={isMobileMenuOpen}
+                aria-controls={menuId}
               >
                 {isMobileMenuOpen ? (
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -177,17 +192,13 @@ export default function SiteHeader() {
         </div>
 
         {/* Mobile Menu */}
-        <div
-          className={`
-            md:hidden overflow-hidden transition-all duration-300 ease-out
-            ${isMobileMenuOpen ? 'max-h-80 opacity-100' : 'max-h-0 opacity-0'}
-          `}
-        >
+        <div id={menuId} hidden={!isMobileMenuOpen} className="lg:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto">
           <div className="px-4 py-3 space-y-1 border-t border-[hsl(var(--border))] bg-[hsl(var(--background))]">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={pathname === link.href ? "page" : undefined}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="
                   flex items-center gap-3 px-4 py-3 rounded-xl
@@ -198,7 +209,7 @@ export default function SiteHeader() {
                   transition-colors duration-200
                 "
               >
-                <span className="text-xl">{link.icon}</span>
+                <span className="text-xl" aria-hidden="true">{link.icon}</span>
                 <span>{link.label}</span>
               </Link>
             ))}
@@ -214,7 +225,7 @@ export default function SiteHeader() {
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
         <div 
-          className="fixed inset-0 bg-black/20 z-40 md:hidden"
+          className="fixed inset-0 bg-black/20 z-40 lg:hidden"
           onClick={() => setIsMobileMenuOpen(false)}
           aria-hidden="true"
         />

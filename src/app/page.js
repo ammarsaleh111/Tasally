@@ -24,14 +24,14 @@ export const metadata = {
   openGraph: {
     title: "Tasally (تسالي) — Daily Wordle, Connections & Mini Crossword Games",
     description:
-      "Play free daily puzzle games on Tasally including Wordle, Connections, Mini Crossword, Numbers, and Trivia.",
+      "Play six free daily puzzles. Tasally Premium adds private groups, Mini Crossword, Strands and Spelling Bee.",
     url: absoluteUrl("/"),
   },
   twitter: {
     card: "summary_large_image",
     title: "Tasally (تسالي) — Daily Wordle, Connections & Mini Crossword Games",
     description:
-      "Play free daily puzzle games on Tasally including Wordle, Connections, Mini Crossword, Numbers, and Trivia.",
+      "Play six free daily puzzles. Tasally Premium adds private groups, Mini Crossword, Strands and Spelling Bee.",
   },
 };
 
