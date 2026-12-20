@@ -237,6 +237,7 @@ export default function CombinationsPage() {
 
 <main className="flex-1 overflow-y-auto scrollbar-hide">
   <div className="flex flex-col items-center px-4 py-6 max-w-2xl mx-auto w-full min-h-full">
+        {puzzle.story && <p className="mb-4 text-center">{puzzle.story}</p>}
         {/* Mode selector */}
         <div className="flex gap-2 mb-4">
           <button

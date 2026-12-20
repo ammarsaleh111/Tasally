@@ -31,7 +31,14 @@ export async function GET() {
     })
     .from(identities);
 
+  const [billing] = await db.execute(sql`
+    SELECT COUNT(DISTINCT o.user_id) FILTER (WHERE NOT p.reversed AND p.paid_until > now())::int AS paid_members,
+      (COALESCE(SUM(3300 - p.refunded_cents) FILTER (WHERE p.paid_at >= now() - interval '30 days'), 0) / 100.0) AS sales_egp
+    FROM billing_payments p JOIN billing_orders o ON o.id=p.order_id
+  `);
   const response = NextResponse.json({
+    paidMembers: billing.paid_members,
+    salesEgp: billing.sales_egp,
     totalUsers: counts.totalUsers,
     totalGuests: counts.totalGuests,
     totalRegistered: counts.totalRegistered,

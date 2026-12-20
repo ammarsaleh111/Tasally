@@ -1,19 +1,19 @@
 {
   "2027-01-01": [
     {
-      "question": "What decimal number does the Roman numeral \"CLXXIII\" represent?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Beni Suef to Sohag?",
+      "answer": "South",
       "options": [
-        "173",
-        "169",
-        "183",
-        "178"
+        "South",
+        "West",
+        "North",
+        "East"
       ],
-      "answer": "173",
       "correctIndex": 0,
-      "category": "Math & Logic",
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Roman Numeral System"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is 49 × 17?",
@@ -153,19 +153,19 @@
   ],
   "2027-01-02": [
     {
-      "question": "Which chemical element has the symbol \"Hf\"?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Qena to Edfu?",
+      "answer": "South",
       "options": [
-        "Copper",
-        "Titanium",
-        "Plutonium",
-        "Hafnium"
+        "West",
+        "North",
+        "East",
+        "South"
       ],
-      "answer": "Hafnium",
       "correctIndex": 3,
-      "category": "Science",
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "IUPAC Periodic Table"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "In which continent is Japan primarily located?",
@@ -305,19 +305,19 @@
   ],
   "2027-01-03": [
     {
-      "question": "What decimal number does the Roman numeral \"DLXIX\" represent?",
+      "question": "Which instrument did the Egyptian musician Mohamed El Qasabgi famously play?",
+      "answer": "Oud",
       "options": [
-        "565",
-        "579",
-        "569",
-        "574"
+        "Cello",
+        "Oud",
+        "Oboe",
+        "Tuba"
       ],
-      "answer": "569",
-      "correctIndex": 2,
-      "category": "Math & Logic",
+      "correctIndex": 1,
+      "category": "Egyptian culture",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Roman Numeral System"
+      "source": "Tasally Egypt editorial"
     },
     {
       "question": "What decimal number does the Roman numeral \"LXXII\" represent?",
@@ -457,19 +457,19 @@
   ],
   "2027-01-04": [
     {
-      "question": "What is 49 × 21?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Luxor to Aswan?",
+      "answer": "South",
       "options": [
-        "1008",
-        "1078",
-        "1029",
-        "1039"
+        "North",
+        "East",
+        "South",
+        "West"
       ],
-      "answer": "1029",
       "correctIndex": 2,
-      "category": "Math & Logic",
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Arithmetic"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is the decimal value of the hexadecimal number 0x32?",
@@ -609,19 +609,19 @@
   ],
   "2027-01-05": [
     {
-      "question": "What decimal number does the Roman numeral \"CCCLXXXIII\" represent?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Esna to Abu Simbel?",
+      "answer": "South",
       "options": [
-        "379",
-        "393",
-        "388",
-        "383"
+        "East",
+        "South",
+        "West",
+        "North"
       ],
-      "answer": "383",
-      "correctIndex": 3,
-      "category": "Math & Logic",
+      "correctIndex": 1,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Roman Numeral System"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is the atomic number of Praseodymium?",
@@ -761,19 +761,19 @@
   ],
   "2027-01-06": [
     {
-      "question": "What is 2 to the power of 11 (2^11)?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Edfu to Kharga?",
+      "answer": "West",
       "options": [
-        "4096",
-        "2112",
-        "2048",
-        "1024"
+        "South",
+        "West",
+        "North",
+        "East"
       ],
-      "answer": "2048",
-      "correctIndex": 2,
-      "category": "Computing",
+      "correctIndex": 1,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Binary Arithmetic"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What decimal number does the Roman numeral \"LXVII\" represent?",
@@ -913,19 +913,19 @@
   ],
   "2027-01-07": [
     {
-      "question": "How many meters are in 26 kilometers?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Aswan to Hurghada?",
+      "answer": "North",
       "options": [
-        "260000",
-        "2600",
-        "26000",
-        "13000"
+        "West",
+        "North",
+        "East",
+        "South"
       ],
-      "answer": "26000",
-      "correctIndex": 2,
-      "category": "Science",
+      "correctIndex": 1,
+      "category": "Egyptian geography",
       "type": "multiple",
-      "difficulty": "easy",
-      "source": "BIPM SI Metric System"
+      "difficulty": "medium",
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is the chemical symbol for Sulfur?",
@@ -1065,19 +1065,19 @@
   ],
   "2027-01-08": [
     {
-      "question": "In which continent is South Africa primarily located?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Kharga to Marsa Alam?",
+      "answer": "East",
       "options": [
-        "North America",
-        "South America",
-        "Africa",
-        "Europe"
+        "North",
+        "East",
+        "South",
+        "West"
       ],
-      "answer": "Africa",
-      "correctIndex": 2,
-      "category": "Geography",
+      "correctIndex": 1,
+      "category": "Egyptian geography",
       "type": "multiple",
-      "difficulty": "easy",
-      "source": "UN Geoscheme"
+      "difficulty": "medium",
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "In which continent is Ukraine primarily located?",
@@ -1217,19 +1217,19 @@
   ],
   "2027-01-09": [
     {
-      "question": "How many minutes are in 28 hours?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Hurghada to Dahab?",
+      "answer": "North",
       "options": [
-        "2800",
-        "1680",
-        "1740",
-        "840"
+        "East",
+        "South",
+        "West",
+        "North"
       ],
-      "answer": "1680",
-      "correctIndex": 1,
-      "category": "Math & Logic",
+      "correctIndex": 3,
+      "category": "Egyptian geography",
       "type": "multiple",
-      "difficulty": "easy",
-      "source": "Standard Timekeeping"
+      "difficulty": "medium",
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is 19 × 15?",
@@ -1369,19 +1369,19 @@
   ],
   "2027-01-10": [
     {
-      "question": "What is the chemical symbol for Flerovium?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Quseir to Nuweiba?",
+      "answer": "North",
       "options": [
-        "Fl",
-        "Pm",
-        "Ra",
-        "Bk"
+        "South",
+        "West",
+        "North",
+        "East"
       ],
-      "answer": "Fl",
-      "correctIndex": 0,
-      "category": "Science",
+      "correctIndex": 2,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "IUPAC Periodic Table"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is 20 × 38?",
@@ -1521,19 +1521,19 @@
   ],
   "2027-01-11": [
     {
-      "question": "What is 54 × 17?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Dahab to Marsa Matruh?",
+      "answer": "West",
       "options": [
-        "972",
-        "918",
-        "928",
-        "901"
+        "West",
+        "North",
+        "East",
+        "South"
       ],
-      "answer": "918",
-      "correctIndex": 1,
-      "category": "Math & Logic",
+      "correctIndex": 0,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Arithmetic"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is 48 × 35?",
@@ -1673,19 +1673,19 @@
   ],
   "2027-01-12": [
     {
-      "question": "What is 150°C in degrees Fahrenheit?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Nuweiba to Siwa?",
+      "answer": "West",
       "options": [
-        "292°F",
-        "302°F",
-        "320°F",
-        "312°F"
+        "North",
+        "East",
+        "South",
+        "West"
       ],
-      "answer": "302°F",
-      "correctIndex": 1,
-      "category": "Science",
+      "correctIndex": 3,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Thermometric Scale Definition"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is the capital city of Djibouti?",
@@ -1825,19 +1825,19 @@
   ],
   "2027-01-13": [
     {
-      "question": "What is 23 × 23?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Alexandria to Damietta?",
+      "answer": "East",
       "options": [
-        "539",
-        "552",
-        "529",
-        "506"
+        "East",
+        "South",
+        "West",
+        "North"
       ],
-      "answer": "529",
-      "correctIndex": 2,
-      "category": "Math & Logic",
+      "correctIndex": 0,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Arithmetic"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is 43 × 40?",
@@ -1977,19 +1977,19 @@
   ],
   "2027-01-14": [
     {
-      "question": "What is 16 × 25?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Marsa Matruh to Port Said?",
+      "answer": "East",
       "options": [
-        "416",
-        "410",
-        "375",
-        "400"
+        "South",
+        "West",
+        "North",
+        "East"
       ],
-      "answer": "400",
       "correctIndex": 3,
-      "category": "Math & Logic",
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Arithmetic"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is 21 × 13?",
@@ -2129,19 +2129,19 @@
   ],
   "2027-01-15": [
     {
-      "question": "What decimal number does the Roman numeral \"CXCIV\" represent?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Siwa to Ismailia?",
+      "answer": "East",
       "options": [
-        "204",
-        "199",
-        "190",
-        "194"
+        "West",
+        "North",
+        "East",
+        "South"
       ],
-      "answer": "194",
-      "correctIndex": 3,
-      "category": "Math & Logic",
+      "correctIndex": 2,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Roman Numeral System"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is the chemical symbol for Fluorine?",
@@ -2281,19 +2281,19 @@
   ],
   "2027-01-16": [
     {
-      "question": "What is 52 × 33?",
+      "question": "Which sea washes the Corniche in Alexandria?",
+      "answer": "Mediterranean Sea",
       "options": [
-        "1768",
-        "1726",
-        "1716",
-        "1683"
+        "Mediterranean Sea",
+        "Red Sea",
+        "Arabian Sea",
+        "Black Sea"
       ],
-      "answer": "1716",
-      "correctIndex": 2,
-      "category": "Math & Logic",
+      "correctIndex": 0,
+      "category": "Egyptian culture",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Arithmetic"
+      "source": "Tasally Egypt editorial"
     },
     {
       "question": "What is 13 × 23?",
@@ -2433,19 +2433,19 @@
   ],
   "2027-01-17": [
     {
-      "question": "What is 27 × 30?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Damietta to Arish?",
+      "answer": "East",
       "options": [
-        "780",
-        "820",
-        "837",
-        "810"
+        "North",
+        "East",
+        "South",
+        "West"
       ],
-      "answer": "810",
-      "correctIndex": 3,
-      "category": "Math & Logic",
+      "correctIndex": 1,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Arithmetic"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is 38 × 30?",
@@ -2585,19 +2585,19 @@
   ],
   "2027-01-18": [
     {
-      "question": "What is 20 × 25?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Port Said to Tanta?",
+      "answer": "West",
       "options": [
-        "500",
-        "510",
-        "475",
-        "520"
+        "East",
+        "South",
+        "West",
+        "North"
       ],
-      "answer": "500",
-      "correctIndex": 0,
-      "category": "Math & Logic",
+      "correctIndex": 2,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Arithmetic"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is the two-letter US postal abbreviation for South Carolina?",
@@ -2737,19 +2737,19 @@
   ],
   "2027-01-19": [
     {
-      "question": "What decimal number does the Roman numeral \"CCCLVIII\" represent?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Arish to Cairo?",
+      "answer": "West",
       "options": [
-        "354",
-        "368",
-        "363",
-        "358"
+        "South",
+        "West",
+        "North",
+        "East"
       ],
-      "answer": "358",
-      "correctIndex": 3,
-      "category": "Math & Logic",
+      "correctIndex": 1,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Roman Numeral System"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "Which chemical element has the symbol \"Rn\"?",
@@ -2889,19 +2889,19 @@
   ],
   "2027-01-20": [
     {
-      "question": "What decimal number does the Roman numeral \"XXX\" represent?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Tanta to Faiyum?",
+      "answer": "South",
       "options": [
-        "40",
-        "26",
-        "35",
-        "30"
+        "West",
+        "North",
+        "East",
+        "South"
       ],
-      "answer": "30",
       "correctIndex": 3,
-      "category": "Math & Logic",
+      "category": "Egyptian geography",
       "type": "multiple",
-      "difficulty": "easy",
-      "source": "Roman Numeral System"
+      "difficulty": "medium",
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What decimal number does the Roman numeral \"CDXII\" represent?",
@@ -3041,19 +3041,19 @@
   ],
   "2027-01-21": [
     {
-      "question": "What is the chemical symbol for Californium?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Mansoura to Beni Suef?",
+      "answer": "South",
       "options": [
-        "Sb",
-        "Cf",
-        "Hs",
-        "Ni"
+        "North",
+        "East",
+        "South",
+        "West"
       ],
-      "answer": "Cf",
-      "correctIndex": 1,
-      "category": "Science",
+      "correctIndex": 2,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "IUPAC Periodic Table"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is 34 × 17?",
@@ -3193,19 +3193,19 @@
   ],
   "2027-01-22": [
     {
-      "question": "What is the chemical symbol for Rhenium?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Zagazig to Minya?",
+      "answer": "South",
       "options": [
-        "Kr",
-        "H",
-        "Cn",
-        "Re"
+        "East",
+        "South",
+        "West",
+        "North"
       ],
-      "answer": "Re",
-      "correctIndex": 3,
-      "category": "Science",
+      "correctIndex": 1,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "IUPAC Periodic Table"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is 16 × 37?",
@@ -3345,19 +3345,19 @@
   ],
   "2027-01-23": [
     {
-      "question": "What decimal number does the Roman numeral \"CDLXXIX\" represent?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Cairo to Asyut?",
+      "answer": "South",
       "options": [
-        "484",
-        "475",
-        "479",
-        "489"
+        "South",
+        "West",
+        "North",
+        "East"
       ],
-      "answer": "479",
-      "correctIndex": 2,
-      "category": "Math & Logic",
+      "correctIndex": 0,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Roman Numeral System"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is 51 × 40?",
@@ -3497,19 +3497,19 @@
   ],
   "2027-01-24": [
     {
-      "question": "What does 'CPU' stand for?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Faiyum to Sohag?",
+      "answer": "South",
       "options": [
-        "Central Power Unit",
-        "Central Processing Unit",
-        "Computer Processing Utility",
-        "Core Program Unit"
+        "West",
+        "North",
+        "East",
+        "South"
       ],
-      "answer": "Central Processing Unit",
-      "correctIndex": 1,
-      "category": "Computing",
+      "correctIndex": 3,
+      "category": "Egyptian geography",
       "type": "multiple",
-      "difficulty": "easy",
-      "source": "IEEE Computer Society"
+      "difficulty": "medium",
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is the atomic number of Thallium?",
@@ -3649,19 +3649,19 @@
   ],
   "2027-01-25": [
     {
-      "question": "What is 49 × 42?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Beni Suef to Qena?",
+      "answer": "South",
       "options": [
-        "2058",
-        "2068",
-        "2107",
-        "2016"
+        "North",
+        "East",
+        "South",
+        "West"
       ],
-      "answer": "2058",
-      "correctIndex": 0,
-      "category": "Math & Logic",
+      "correctIndex": 2,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Arithmetic"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is the decimal value of the hexadecimal number 0xDC?",
@@ -3801,19 +3801,19 @@
   ],
   "2027-01-26": [
     {
-      "question": "What decimal number does the Roman numeral \"LXXX\" represent?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Qena to Aswan?",
+      "answer": "South",
       "options": [
-        "85",
-        "90",
-        "76",
-        "80"
+        "East",
+        "South",
+        "West",
+        "North"
       ],
-      "answer": "80",
-      "correctIndex": 3,
-      "category": "Math & Logic",
+      "correctIndex": 1,
+      "category": "Egyptian geography",
       "type": "multiple",
-      "difficulty": "easy",
-      "source": "Roman Numeral System"
+      "difficulty": "medium",
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is 11 squared (11²)?",
@@ -3953,19 +3953,19 @@
   ],
   "2027-01-27": [
     {
-      "question": "What is 39 × 21?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Luxor to Abu Simbel?",
+      "answer": "South",
       "options": [
-        "858",
-        "798",
-        "829",
-        "819"
+        "South",
+        "West",
+        "North",
+        "East"
       ],
-      "answer": "819",
-      "correctIndex": 3,
-      "category": "Math & Logic",
+      "correctIndex": 0,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Arithmetic"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is the decimal value of the binary number 11110010?",
@@ -4105,19 +4105,19 @@
   ],
   "2027-01-28": [
     {
-      "question": "Which planet is closest to the Sun?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Esna to Kharga?",
+      "answer": "West",
       "options": [
-        "Earth",
-        "Mars",
-        "Venus",
-        "Mercury"
+        "West",
+        "North",
+        "East",
+        "South"
       ],
-      "answer": "Mercury",
-      "correctIndex": 3,
-      "category": "Science",
+      "correctIndex": 0,
+      "category": "Egyptian geography",
       "type": "multiple",
-      "difficulty": "easy",
-      "source": "NASA Solar System Exploration"
+      "difficulty": "medium",
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What decimal number does the Roman numeral \"CCXCVI\" represent?",
@@ -4257,19 +4257,19 @@
   ],
   "2027-01-29": [
     {
-      "question": "Which chemical element has the symbol \"Cl\"?",
+      "question": "Which plant supplied strips for ancient Egyptian writing sheets?",
+      "answer": "Papyrus",
       "options": [
-        "Potassium",
-        "Chlorine",
-        "Sulfur",
-        "Niobium"
+        "Cotton",
+        "Flax",
+        "Wheat",
+        "Papyrus"
       ],
-      "answer": "Chlorine",
-      "correctIndex": 1,
-      "category": "Science",
+      "correctIndex": 3,
+      "category": "Egyptian culture",
       "type": "multiple",
-      "difficulty": "easy",
-      "source": "IUPAC Periodic Table"
+      "difficulty": "medium",
+      "source": "Tasally Egypt editorial"
     },
     {
       "question": "What is 55 × 15?",
@@ -4409,19 +4409,19 @@
   ],
   "2027-01-30": [
     {
-      "question": "What is 37 × 39?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Edfu to Hurghada?",
+      "answer": "North",
       "options": [
-        "1443",
-        "1480",
-        "1453",
-        "1404"
+        "North",
+        "East",
+        "South",
+        "West"
       ],
-      "answer": "1443",
       "correctIndex": 0,
-      "category": "Math & Logic",
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Arithmetic"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is the decimal value of the hexadecimal number 0xB5?",
@@ -4561,19 +4561,19 @@
   ],
   "2027-01-31": [
     {
-      "question": "What is 22 × 27?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Hurghada to Nuweiba?",
+      "answer": "North",
       "options": [
-        "567",
-        "604",
-        "616",
-        "594"
+        "East",
+        "South",
+        "West",
+        "North"
       ],
-      "answer": "594",
       "correctIndex": 3,
-      "category": "Math & Logic",
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Arithmetic"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is 27 × 43?",

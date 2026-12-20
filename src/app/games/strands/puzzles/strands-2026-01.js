@@ -1,5 +1,3 @@
-'use client';
-
 // Daily Strands puzzles for January 2026
 // Each entry follows the specified format in the brief
 

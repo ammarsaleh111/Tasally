@@ -46,12 +46,12 @@
   "2027-04-02": {
     "groups": [
       {
-        "category": "Seasons",
+        "category": "Cities on Egypt’s Mediterranean coast",
         "words": [
-          "SPRING",
-          "SUMMER",
-          "AUTUMN",
-          "WINTER"
+          "ALEXANDRIA",
+          "ROSETTA",
+          "DAMIETTA",
+          "PORT SAID"
         ],
         "difficulty": 1
       },
@@ -222,12 +222,12 @@
   "2027-04-06": {
     "groups": [
       {
-        "category": "Dairy Products",
+        "category": "Ingredients in a bowl of koshari",
         "words": [
-          "MILK",
-          "BUTTER",
-          "CHEESE",
-          "YOGURT"
+          "LENTILS",
+          "RICE",
+          "PASTA",
+          "CHICKPEAS"
         ],
         "difficulty": 1
       },
@@ -398,12 +398,12 @@
   "2027-04-10": {
     "groups": [
       {
-        "category": "Olympic Sports",
+        "category": "Oases of Egypt’s Western Desert",
         "words": [
-          "SWIMMING",
-          "ARCHERY",
-          "FENCING",
-          "ROWING"
+          "SIWA",
+          "BAHARIYA",
+          "FARAFRA",
+          "KHARGA"
         ],
         "difficulty": 1
       },
@@ -574,12 +574,12 @@
   "2027-04-14": {
     "groups": [
       {
-        "category": "Metals",
+        "category": "Sites on Luxor’s west bank",
         "words": [
-          "IRON",
-          "COPPER",
-          "SILVER",
-          "GOLD"
+          "RAMESSEUM",
+          "MEDINET HABU",
+          "VALLEY OF THE KINGS",
+          "DEIR EL-BAHARI"
         ],
         "difficulty": 1
       },
@@ -750,12 +750,12 @@
   "2027-04-18": {
     "groups": [
       {
-        "category": "Metals",
+        "category": "Egyptian drinks",
         "words": [
-          "IRON",
-          "COPPER",
-          "SILVER",
-          "GOLD"
+          "KARKADEH",
+          "SAHLAB",
+          "TAMR HINDI",
+          "QAMAR EL DIN"
         ],
         "difficulty": 1
       },
@@ -926,12 +926,12 @@
   "2027-04-22": {
     "groups": [
       {
-        "category": "Flowers",
+        "category": "Nile towns between Luxor and Aswan",
         "words": [
-          "ROSE",
-          "TULIP",
-          "DAISY",
-          "ORCHID"
+          "ESNA",
+          "EDFU",
+          "KOM OMBO",
+          "DARAW"
         ],
         "difficulty": 1
       },
@@ -1102,12 +1102,12 @@
   "2027-04-26": {
     "groups": [
       {
-        "category": "Herbs & Spices",
+        "category": "At an Egyptian bakery",
         "words": [
-          "BASIL",
-          "THYME",
-          "OREGANO",
-          "ROSEMARY"
+          "BALADI BREAD",
+          "KAISER ROLLS",
+          "FETEER",
+          "BATAW"
         ],
         "difficulty": 1
       },
@@ -1278,12 +1278,12 @@
   "2027-04-30": {
     "groups": [
       {
-        "category": "Coffee Drinks",
+        "category": "In a Cairo music shop",
         "words": [
-          "ESPRESSO",
-          "LATTE",
-          "CAPPUCCINO",
-          "AMERICANO"
+          "OUD",
+          "QANUN",
+          "NEY",
+          "DARBUKA"
         ],
         "difficulty": 1
       },

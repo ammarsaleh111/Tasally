@@ -9,6 +9,8 @@ import { getCairoDateKey, monthKeyFromDate } from '@/data/all-data/utils/date';
  * Uses themed questions if a theme is active
  */
 export const getDailyTrivia = () => {
+  const dateKey = getCairoDateKey();
+  const questions = dailyData.getDailyGameData(dateKey);
   // Check for active theme
   const activeTheme = getActiveTheme();
   const gameTheme = getGameTheme('trivia');
@@ -17,14 +19,12 @@ export const getDailyTrivia = () => {
     const themedQuestions = getThemedTrivia(gameTheme.questionSet);
     if (themedQuestions) {
       return {
-        date: getCairoDateKey(),
-        questions: themedQuestions
+        date: dateKey,
+        questions: [questions[0], ...themedQuestions.slice(0, 9)]
       };
     }
   }
-  
-  const dateKey = getCairoDateKey();
-  const questions = dailyData.getDailyGameData(dateKey);
+
   return {
     date: dateKey,
     questions

@@ -140,7 +140,7 @@ export default function Home() {
           <motion.div variants={itemVariants}>
             <SeasonPageHeader
               title="Tasally"
-              subtitle="Your daily dose of mental exercise. Challenge your mind with 9 unique puzzle games."
+              subtitle="Play today’s puzzles, explore Egypt through clues, and challenge friends in a private group."
               showBadge={true}
             />
           </motion.div>
@@ -212,7 +212,7 @@ export default function Home() {
               </Link>
 
               <Link
-                href="/profile"
+                href="/premium?from=home"
                 className="
                   inline-flex items-center gap-2 px-6 py-3
                   text-[hsl(var(--muted-foreground))]
@@ -220,8 +220,7 @@ export default function Home() {
                   font-medium transition-colors duration-200
                 "
               >
-                <span className="text-xl">👤</span>
-                <span>View Profile</span>
+                <span>Premium · 33 EGP/month</span>
               </Link>
 
               <button

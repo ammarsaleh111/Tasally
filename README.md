@@ -2,6 +2,12 @@
 
 A premium daily puzzle games platform featuring **9 engaging games**, **7 seasonal themes**, **48 achievements**, a full **backend with auth/groups/leaderboards**, and a **PWA** install experience — inspired by the New York Times Games suite.
 
+## Tasally Premium
+
+Six games are free. Groups, Spelling Bee, Strands and Mini Crossword are included with Premium for 33 EGP every 30 days. Billing uses Paymob Egypt hosted checkout. The daily calendar features Egyptian geography, food, language and places.
+
+See the [commercial launch guide](docs/commercial-launch.md) for Paymob environment variables, callbacks, database migration, sandbox testing and revenue reporting.
+
 ## Tasally Brand SEO
 
 Tasally (تسالي) is the official brand for this platform.

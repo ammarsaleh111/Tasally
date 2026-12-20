@@ -38,9 +38,9 @@
       ]
     ],
     "across": {
-      "1": "River mouth triangle",
+      "1": "Fan of fertile land north of Cairo",
       "4": "Performing an action",
-      "5": "Bird on Egypt’s national flag"
+      "5": "Bird at the centre of Egypt’s flag"
     },
     "down": {
       "1": "Duck out of the way",
@@ -470,7 +470,7 @@
       "5": "Old-fashioned"
     },
     "down": {
-      "1": "Baked loaf",
+      "1": "Baladi loaves, collectively",
       "2": "Pass into law",
       "3": "Press and fold dough until it feels elastic"
     },
@@ -1387,7 +1387,7 @@
     "down": {
       "1": "Brief bright light",
       "2": "Savanna big cats",
-      "3": "Bird on Egypt’s national flag"
+      "3": "Bird at the centre of Egypt’s flag"
     },
     "solution": {
       "across": {

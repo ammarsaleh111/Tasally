@@ -2076,7 +2076,8 @@
         "S"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "Wheat stored in an ancient Egyptian granary"
   },
   "2027-05-28": {
     "grid": [

@@ -90,12 +90,12 @@
   "2027-10-03": {
     "groups": [
       {
-        "category": "Tools",
+        "category": "At an Egyptian bakery",
         "words": [
-          "HAMMER",
-          "WRENCH",
-          "PLIERS",
-          "CHISEL"
+          "BALADI BREAD",
+          "KAISER ROLLS",
+          "FETEER",
+          "BATAW"
         ],
         "difficulty": 1
       },
@@ -266,12 +266,12 @@
   "2027-10-07": {
     "groups": [
       {
-        "category": "Oceans of the World",
+        "category": "In a Cairo music shop",
         "words": [
-          "ATLANTIC",
-          "PACIFIC",
-          "INDIAN",
-          "ARCTIC"
+          "OUD",
+          "QANUN",
+          "NEY",
+          "DARBUKA"
         ],
         "difficulty": 1
       },
@@ -442,12 +442,12 @@
   "2027-10-11": {
     "groups": [
       {
-        "category": "Tools",
+        "category": "Cities on Egypt’s Mediterranean coast",
         "words": [
-          "HAMMER",
-          "WRENCH",
-          "PLIERS",
-          "CHISEL"
+          "ALEXANDRIA",
+          "ROSETTA",
+          "DAMIETTA",
+          "PORT SAID"
         ],
         "difficulty": 1
       },
@@ -618,12 +618,12 @@
   "2027-10-15": {
     "groups": [
       {
-        "category": "Dairy Products",
+        "category": "Ingredients in a bowl of koshari",
         "words": [
-          "MILK",
-          "BUTTER",
-          "CHEESE",
-          "YOGURT"
+          "LENTILS",
+          "RICE",
+          "PASTA",
+          "CHICKPEAS"
         ],
         "difficulty": 1
       },
@@ -794,12 +794,12 @@
   "2027-10-19": {
     "groups": [
       {
-        "category": "Shoes",
+        "category": "Oases of Egypt’s Western Desert",
         "words": [
-          "SNEAKER",
-          "LOAFER",
-          "SANDAL",
-          "BOOT"
+          "SIWA",
+          "BAHARIYA",
+          "FARAFRA",
+          "KHARGA"
         ],
         "difficulty": 1
       },
@@ -970,12 +970,12 @@
   "2027-10-23": {
     "groups": [
       {
-        "category": "Greek Letters",
+        "category": "Sites on Luxor’s west bank",
         "words": [
-          "ALPHA",
-          "BETA",
-          "GAMMA",
-          "OMEGA"
+          "RAMESSEUM",
+          "MEDINET HABU",
+          "VALLEY OF THE KINGS",
+          "DEIR EL-BAHARI"
         ],
         "difficulty": 1
       },
@@ -1146,12 +1146,12 @@
   "2027-10-27": {
     "groups": [
       {
-        "category": "Geometric Shapes",
+        "category": "Egyptian drinks",
         "words": [
-          "CIRCLE",
-          "SQUARE",
-          "TRIANGLE",
-          "HEXAGON"
+          "KARKADEH",
+          "SAHLAB",
+          "TAMR HINDI",
+          "QAMAR EL DIN"
         ],
         "difficulty": 1
       },
@@ -1322,12 +1322,12 @@
   "2027-10-31": {
     "groups": [
       {
-        "category": "Continents",
+        "category": "Nile towns between Luxor and Aswan",
         "words": [
-          "AFRICA",
-          "EUROPE",
-          "ASIA",
-          "AUSTRALIA"
+          "ESNA",
+          "EDFU",
+          "KOM OMBO",
+          "DARAW"
         ],
         "difficulty": 1
       },

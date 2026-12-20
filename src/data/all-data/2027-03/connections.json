@@ -2,12 +2,12 @@
   "2027-03-01": {
     "groups": [
       {
-        "category": "Big Cats",
+        "category": "Cities on Egypt’s Mediterranean coast",
         "words": [
-          "LION",
-          "TIGER",
-          "LEOPARD",
-          "CHEETAH"
+          "ALEXANDRIA",
+          "ROSETTA",
+          "DAMIETTA",
+          "PORT SAID"
         ],
         "difficulty": 1
       },
@@ -178,12 +178,12 @@
   "2027-03-05": {
     "groups": [
       {
-        "category": "Continents",
+        "category": "Ingredients in a bowl of koshari",
         "words": [
-          "AFRICA",
-          "EUROPE",
-          "ASIA",
-          "AUSTRALIA"
+          "LENTILS",
+          "RICE",
+          "PASTA",
+          "CHICKPEAS"
         ],
         "difficulty": 1
       },
@@ -354,12 +354,12 @@
   "2027-03-09": {
     "groups": [
       {
-        "category": "Olympic Sports",
+        "category": "Oases of Egypt’s Western Desert",
         "words": [
-          "SWIMMING",
-          "ARCHERY",
-          "FENCING",
-          "ROWING"
+          "SIWA",
+          "BAHARIYA",
+          "FARAFRA",
+          "KHARGA"
         ],
         "difficulty": 1
       },
@@ -530,12 +530,12 @@
   "2027-03-13": {
     "groups": [
       {
-        "category": "Olympic Sports",
+        "category": "Sites on Luxor’s west bank",
         "words": [
-          "SWIMMING",
-          "ARCHERY",
-          "FENCING",
-          "ROWING"
+          "RAMESSEUM",
+          "MEDINET HABU",
+          "VALLEY OF THE KINGS",
+          "DEIR EL-BAHARI"
         ],
         "difficulty": 1
       },
@@ -706,12 +706,12 @@
   "2027-03-17": {
     "groups": [
       {
-        "category": "Weather Phenomena",
+        "category": "Egyptian drinks",
         "words": [
-          "RAIN",
-          "SNOW",
-          "HAIL",
-          "SLEET"
+          "KARKADEH",
+          "SAHLAB",
+          "TAMR HINDI",
+          "QAMAR EL DIN"
         ],
         "difficulty": 1
       },
@@ -882,12 +882,12 @@
   "2027-03-21": {
     "groups": [
       {
-        "category": "Farm Animals",
+        "category": "Nile towns between Luxor and Aswan",
         "words": [
-          "COW",
-          "SHEEP",
-          "GOAT",
-          "HORSE"
+          "ESNA",
+          "EDFU",
+          "KOM OMBO",
+          "DARAW"
         ],
         "difficulty": 1
       },
@@ -1058,12 +1058,12 @@
   "2027-03-25": {
     "groups": [
       {
-        "category": "Precious Gemstones",
+        "category": "At an Egyptian bakery",
         "words": [
-          "RUBY",
-          "EMERALD",
-          "SAPPHIRE",
-          "DIAMOND"
+          "BALADI BREAD",
+          "KAISER ROLLS",
+          "FETEER",
+          "BATAW"
         ],
         "difficulty": 1
       },
@@ -1234,12 +1234,12 @@
   "2027-03-29": {
     "groups": [
       {
-        "category": "Olympic Sports",
+        "category": "In a Cairo music shop",
         "words": [
-          "SWIMMING",
-          "ARCHERY",
-          "FENCING",
-          "ROWING"
+          "OUD",
+          "QANUN",
+          "NEY",
+          "DARBUKA"
         ],
         "difficulty": 1
       },

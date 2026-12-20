@@ -2,12 +2,12 @@
   "2027-06-01": {
     "groups": [
       {
-        "category": "Root Vegetables",
+        "category": "In a Cairo music shop",
         "words": [
-          "CARROT",
-          "RADISH",
-          "TURNIP",
-          "BEET"
+          "OUD",
+          "QANUN",
+          "NEY",
+          "DARBUKA"
         ],
         "difficulty": 1
       },
@@ -178,12 +178,12 @@
   "2027-06-05": {
     "groups": [
       {
-        "category": "Compass Directions",
+        "category": "Cities on Egypt’s Mediterranean coast",
         "words": [
-          "NORTH",
-          "SOUTH",
-          "EAST",
-          "WEST"
+          "ALEXANDRIA",
+          "ROSETTA",
+          "DAMIETTA",
+          "PORT SAID"
         ],
         "difficulty": 1
       },
@@ -354,12 +354,12 @@
   "2027-06-09": {
     "groups": [
       {
-        "category": "Geometric Shapes",
+        "category": "Ingredients in a bowl of koshari",
         "words": [
-          "CIRCLE",
-          "SQUARE",
-          "TRIANGLE",
-          "HEXAGON"
+          "LENTILS",
+          "RICE",
+          "PASTA",
+          "CHICKPEAS"
         ],
         "difficulty": 1
       },
@@ -530,12 +530,12 @@
   "2027-06-13": {
     "groups": [
       {
-        "category": "Months of the Year",
+        "category": "Oases of Egypt’s Western Desert",
         "words": [
-          "MARCH",
-          "APRIL",
-          "JUNE",
-          "AUGUST"
+          "SIWA",
+          "BAHARIYA",
+          "FARAFRA",
+          "KHARGA"
         ],
         "difficulty": 1
       },
@@ -706,12 +706,12 @@
   "2027-06-17": {
     "groups": [
       {
-        "category": "Tools",
+        "category": "Sites on Luxor’s west bank",
         "words": [
-          "HAMMER",
-          "WRENCH",
-          "PLIERS",
-          "CHISEL"
+          "RAMESSEUM",
+          "MEDINET HABU",
+          "VALLEY OF THE KINGS",
+          "DEIR EL-BAHARI"
         ],
         "difficulty": 1
       },
@@ -882,12 +882,12 @@
   "2027-06-21": {
     "groups": [
       {
-        "category": "Shoes",
+        "category": "Egyptian drinks",
         "words": [
-          "SNEAKER",
-          "LOAFER",
-          "SANDAL",
-          "BOOT"
+          "KARKADEH",
+          "SAHLAB",
+          "TAMR HINDI",
+          "QAMAR EL DIN"
         ],
         "difficulty": 1
       },
@@ -1058,12 +1058,12 @@
   "2027-06-25": {
     "groups": [
       {
-        "category": "Continents",
+        "category": "Nile towns between Luxor and Aswan",
         "words": [
-          "AFRICA",
-          "EUROPE",
-          "ASIA",
-          "AUSTRALIA"
+          "ESNA",
+          "EDFU",
+          "KOM OMBO",
+          "DARAW"
         ],
         "difficulty": 1
       },
@@ -1234,12 +1234,12 @@
   "2027-06-29": {
     "groups": [
       {
-        "category": "Dog Breeds",
+        "category": "At an Egyptian bakery",
         "words": [
-          "BEAGLE",
-          "POODLE",
-          "BULLDOG",
-          "HUSKY"
+          "BALADI BREAD",
+          "KAISER ROLLS",
+          "FETEER",
+          "BATAW"
         ],
         "difficulty": 1
       },

@@ -85,6 +85,13 @@
       "when": 1795608000001,
       "tag": "0011_premium_until",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795608000002,
+      "tag": "0012_paymob_billing",
+      "breakpoints": true
     }
   ]
 }

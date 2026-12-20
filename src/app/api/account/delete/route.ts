@@ -1,5 +1,6 @@
+import { billingAccount } from "@/lib/billing/store";
 import { NextResponse } from "next/server";
-import { eq, or } from "drizzle-orm";
+import { eq, or, sql } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import {
   accounts,
@@ -34,6 +35,11 @@ export async function DELETE(request: Request) {
 
     if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const billing = await billingAccount(userId);
+    if (billing.renewable || billing.pending) {
+      return NextResponse.json({ error: "Resolve pending checkout or cancel your subscription on the Premium page before deleting your account." }, { status: 409 });
     }
 
     // Rate limiting: 1/hour per user
@@ -75,6 +81,12 @@ export async function DELETE(request: Request) {
 
     try {
       await db.transaction(async (tx) => {
+        // Serialize account removal with hosted checkout creation.
+        await tx.execute(sql`SELECT id FROM users WHERE id=${userId} FOR UPDATE`);
+        const [openOrder] = await tx.execute(sql`SELECT id FROM billing_orders WHERE user_id=${userId}
+          AND ((state='pending' AND expires_at>now()) OR
+               (subscription_id IS NOT NULL AND state NOT IN ('canceled','cancelled','ended'))) LIMIT 1`);
+        if (openOrder) throw new Error("BILLING_ACTIVE");
         // Look up user's identity for cascade deletion (BUG-014)
         const userIdentity = await tx.select({ id: identities.id })
           .from(identities)
@@ -130,6 +142,9 @@ export async function DELETE(request: Request) {
         console.error("[account/delete] failed to restore server data", restoreError);
       }
 
+      if (error instanceof Error && error.message === "BILLING_ACTIVE") {
+        return NextResponse.json({ error: "Resolve billing on the Premium page before deleting your account." }, { status: 409 });
+      }
       console.error("[account/delete] failed to delete account", error);
       return NextResponse.json({ error: "Failed to delete account" }, { status: 500 });
     }

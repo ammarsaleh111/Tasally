@@ -28,7 +28,7 @@ export const metadata = {
 };
 
 export default async function Layout({ children }) {
-  if (await premiumStatus() !== "active") redirect("/premium");
+  if (await premiumStatus() !== "active") redirect("/premium?from=crossword");
   const gameJsonLd = buildGameJsonLd(config);
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },

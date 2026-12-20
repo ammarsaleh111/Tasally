@@ -921,7 +921,8 @@
         "S"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "Crisp topping for koshari"
   },
   "2027-09-13": {
     "grid": [
@@ -1768,7 +1769,8 @@
         "Y"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "Modern writing material named for papyrus"
   },
   "2027-09-24": {
     "grid": [

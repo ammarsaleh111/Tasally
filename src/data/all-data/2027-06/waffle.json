@@ -1306,7 +1306,8 @@
         "S"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "Way to travel on rails from Cairo to Luxor"
   },
   "2027-06-18": {
     "grid": [
@@ -1922,7 +1923,8 @@
         "S"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "Pace set by a darbuka player"
   },
   "2027-06-26": {
     "grid": [

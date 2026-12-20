@@ -2,12 +2,12 @@
   "2026-11-25": {
     "groups": [
       {
-        "category": "Shoes",
+        "category": "Cities on Egypt’s Mediterranean coast",
         "words": [
-          "SNEAKER",
-          "LOAFER",
-          "SANDAL",
-          "BOOT"
+          "ALEXANDRIA",
+          "ROSETTA",
+          "DAMIETTA",
+          "PORT SAID"
         ],
         "difficulty": 1
       },
@@ -178,12 +178,12 @@
   "2026-11-29": {
     "groups": [
       {
-        "category": "Trees",
+        "category": "Ingredients in a bowl of koshari",
         "words": [
-          "OAK",
-          "PINE",
-          "MAPLE",
-          "BIRCH"
+          "LENTILS",
+          "RICE",
+          "PASTA",
+          "CHICKPEAS"
         ],
         "difficulty": 1
       },

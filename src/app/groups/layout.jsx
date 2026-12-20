@@ -8,7 +8,7 @@ export const metadata = {
 };
 
 export default async function GroupsLayout({ children }) {
-  if (await premiumStatus() !== "active") redirect("/premium");
+  if (await premiumStatus() !== "active") redirect("/premium?from=groups");
   return children;
 }
 

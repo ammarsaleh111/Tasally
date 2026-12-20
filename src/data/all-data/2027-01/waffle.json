@@ -613,7 +613,8 @@
         "S"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "Sweet fruit grown on Siwa’s palms"
   },
   "2027-01-09": {
     "grid": [
@@ -1383,7 +1384,8 @@
         "R"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "Cairo’s Gezira Island landmark is one"
   },
   "2027-01-19": {
     "grid": [

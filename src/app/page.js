@@ -12,7 +12,7 @@ import { homeFaqs } from "@/content/faqs";
 export const metadata = {
   title: "Tasally (تسالي) — Daily Wordle, Connections & Mini Crossword Games",
   description:
-    "Play Tasally daily puzzle games free: Wordle-style, Connections-style, Mini Crossword, Numbers Game, and Daily Trivia. Fresh challenges every day.",
+    "Explore Egypt through daily puzzles. Play six games free or join Tasally Premium for private groups, Mini Crossword, Strands and Spelling Bee.",
   alternates: {
     canonical: "/",
     languages: {

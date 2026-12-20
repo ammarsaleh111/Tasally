@@ -1,6 +1,417 @@
 {
   "sessions": [
     {
+      "userId": "a344d8fe-ff13-42c8-a714-793e30299319",
+      "name": "anonymous1",
+      "lastSeen": "2026-12-20T16:26:10.673Z",
+      "currentPage": "&#x2F;groups",
+      "currentGame": null,
+      "activities": [
+        {
+          "page": "&#x2F;games&#x2F;strands",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:40.990Z"
+        },
+        {
+          "page": "game:strands",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:40.989Z"
+        },
+        {
+          "page": "game:strands",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:41.005Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;strands",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:41.006Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;spelling",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:43.001Z"
+        },
+        {
+          "page": "game:spelling",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:42.997Z"
+        },
+        {
+          "page": "game:spelling",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:43.008Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;spelling",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:43.009Z"
+        },
+        {
+          "page": "game:crossword",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:44.179Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;crossword",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:44.180Z"
+        },
+        {
+          "page": "game:crossword",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:44.183Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;crossword",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:44.184Z"
+        },
+        {
+          "page": "game:waffle",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:45.372Z"
+        },
+        {
+          "page": "game:waffle",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:45.368Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;waffle",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:45.369Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;waffle",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:45.373Z"
+        },
+        {
+          "page": "game:waffle",
+          "game": "waffle",
+          "timestamp": "2026-12-20T16:24:45.402Z"
+        },
+        {
+          "page": "game:waffle",
+          "game": "waffle",
+          "timestamp": "2026-12-20T16:24:45.407Z"
+        },
+        {
+          "page": ":groups",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:46.710Z"
+        },
+        {
+          "page": "&#x2F;groups",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:46.715Z"
+        },
+        {
+          "page": ":groups",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:46.719Z"
+        },
+        {
+          "page": "&#x2F;groups",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:46.721Z"
+        },
+        {
+          "page": "game:strands",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:42.375Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;strands",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:42.376Z"
+        },
+        {
+          "page": "game:strands",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:42.378Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;strands",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:42.378Z"
+        },
+        {
+          "page": "game:spelling",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:43.588Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;spelling",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:43.596Z"
+        },
+        {
+          "page": "game:spelling",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:43.599Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;spelling",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:43.599Z"
+        },
+        {
+          "page": "game:crossword",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:44.710Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;crossword",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:44.711Z"
+        },
+        {
+          "page": "game:crossword",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:44.713Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;crossword",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:44.713Z"
+        },
+        {
+          "page": "game:waffle",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:45.386Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;waffle",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:45.387Z"
+        },
+        {
+          "page": "game:waffle",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:45.389Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;waffle",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:45.390Z"
+        },
+        {
+          "page": "game:waffle",
+          "game": "waffle",
+          "timestamp": "2026-12-20T16:25:45.403Z"
+        },
+        {
+          "page": "game:waffle",
+          "game": "waffle",
+          "timestamp": "2026-12-20T16:25:45.407Z"
+        },
+        {
+          "page": ":groups",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:46.368Z"
+        },
+        {
+          "page": "&#x2F;groups",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:46.369Z"
+        },
+        {
+          "page": ":groups",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:46.371Z"
+        },
+        {
+          "page": "&#x2F;groups",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:46.371Z"
+        },
+        {
+          "page": "game:strands",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:03.376Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;strands",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:03.377Z"
+        },
+        {
+          "page": "game:strands",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:03.379Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;strands",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:03.380Z"
+        },
+        {
+          "page": "game:spelling",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:04.400Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;spelling",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:04.406Z"
+        },
+        {
+          "page": "game:spelling",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:04.414Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;spelling",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:04.417Z"
+        },
+        {
+          "page": "game:crossword",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:06.303Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;crossword",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:06.306Z"
+        },
+        {
+          "page": "game:crossword",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:06.311Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;crossword",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:06.312Z"
+        },
+        {
+          "page": "game:waffle",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:08.287Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;waffle",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:08.289Z"
+        },
+        {
+          "page": "game:waffle",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:08.294Z"
+        },
+        {
+          "page": "&#x2F;games&#x2F;waffle",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:08.295Z"
+        },
+        {
+          "page": "game:waffle",
+          "game": "waffle",
+          "timestamp": "2026-12-20T16:26:08.315Z"
+        },
+        {
+          "page": "game:waffle",
+          "game": "waffle",
+          "timestamp": "2026-12-20T16:26:08.320Z"
+        },
+        {
+          "page": ":groups",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:10.664Z"
+        },
+        {
+          "page": "&#x2F;groups",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:10.673Z"
+        }
+      ]
+    },
+    {
+      "userId": "232eba83-019b-4cae-a0fe-075acd5ddcb6",
+      "name": "Anonymous",
+      "lastSeen": "2026-12-20T16:26:01.418Z",
+      "currentPage": "&#x2F;premium",
+      "currentGame": null,
+      "activities": [
+        {
+          "page": ":premium",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:01.411Z"
+        },
+        {
+          "page": "&#x2F;premium",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:01.412Z"
+        },
+        {
+          "page": ":premium",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:01.418Z"
+        },
+        {
+          "page": "&#x2F;premium",
+          "game": null,
+          "timestamp": "2026-12-20T16:26:01.418Z"
+        }
+      ]
+    },
+    {
+      "userId": "c1733181-86c6-495c-8d24-1a75de910847",
+      "name": "Anonymous",
+      "lastSeen": "2026-12-20T16:25:40.987Z",
+      "currentPage": "&#x2F;premium",
+      "currentGame": null,
+      "activities": [
+        {
+          "page": ":premium",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:40.981Z"
+        },
+        {
+          "page": "&#x2F;premium",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:40.982Z"
+        },
+        {
+          "page": ":premium",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:40.986Z"
+        },
+        {
+          "page": "&#x2F;premium",
+          "game": null,
+          "timestamp": "2026-12-20T16:25:40.987Z"
+        }
+      ]
+    },
+    {
+      "userId": "831b191f-89f9-4172-aa42-fb48f73b4c1e",
+      "name": "Anonymous",
+      "lastSeen": "2026-12-20T16:24:39.271Z",
+      "currentPage": "&#x2F;premium",
+      "currentGame": null,
+      "activities": [
+        {
+          "page": "&#x2F;premium",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:39.262Z"
+        },
+        {
+          "page": ":premium",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:39.270Z"
+        },
+        {
+          "page": "&#x2F;premium",
+          "game": null,
+          "timestamp": "2026-12-20T16:24:39.271Z"
+        }
+      ]
+    },
+    {
       "userId": "68135fd3-fd97-4eca-a5f7-a9dde7d7e63b",
       "name": "anonymous8",
       "lastSeen": "2026-11-25T23:13:48.252Z",

@@ -1845,7 +1845,8 @@
         "S"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "Modern writing material named for papyrus"
   },
   "2027-07-25": {
     "grid": [
@@ -1922,7 +1923,8 @@
         "S"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "Sweet fruit grown on Siwa’s palms"
   },
   "2027-07-26": {
     "grid": [
@@ -2307,7 +2309,8 @@
         "D"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "What a nilometer measures the level of"
   },
   "2027-07-31": {
     "grid": [

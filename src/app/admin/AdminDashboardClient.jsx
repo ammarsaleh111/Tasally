@@ -305,6 +305,8 @@ export default function AdminDashboardClient() {
 
         {/* ─── Stats Cards (REAL DATA) ─── */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+          <StatCard label="Active paid members" value={stats.paidMembers} icon="🎟️" />
+          <StatCard label="Paid sales · 30 days (EGP)" value={stats.salesEgp} icon="💳" />
           <StatCard label="Total Users" value={stats.totalUsers} icon="👥" />
           <StatCard label="Guests" value={stats.totalGuests} icon="👤" />
           <StatCard label="Registered Users" value={stats.totalRegistered} icon="🔑" />

@@ -346,6 +346,7 @@ export function checkStreakValidity(gameName) {
 // Get game statistics
 export function getGameStats(gameName) {
   const profile = getProfile();
+  if (!profile) return initGameStats();
   checkStreakValidity(gameName);
   return profile.games[gameName];
 }
@@ -481,8 +482,7 @@ export function checkAchievementsForGame(gameName, result) {
 
 // Get history for date range
 export function getHistoryForDateRange(gameName, days = 7) {
-  const profile = getProfile();
-  const gameStats = profile.games[gameName];
+  const gameStats = getProfile()?.games?.[gameName];
   
   // Return empty results if game stats don't exist or have no history
   if (!gameStats || !gameStats.history) {
@@ -521,7 +521,7 @@ export function getHistoryForDateRange(gameName, days = 7) {
 // Check if played today
 export function hasPlayedToday(gameName) {
   const profile = getProfile();
-  const gameStats = profile.games?.[gameName];
+  const gameStats = profile?.games?.[gameName];
   if (!gameStats) return false;
   const today = getTodayString();
   return gameStats.lastPlayedDate === today;

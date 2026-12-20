@@ -100,7 +100,7 @@
     ],
     "across": {
       "1": "Unable to see",
-      "4": "River mouth triangle",
+      "4": "Fan of fertile land north of Cairo",
       "5": "Run off to marry"
     },
     "down": {
@@ -283,13 +283,13 @@
     ],
     "across": {
       "1": "Open grassy area",
-      "4": "Reef organism",
+      "4": "Reef builder off Hurghada",
       "5": "Insect's early stage"
     },
     "down": {
       "1": "Central point",
       "2": "Mistake",
-      "3": "River mouth triangle"
+      "3": "Fan of fertile land north of Cairo"
     },
     "solution": {
       "across": {

@@ -134,12 +134,12 @@
   "2027-11-04": {
     "groups": [
       {
-        "category": "Trees",
+        "category": "At an Egyptian bakery",
         "words": [
-          "OAK",
-          "PINE",
-          "MAPLE",
-          "BIRCH"
+          "BALADI BREAD",
+          "KAISER ROLLS",
+          "FETEER",
+          "BATAW"
         ],
         "difficulty": 1
       },
@@ -310,12 +310,12 @@
   "2027-11-08": {
     "groups": [
       {
-        "category": "Weather Phenomena",
+        "category": "In a Cairo music shop",
         "words": [
-          "RAIN",
-          "SNOW",
-          "HAIL",
-          "SLEET"
+          "OUD",
+          "QANUN",
+          "NEY",
+          "DARBUKA"
         ],
         "difficulty": 1
       },
@@ -486,12 +486,12 @@
   "2027-11-12": {
     "groups": [
       {
-        "category": "Flowers",
+        "category": "Cities on Egypt’s Mediterranean coast",
         "words": [
-          "ROSE",
-          "TULIP",
-          "DAISY",
-          "ORCHID"
+          "ALEXANDRIA",
+          "ROSETTA",
+          "DAMIETTA",
+          "PORT SAID"
         ],
         "difficulty": 1
       },
@@ -662,12 +662,12 @@
   "2027-11-16": {
     "groups": [
       {
-        "category": "Shoes",
+        "category": "Ingredients in a bowl of koshari",
         "words": [
-          "SNEAKER",
-          "LOAFER",
-          "SANDAL",
-          "BOOT"
+          "LENTILS",
+          "RICE",
+          "PASTA",
+          "CHICKPEAS"
         ],
         "difficulty": 1
       },
@@ -838,12 +838,12 @@
   "2027-11-20": {
     "groups": [
       {
-        "category": "Tools",
+        "category": "Oases of Egypt’s Western Desert",
         "words": [
-          "HAMMER",
-          "WRENCH",
-          "PLIERS",
-          "CHISEL"
+          "SIWA",
+          "BAHARIYA",
+          "FARAFRA",
+          "KHARGA"
         ],
         "difficulty": 1
       },
@@ -1014,12 +1014,12 @@
   "2027-11-24": {
     "groups": [
       {
-        "category": "Kitchen Utensils",
+        "category": "Sites on Luxor’s west bank",
         "words": [
-          "SPOON",
-          "FORK",
-          "KNIFE",
-          "WHISK"
+          "RAMESSEUM",
+          "MEDINET HABU",
+          "VALLEY OF THE KINGS",
+          "DEIR EL-BAHARI"
         ],
         "difficulty": 1
       },

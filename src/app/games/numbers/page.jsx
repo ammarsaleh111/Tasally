@@ -308,7 +308,7 @@ export default function NumbersGame() {
               {puzzle.target}
             </div>
             <div className="text-sm text-text-muted">
-              {mode === 'daily' ? '📅 Daily Challenge' : '🎲 Practice Mode'}
+              {mode === 'daily' ? puzzle.story || '📅 Daily Challenge' : '🎲 Practice Mode'}
             </div>
           </div>
 

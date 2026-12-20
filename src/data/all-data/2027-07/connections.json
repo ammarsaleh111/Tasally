@@ -90,12 +90,12 @@
   "2027-07-03": {
     "groups": [
       {
-        "category": "Farm Animals",
+        "category": "In a Cairo music shop",
         "words": [
-          "COW",
-          "SHEEP",
-          "GOAT",
-          "HORSE"
+          "OUD",
+          "QANUN",
+          "NEY",
+          "DARBUKA"
         ],
         "difficulty": 1
       },
@@ -266,12 +266,12 @@
   "2027-07-07": {
     "groups": [
       {
-        "category": "Big Cats",
+        "category": "Cities on Egypt’s Mediterranean coast",
         "words": [
-          "LION",
-          "TIGER",
-          "LEOPARD",
-          "CHEETAH"
+          "ALEXANDRIA",
+          "ROSETTA",
+          "DAMIETTA",
+          "PORT SAID"
         ],
         "difficulty": 1
       },
@@ -442,12 +442,12 @@
   "2027-07-11": {
     "groups": [
       {
-        "category": "Dog Breeds",
+        "category": "Ingredients in a bowl of koshari",
         "words": [
-          "BEAGLE",
-          "POODLE",
-          "BULLDOG",
-          "HUSKY"
+          "LENTILS",
+          "RICE",
+          "PASTA",
+          "CHICKPEAS"
         ],
         "difficulty": 1
       },
@@ -618,12 +618,12 @@
   "2027-07-15": {
     "groups": [
       {
-        "category": "Greek Letters",
+        "category": "Oases of Egypt’s Western Desert",
         "words": [
-          "ALPHA",
-          "BETA",
-          "GAMMA",
-          "OMEGA"
+          "SIWA",
+          "BAHARIYA",
+          "FARAFRA",
+          "KHARGA"
         ],
         "difficulty": 1
       },
@@ -794,12 +794,12 @@
   "2027-07-19": {
     "groups": [
       {
-        "category": "Citrus Fruits",
+        "category": "Sites on Luxor’s west bank",
         "words": [
-          "LEMON",
-          "LIME",
-          "ORANGE",
-          "GRAPEFRUIT"
+          "RAMESSEUM",
+          "MEDINET HABU",
+          "VALLEY OF THE KINGS",
+          "DEIR EL-BAHARI"
         ],
         "difficulty": 1
       },
@@ -970,12 +970,12 @@
   "2027-07-23": {
     "groups": [
       {
-        "category": "Metals",
+        "category": "Egyptian drinks",
         "words": [
-          "IRON",
-          "COPPER",
-          "SILVER",
-          "GOLD"
+          "KARKADEH",
+          "SAHLAB",
+          "TAMR HINDI",
+          "QAMAR EL DIN"
         ],
         "difficulty": 1
       },
@@ -1146,12 +1146,12 @@
   "2027-07-27": {
     "groups": [
       {
-        "category": "Oceans of the World",
+        "category": "Nile towns between Luxor and Aswan",
         "words": [
-          "ATLANTIC",
-          "PACIFIC",
-          "INDIAN",
-          "ARCTIC"
+          "ESNA",
+          "EDFU",
+          "KOM OMBO",
+          "DARAW"
         ],
         "difficulty": 1
       },
@@ -1322,12 +1322,12 @@
   "2027-07-31": {
     "groups": [
       {
-        "category": "Dairy Products",
+        "category": "At an Egyptian bakery",
         "words": [
-          "MILK",
-          "BUTTER",
-          "CHEESE",
-          "YOGURT"
+          "BALADI BREAD",
+          "KAISER ROLLS",
+          "FETEER",
+          "BATAW"
         ],
         "difficulty": 1
       },

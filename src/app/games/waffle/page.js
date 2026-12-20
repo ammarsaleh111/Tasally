@@ -243,6 +243,7 @@ export default function WafflePage() {
       />
 
       <main className="flex-1 flex flex-col items-center px-4 py-6">
+        {puzzle.egyptClue && <p className="mb-4 text-center">Egypt clue for one word on this board · {puzzle.egyptClue}</p>}
         {/* Mode selector */}
         <div className="flex gap-2 mb-6">
           <button

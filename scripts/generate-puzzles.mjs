@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { applyEditorialSpellingWeek } from "./puzzle-gen/spelling-week.mjs";
 import fs from 'fs';
+import { applyEgyptWords } from "./puzzle-gen/egypt-words.mjs";
+import { applyEgyptCalendar } from './puzzle-gen/egypt-calendar.mjs';
 import path from 'path';
 import { createRequire } from 'module';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -709,6 +711,8 @@ async function main() {
   const strands = generateStrands(dates, rng);
   console.log('✓ Strands generated:', Object.keys(strands).length);
 
+  applyEgyptWords({ crossword, waffle, spelling, wordle, combinations });
+  applyEgyptCalendar({ trivia, numbers, connections, strands });
   writeMonthBuckets('wordle', wordle);
   writeMonthBuckets('crossword', crossword);
   writeMonthBuckets('waffle', waffle);
