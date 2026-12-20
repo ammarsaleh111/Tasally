@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
@@ -12,12 +11,13 @@ import { getAllStats, getUnlockedAchievements } from '@/utils/profileManager';
 import { useTutorial } from '@/hooks/useTutorial';
 import { GLOBAL_TUTORIAL } from '@/data/tutorials';
 import styles from './home.module.css';
+import HomeDailyPuzzle from './HomeDailyPuzzle';
 
 const games = [
   { key: 'wordle', name: 'Wordle', detail: 'Guess the five-letter word.', mark: ['A', 'B', 'C'], color: 'green' },
   { key: 'connections', name: 'Connections', detail: 'Find four things that belong together.', mark: ['◆', '◆', '◆'], color: 'lilac' },
   { key: 'numbers', name: 'Numbers', detail: 'Use six numbers to reach the target.', mark: ['+', '×', '='], color: 'blue' },
-  { key: 'trivia', name: 'Trivia', detail: 'Answer ten questions, starting with Egypt.', mark: ['?', '✓'], color: 'peach' },
+  { key: 'trivia', name: 'Trivia', detail: 'Test your knowledge in ten questions.', mark: ['?', '✓'], color: 'peach' },
   { key: 'waffle', name: 'Waffle', detail: 'Swap letters to solve a grid of words.', mark: ['W', 'A', 'F'], color: 'gold' },
   { key: 'combinations', name: 'Combinations', detail: 'Put letter fragments together to make words.', mark: ['UN', 'IT'], color: 'pink' },
 ];
@@ -46,11 +46,10 @@ function DailyCountdown() {
   }, []);
 
   return (
-    <p className={styles.countdown} aria-label="New puzzles each day at midnight Cairo time">
+    <p className={styles.countdown} aria-label="Time until the daily puzzles reset">
       <span className={styles.liveDot} aria-hidden="true" />
       Next puzzles
       <span className={styles.timer} aria-hidden="true">{countdown ?? '––:––:––'}</span>
-      <span className={styles.clockLocation}>Cairo time</span>
     </p>
   );
 }
@@ -86,7 +85,7 @@ export default function Home() {
 
   return (
     <>
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:inset-s-4 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-[#193b32] focus:px-4 focus:py-3 focus:text-white">Skip to puzzles</a>
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:inset-s-4 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-background focus:px-4 focus:py-3 focus:text-foreground">Skip to puzzles</a>
       <SiteHeader />
       <div className={styles.home}>
         <InstallAppHeroButton />
@@ -95,20 +94,19 @@ export default function Home() {
             <div className={styles.heroContent}>
               <p className={styles.eyebrow}>Tasally <span aria-hidden="true">·</span> <span lang="ar">تسالي</span></p>
               <h1 id="home-title">A little play.<br /><em>Every day.</em></h1>
-              <p className={styles.intro}>Make time for a word game, a numbers challenge or a quiz that takes you around Egypt.</p>
+              <p className={styles.intro}>A fresh set of word games, logic puzzles and quizzes every day.</p>
               <div className={styles.actions}>
                 <a href="#daily-games" className={styles.primary}>Play free games <span aria-hidden="true">↓</span></a>
                 <button onClick={openManual} type="button" className={styles.secondary}>How to play</button>
               </div>
               <DailyCountdown />
+              <a href="#premium-feature" className={styles.premiumPreview}>
+                <span aria-hidden="true">✦</span>
+                <span><strong>Premium</strong><small>Private groups and three extra games</small></span>
+                <span aria-hidden="true">↓</span>
+              </a>
             </div>
-            <div className={styles.heroArt}>
-              <Image src="/home/cairo.webp" alt="" fill sizes="(min-width: 1024px) 510px, (min-width: 768px) 45vw, 100vw" preload />
-              <div className={styles.photoShade} aria-hidden="true" />
-              <div className={styles.wordTiles} aria-hidden="true">
-                {'CAIRO'.split('').map(letter => <span key={letter}>{letter}</span>)}
-              </div>
-            </div>
+            <HomeDailyPuzzle />
           </section>
 
           <section className={styles.section} id="daily-games" aria-labelledby="daily-title">
