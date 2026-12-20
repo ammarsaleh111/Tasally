@@ -1,4 +1,6 @@
-﻿import { absoluteUrl, buildBreadcrumbJsonLd, buildGameJsonLd, gameSeo } from "@/lib/seo";
+import { redirect } from "next/navigation";
+import { premiumStatus } from "@/lib/premium";
+import { absoluteUrl, buildBreadcrumbJsonLd, buildGameJsonLd, gameSeo } from "@/lib/seo";
 
 const config = gameSeo.spelling;
 
@@ -25,7 +27,8 @@ export const metadata = {
   },
 };
 
-export default function Layout({ children }) {
+export default async function Layout({ children }) {
+  if (await premiumStatus() !== "active") redirect("/premium");
   const gameJsonLd = buildGameJsonLd(config);
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },

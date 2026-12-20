@@ -29,7 +29,7 @@ const KNOWN_CACHES = new Set([
 
 const NAVIGATION_CACHE_ALLOWLIST = [
   /^\/$/,
-  /^\/games(?:\/[^/?#]+)?$/,
+  /^\/games(?:\/(?:wordle|connections|waffle|combinations|numbers|trivia))?$/,
   /^\/daily-puzzle-games$/,
   /^\/puzzle-games$/,
   /^\/word-games$/,
@@ -46,7 +46,6 @@ const NAVIGATION_CACHE_ALLOWLIST = [
 ];
 
 const CACHEABLE_API_PREFIXES = [
-  '/api/crossword/daily',
   '/api/presence/online-count',
 ];
 

@@ -1,3 +1,5 @@
+import { isPremiumGame } from "@/lib/premium-games";
+import { checkPremiumAccess } from "@/lib/premium";
 /**
  * POST /api/games/global/results
  *
@@ -72,6 +74,10 @@ export async function POST(request: NextRequest) {
     }
 
     const { gameKey, won, moves, timeMs } = parsed.data;
+    if (isPremiumGame(gameKey)) {
+      const denial = await checkPremiumAccess();
+      if (denial) return denial;
+    }
 
     // Validate game key
     if (!GLOBAL_GAME_KEYS.has(gameKey)) {

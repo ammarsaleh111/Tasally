@@ -450,7 +450,7 @@
     ]
   },
   "2027-10-05": {
-    "theme": "AIRPORT TRAVEL",
+    "theme": "Last call before takeoff",
     "grid": [
       [
         "Y",
@@ -2997,7 +2997,7 @@
     ]
   },
   "2027-10-28": {
-    "theme": "RIVER VALLEY",
+    "theme": "Follow the current",
     "grid": [
       [
         "W",
@@ -3108,7 +3108,7 @@
     ]
   },
   "2027-10-29": {
-    "theme": "RIVER VALLEY",
+    "theme": "Follow the current",
     "grid": [
       [
         "A",
@@ -3219,7 +3219,7 @@
     ]
   },
   "2027-10-30": {
-    "theme": "TIMEKEEPING",
+    "theme": "Counting down to noon",
     "grid": [
       [
         "H",

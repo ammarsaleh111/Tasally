@@ -1,3 +1,5 @@
+import { isPremiumGame } from "@/lib/premium-games";
+import { checkPremiumAccess } from "@/lib/premium";
 import { db, gameEvents, gameResults, guestProfiles } from "@/db";
 import { auth } from "@/lib/auth";
 import { resolveIdentity, RESULT_IDENTITY_HEADER } from "@/lib/groups/identity";
@@ -52,6 +54,10 @@ export async function POST(request: Request) {
     }
 
     const { gameKey, mode, success, attempts, durationMs, metadata, guestId, displayName, idempotencyKey } = parsed.data;
+    if (isPremiumGame(gameKey)) {
+      const denial = await checkPremiumAccess();
+      if (denial) return denial;
+    }
     
     // Rate limiting: 10/min per user/guest
     const identifier = session?.user?.id || guestId || 'anonymous';

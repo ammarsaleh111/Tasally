@@ -1,3 +1,4 @@
+import { checkPremiumAccess } from "@/lib/premium";
 import { NextRequest, NextResponse } from "next/server";
 import { DailyPuzzleUnavailableError, getDailyGameDataWithMeta, getMonthGameData } from "@/data/all-data";
 import { isDateKey, monthKeyFromDate } from "@/data/all-data/utils/date";
@@ -13,6 +14,8 @@ import { isDateKey, monthKeyFromDate } from "@/data/all-data/utils/date";
  */
 export async function GET(request: NextRequest) {
   try {
+    const denial = await checkPremiumAccess();
+    if (denial) return denial;
     const dateParam = request.nextUrl.searchParams.get("date") ?? undefined;
 
     if (dateParam !== undefined && !isDateKey(dateParam)) {
@@ -42,7 +45,7 @@ export async function GET(request: NextRequest) {
 
     response.headers.set(
       "Cache-Control",
-      "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
+      "private, no-store"
     );
 
     return response;

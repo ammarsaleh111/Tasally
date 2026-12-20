@@ -1,6 +1,6 @@
 {
   "2027-05-01": {
-    "theme": "RIVER VALLEY",
+    "theme": "Follow the current",
     "grid": [
       [
         "L",
@@ -110,7 +110,7 @@
     ]
   },
   "2027-05-02": {
-    "theme": "RIVER VALLEY",
+    "theme": "Follow the current",
     "grid": [
       [
         "S",
@@ -220,7 +220,7 @@
     ]
   },
   "2027-05-03": {
-    "theme": "TIMEKEEPING",
+    "theme": "Counting down to noon",
     "grid": [
       [
         "A",
@@ -2745,7 +2745,7 @@
     ]
   },
   "2027-05-26": {
-    "theme": "COFFEE SHOP",
+    "theme": "What’s brewing?",
     "grid": [
       [
         "T",
@@ -2855,7 +2855,7 @@
     ]
   },
   "2027-05-27": {
-    "theme": "BAKING DAY",
+    "theme": "Something is rising",
     "grid": [
       [
         "R",
@@ -3076,7 +3076,7 @@
     ]
   },
   "2027-05-29": {
-    "theme": "ORCHESTRA",
+    "theme": "Before the conductor raises a baton",
     "grid": [
       [
         "S",
@@ -3298,7 +3298,7 @@
     ]
   },
   "2027-05-31": {
-    "theme": "GARDEN PARTY",
+    "theme": "What’s growing beyond the gate?",
     "grid": [
       [
         "B",

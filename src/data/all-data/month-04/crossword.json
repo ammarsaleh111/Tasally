@@ -533,7 +533,7 @@
     "down": {
       "1": "Nearby",
       "2": "Kingdom",
-      "3": "Choose by vote"
+      "3": "Pick a class president at the ballot box"
     },
     "solution": {
       "across": {
@@ -715,7 +715,7 @@
     },
     "down": {
       "1": "Central",
-      "2": "Choose by vote",
+      "2": "Pick a class president at the ballot box",
       "3": "Wit"
     },
     "solution": {
@@ -959,7 +959,7 @@
     },
     "down": {
       "1": "Hold firmly",
-      "2": "Pleasant smell",
+      "2": "What draws you into a bakery before you see the bread",
       "3": "Sleep vision"
     },
     "solution": {
@@ -1320,7 +1320,7 @@
     ],
     "across": {
       "1": "Vision",
-      "4": "Pleasant smell",
+      "4": "What draws you into a bakery before you see the bread",
       "5": "Yellow citrus"
     },
     "down": {
@@ -1381,7 +1381,7 @@
     ],
     "across": {
       "1": "Feel",
-      "4": "Additional",
+      "4": "Actor in a crowd scene",
       "5": "Personal quality"
     },
     "down": {

@@ -1,3 +1,4 @@
+import { checkPremiumAccess } from "@/lib/premium";
 /**
  * GET /api/groups/[groupId]/leaderboard-total?limit=50
  *
@@ -34,6 +35,8 @@ export async function GET(
   { params }: { params: Promise<{ groupId: string }> }
 ) {
   try {
+    const denial = await checkPremiumAccess();
+    if (denial) return denial;
     const { groupId } = await params;
 
     // Rate limit: 30/min per IP

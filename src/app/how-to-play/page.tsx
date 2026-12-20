@@ -53,7 +53,7 @@ const gameGuides = [
 export const metadata: Metadata = {
   title: "How To Play — Rules & Tips for All 9 Puzzle Games",
   description:
-    "Learn rules, strategies, and quick-start tips for all 9 free daily puzzle games on Tasally — Wordle, Connections, Mini Crossword, Numbers, Trivia, Strands, Spelling Bee, Waffle, and Combinations.",
+    "Learn rules, strategies, and quick-start tips for all 9 daily puzzle games on Tasally — Wordle, Connections, Mini Crossword, Numbers, Trivia, Strands, Spelling Bee, Waffle, and Combinations.",
   alternates: {
     canonical: "/how-to-play",
   },
@@ -67,14 +67,14 @@ export const metadata: Metadata = {
   openGraph: {
     title: "How To Play — Rules & Tips for All 9 Puzzle Games | Tasally",
     description:
-      "Learn rules, strategies, and quick-start tips for all 9 free daily puzzle games on Tasally.",
+      "Learn rules, strategies, and quick-start tips for all 9 daily puzzle games on Tasally.",
     url: absoluteUrl("/how-to-play"),
   },
   twitter: {
     card: "summary_large_image",
     title: "How To Play — Rules & Tips | Tasally",
     description:
-      "Learn rules, strategies, and quick-start tips for all 9 free daily puzzle games on Tasally.",
+      "Learn rules, strategies, and quick-start tips for all 9 daily puzzle games on Tasally.",
   },
 };
 
@@ -116,7 +116,7 @@ export default function HowToPlayPage() {
         name: "Is Tasally free to play?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Yes. All nine puzzle games on Tasally are completely free to play with no downloads or subscriptions required.",
+          text: "Six games are free. Tasally Premium includes Groups, Spelling Bee, Strands and Mini Crossword for 33 EGP per month.",
         },
       },
       {
@@ -164,7 +164,7 @@ export default function HowToPlayPage() {
         name: "Do I need to create an account?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "No. You can play all games as a guest. Creating an account with Google lets you save progress across devices, join groups, and appear on leaderboards.",
+          text: "Guests can play the six free games. Sign in with an active Premium membership to play the three member games and join groups.",
         },
       },
     ],

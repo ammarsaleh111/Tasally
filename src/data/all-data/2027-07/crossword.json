@@ -161,7 +161,7 @@
     ],
     "across": {
       "1": "Salty pickling water",
-      "4": "Beside the length of",
+      "4": "From end to end, as you walk ___ a canal",
       "5": "Laundry appliance"
     },
     "down": {
@@ -223,12 +223,12 @@
     "across": {
       "1": "Shatter or pause",
       "4": "Sharp, as an angle",
-      "5": "Deep fear"
+      "5": "Feeling before a much-feared exam"
     },
     "down": {
       "1": "Chin hair",
       "2": "Skillfully escape",
-      "3": "Work bread dough"
+      "3": "Press and fold dough until it feels elastic"
     },
     "solution": {
       "across": {
@@ -533,7 +533,7 @@
     "down": {
       "1": "Crush into powder",
       "2": "Figurative phrase",
-      "3": "Doorway or record"
+      "3": "Line in a ship’s log"
     },
     "solution": {
       "across": {
@@ -650,12 +650,12 @@
     "across": {
       "1": "Banish from homeland",
       "4": "Ingrained dirt",
-      "5": "Number after seven"
+      "5": "Tentacles on an octopus, in total"
     },
     "down": {
-      "1": "Soaring bird of prey",
+      "1": "Bird on Egypt’s national flag",
       "2": "Cake frosting",
-      "3": "Choose by vote"
+      "3": "Pick a class president at the ballot box"
     },
     "solution": {
       "across": {
@@ -775,7 +775,7 @@
       "5": "Go inside"
     },
     "down": {
-      "1": "Corner measurement",
+      "1": "What a protractor measures",
       "2": "Clumsy and unskilled",
       "3": "Older community member"
     },
@@ -837,7 +837,7 @@
     },
     "down": {
       "1": "Courageous",
-      "2": "Beside the length of",
+      "2": "From end to end, as you walk ___ a canal",
       "3": "Charitable giver"
     },
     "solution": {
@@ -898,8 +898,8 @@
     },
     "down": {
       "1": "Courageous",
-      "2": "Beside the length of",
-      "3": "Deep fear"
+      "2": "From end to end, as you walk ___ a canal",
+      "3": "Feeling before a much-feared exam"
     },
     "solution": {
       "across": {
@@ -953,13 +953,13 @@
       ]
     ],
     "across": {
-      "1": "Sports stadium",
+      "1": "Venue with ringside seats",
       "4": "Unable to move",
       "5": "Diner"
     },
     "down": {
       "1": "Quick and nimble",
-      "2": "Choose by vote",
+      "2": "Pick a class president at the ballot box",
       "3": "Church table"
     },
     "solution": {
@@ -1202,7 +1202,7 @@
       "5": "Ahead of schedule"
     },
     "down": {
-      "1": "Soaring bird of prey",
+      "1": "Bird on Egypt’s national flag",
       "2": "Lazy person",
       "3": "Short written piece"
     },
@@ -1259,7 +1259,7 @@
     ],
     "across": {
       "1": "Shiny donut coating",
-      "4": "Sports stadium",
+      "4": "Venue with ringside seats",
       "5": "Duck out of the way"
     },
     "down": {
@@ -1447,8 +1447,8 @@
     },
     "down": {
       "1": "Cake frosting",
-      "2": "Improve or revise",
-      "3": "Doorway or record"
+      "2": "Change the wording of a law",
+      "3": "Line in a ship’s log"
     },
     "solution": {
       "across": {
@@ -1504,7 +1504,7 @@
     "across": {
       "1": "Shatter or pause",
       "4": "Unable to move",
-      "5": "Doorway or record"
+      "5": "Line in a ship’s log"
     },
     "down": {
       "1": "Illegal payoff",
@@ -1564,7 +1564,7 @@
     ],
     "across": {
       "1": "Narrow ravine",
-      "4": "Pleasant smell",
+      "4": "What draws you into a bakery before you see the bread",
       "5": "Opponent in war"
     },
     "down": {
@@ -1692,7 +1692,7 @@
     "down": {
       "1": "Independent film or band",
       "2": "Fossilized tree resin",
-      "3": "Doorway or record"
+      "3": "Line in a ship’s log"
     },
     "solution": {
       "across": {
@@ -1869,8 +1869,8 @@
     ],
     "across": {
       "1": "Unable to see",
-      "4": "Sports stadium",
-      "5": "Doorway or record"
+      "4": "Venue with ringside seats",
+      "5": "Line in a ship’s log"
     },
     "down": {
       "1": "Knife's cutting edge",

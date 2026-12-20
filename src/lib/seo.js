@@ -1,3 +1,4 @@
+import { isPremiumGame } from "@/lib/premium-games";
 const PRIMARY_SITE_URL = "https://tasally.tech";
 const DEFAULT_SITE_URL = PRIMARY_SITE_URL;
 
@@ -78,10 +79,11 @@ export function buildGameJsonLd({
   path,
   genre = "Puzzle",
 }) {
+  const premium = isPremiumGame(path.split("/").pop());
   return {
     "@context": "https://schema.org",
     "@type": "Game",
-    name: `${name} — Free Daily ${genre} | ${siteName}`,
+    name: `${name} — ${premium ? "Premium" : "Free"} Daily ${genre} | ${siteName}`,
     description,
     genre,
     url: absoluteUrl(path),
@@ -90,7 +92,7 @@ export function buildGameJsonLd({
     gamePlatform: ["Web browser", "Mobile browser"],
     numberOfPlayers: { "@type": "QuantitativeValue", value: 1 },
     playMode: "SinglePlayer",
-    isAccessibleForFree: true,
+    isAccessibleForFree: !premium,
     inLanguage: ["en", "ar"],
     publisher: {
       "@type": "Organization",
@@ -99,9 +101,9 @@ export function buildGameJsonLd({
     },
     offers: {
       "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-      availability: "https://schema.org/InStock",
+      price: premium ? "33" : "0",
+      priceCurrency: "EGP",
+      availability: premium ? "https://schema.org/PreSale" : "https://schema.org/InStock",
     },
   };
 }
@@ -257,10 +259,10 @@ export const gameSeo = {
   },
   crossword: {
     name: "Mini Crossword",
-    description: "Solve Tasally Mini Crossword online free. Enjoy a quick daily 5×5 crossword and return for a new clue set every day.",
+    description: "Solve Tasally Mini Crossword with Tasally Premium. Enjoy a quick daily 5×5 crossword and return for a new clue set every day.",
     path: "/games/crossword",
     genre: "Crossword",
-    keywords: ["mini crossword", "daily crossword", "crossword online free", "quick crossword puzzle", "5x5 crossword"],
+    keywords: ["mini crossword", "daily crossword", "crossword online", "quick crossword puzzle", "5x5 crossword"],
   },
   numbers: {
     name: "Numbers",
@@ -278,17 +280,17 @@ export const gameSeo = {
   },
   strands: {
     name: "Strands",
-    description: "Play Strands free online — find themed hidden words in a letter grid and uncover the daily spangram. A new word-search puzzle every day on Tasally.",
+    description: "Play Strands with Tasally Premium — find themed hidden words in a letter grid and uncover the daily spangram. A new word-search puzzle every day on Tasally.",
     path: "/games/strands",
     genre: "Word search",
-    keywords: ["strands game", "word search puzzle", "strands online free", "daily word search", "spangram game"],
+    keywords: ["strands game", "word search puzzle", "strands online", "daily word search", "spangram game"],
   },
   spelling: {
     name: "Spelling Bee",
-    description: "Play Spelling Bee free online — build as many words as possible from seven honeycomb letters. Reach Queen Bee rank with a new puzzle daily on Tasally.",
+    description: "Play Spelling Bee with Tasally Premium — build as many words as possible from seven honeycomb letters. Reach Queen Bee rank with a new puzzle daily on Tasally.",
     path: "/games/spelling",
     genre: "Word game",
-    keywords: ["spelling bee game", "spelling bee online free", "honeycomb word game", "daily spelling puzzle"],
+    keywords: ["spelling bee game", "spelling bee online", "honeycomb word game", "daily spelling puzzle"],
   },
   waffle: {
     name: "Waffle",

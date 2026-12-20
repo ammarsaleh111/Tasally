@@ -108,7 +108,7 @@
     ]
   },
   "2027-03-02": {
-    "theme": "RIVER VALLEY",
+    "theme": "Follow the current",
     "grid": [
       [
         "K",
@@ -218,7 +218,7 @@
     ]
   },
   "2027-03-03": {
-    "theme": "RIVER VALLEY",
+    "theme": "Follow the current",
     "grid": [
       [
         "T",
@@ -329,7 +329,7 @@
     ]
   },
   "2027-03-04": {
-    "theme": "TIMEKEEPING",
+    "theme": "Counting down to noon",
     "grid": [
       [
         "K",
@@ -2858,7 +2858,7 @@
     ]
   },
   "2027-03-27": {
-    "theme": "COFFEE SHOP",
+    "theme": "What’s brewing?",
     "grid": [
       [
         "T",
@@ -2968,7 +2968,7 @@
     ]
   },
   "2027-03-28": {
-    "theme": "BAKING DAY",
+    "theme": "Something is rising",
     "grid": [
       [
         "N",
@@ -3189,7 +3189,7 @@
     ]
   },
   "2027-03-30": {
-    "theme": "ORCHESTRA",
+    "theme": "Before the conductor raises a baton",
     "grid": [
       [
         "S",

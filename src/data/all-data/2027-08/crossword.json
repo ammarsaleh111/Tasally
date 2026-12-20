@@ -40,12 +40,12 @@
     "across": {
       "1": "River mouth triangle",
       "4": "Performing an action",
-      "5": "Soaring bird of prey"
+      "5": "Bird on Egypt’s national flag"
     },
     "down": {
       "1": "Duck out of the way",
       "2": "Telling falsehoods",
-      "3": "Debateheatedly"
+      "3": "Take the other side in a debate"
     },
     "solution": {
       "across": {
@@ -99,9 +99,9 @@
       ]
     ],
     "across": {
-      "1": "Stopping pedal",
+      "1": "Pedal to press before a red light",
       "4": "Orchard fruit",
-      "5": "Choose by vote"
+      "5": "Pick a class president at the ballot box"
     },
     "down": {
       "1": "Courageous",
@@ -222,7 +222,7 @@
     ],
     "across": {
       "1": "Deep sorrow",
-      "4": "Sports stadium",
+      "4": "Venue with ringside seats",
       "5": "Discourage from acting"
     },
     "down": {
@@ -349,7 +349,7 @@
     },
     "down": {
       "1": "Run after",
-      "2": "Corner measurement",
+      "2": "What a protractor measures",
       "3": "Red-berried winter plant"
     },
     "solution": {
@@ -411,7 +411,7 @@
     "down": {
       "1": "Loud wreck",
       "2": "Figurative phrase",
-      "3": "Improve or revise"
+      "3": "Change the wording of a law"
     },
     "solution": {
       "across": {
@@ -472,7 +472,7 @@
     "down": {
       "1": "Baked loaf",
       "2": "Pass into law",
-      "3": "Work bread dough"
+      "3": "Press and fold dough until it feels elastic"
     },
     "solution": {
       "across": {
@@ -527,11 +527,11 @@
     ],
     "across": {
       "1": "Get up",
-      "4": "Number after seven",
+      "4": "Tentacles on an octopus, in total",
       "5": "Discourage from acting"
     },
     "down": {
-      "1": "Improve or revise",
+      "1": "Change the wording of a law",
       "2": "Bar of pure gold",
       "3": "Diner"
     },
@@ -593,8 +593,8 @@
     },
     "down": {
       "1": "Blackboard stick",
-      "2": "Pleasant smell",
-      "3": "Additional"
+      "2": "What draws you into a bakery before you see the bread",
+      "3": "Actor in a crowd scene"
     },
     "solution": {
       "across": {
@@ -655,7 +655,7 @@
     "down": {
       "1": "Hooded snake",
       "2": "Get up",
-      "3": "Number after seven"
+      "3": "Tentacles on an octopus, in total"
     },
     "solution": {
       "across": {
@@ -711,7 +711,7 @@
     "across": {
       "1": "Hot chocolate powder",
       "4": "Wear away slowly",
-      "5": "Dropped to the knees"
+      "5": "Got down to tie a child’s shoe, perhaps"
     },
     "down": {
       "1": "Small stream",
@@ -833,11 +833,11 @@
     "across": {
       "1": "Hooded snake",
       "4": "Dodge or avoid",
-      "5": "Dropped to the knees"
+      "5": "Got down to tie a child’s shoe, perhaps"
     },
     "down": {
       "1": "Small stream",
-      "2": "Stopping pedal",
+      "2": "Pedal to press before a red light",
       "3": "Watchful and ready"
     },
     "solution": {
@@ -893,7 +893,7 @@
     ],
     "across": {
       "1": "Lift with effort",
-      "4": "Beside the length of",
+      "4": "From end to end, as you walk ___ a canal",
       "5": "Old-fashioned"
     },
     "down": {
@@ -1015,7 +1015,7 @@
     ],
     "across": {
       "1": "Bright fire",
-      "4": "Improve or revise",
+      "4": "Change the wording of a law",
       "5": "Go inside"
     },
     "down": {
@@ -1199,7 +1199,7 @@
     "across": {
       "1": "Tour leader",
       "4": "Prize or honor",
-      "5": "Deep fear"
+      "5": "Feeling before a much-feared exam"
     },
     "down": {
       "1": "Hormone-secreting organ",
@@ -1326,7 +1326,7 @@
     "down": {
       "1": "Hold responsible",
       "2": "Picture",
-      "3": "Doorway or record"
+      "3": "Line in a ship’s log"
     },
     "solution": {
       "across": {
@@ -1381,13 +1381,13 @@
     ],
     "across": {
       "1": "Untrue",
-      "4": "Beside the length of",
+      "4": "From end to end, as you walk ___ a canal",
       "5": "Speedy urgency"
     },
     "down": {
       "1": "Brief bright light",
       "2": "Savanna big cats",
-      "3": "Soaring bird of prey"
+      "3": "Bird on Egypt’s national flag"
     },
     "solution": {
       "across": {
@@ -1448,7 +1448,7 @@
     "down": {
       "1": "End of life",
       "2": "Morning wake-up sound",
-      "3": "Improve or revise"
+      "3": "Change the wording of a law"
     },
     "solution": {
       "across": {
@@ -1504,7 +1504,7 @@
     "across": {
       "1": "Dig deeply into",
       "4": "Picture",
-      "5": "Dropped to the knees"
+      "5": "Got down to tie a child’s shoe, perhaps"
     },
     "down": {
       "1": "Beverage",
@@ -1564,7 +1564,7 @@
     ],
     "across": {
       "1": "Brief bright light",
-      "4": "Pleasant smell",
+      "4": "What draws you into a bakery before you see the bread",
       "5": "Old-fashioned"
     },
     "down": {
@@ -1685,12 +1685,12 @@
       ]
     ],
     "across": {
-      "1": "Improve or revise",
+      "1": "Change the wording of a law",
       "4": "Holds tightly",
       "5": "Each and all"
     },
     "down": {
-      "1": "Corner measurement",
+      "1": "What a protractor measures",
       "2": "Top-tier group",
       "3": "Dimly lit"
     },
@@ -1808,11 +1808,11 @@
     ],
     "across": {
       "1": "Get up",
-      "4": "Choose by vote",
+      "4": "Pick a class president at the ballot box",
       "5": "Discourage from acting"
     },
     "down": {
-      "1": "Improve or revise",
+      "1": "Change the wording of a law",
       "2": "Clumsy and unskilled",
       "3": "Diner"
     },
@@ -1873,7 +1873,7 @@
       "5": "Personal journal"
     },
     "down": {
-      "1": "Improve or revise",
+      "1": "Change the wording of a law",
       "2": "Destiny from deeds",
       "3": "Each and all"
     },

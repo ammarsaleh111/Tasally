@@ -1,5 +1,6 @@
 'use client';
 
+import { isPremiumGame } from '@/lib/premium-games';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { getAllStats } from '@/utils/profileManager';
@@ -153,7 +154,7 @@ export default function GamesPage() {
                 transition-all duration-200
               "
             >
-              👥 Groups
+              👥 Groups · Premium
             </Link>
           </div>
         </div>
@@ -254,6 +255,7 @@ function SeasonGameCard({ game, gameTheme, activeTheme, hasStreak, streak, index
           <h2 className="text-xl md:text-2xl font-bold text-[hsl(var(--foreground))] mb-1 flex items-center justify-center gap-2">
             {pack && <span className="text-sm opacity-50">{pack.microIcons[1]}</span>}
             {game.name}
+            {isPremiumGame(game.id) && <span className="text-xs font-medium">Premium</span>}
             {pack && <span className="text-sm opacity-50">{pack.microIcons[2]}</span>}
           </h2>
           {hasStreak && (

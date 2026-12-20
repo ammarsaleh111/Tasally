@@ -1,3 +1,4 @@
+import { checkPremiumAccess } from "@/lib/premium";
 /**
  * POST /api/invites/[inviteId]/respond
  *
@@ -25,6 +26,8 @@ export async function POST(
   { params }: { params: Promise<{ inviteId: string }> }
 ) {
   try {
+    const denial = await checkPremiumAccess();
+    if (denial) return denial;
     const { inviteId } = await params;
     const identity = await requireIdentity();
 

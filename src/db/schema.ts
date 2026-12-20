@@ -10,6 +10,7 @@ export const users = pgTable(
     displayName: text("display_name"),
     role: text("role").notNull().default("USER"),
     email: text("email").unique(),
+    premiumUntil: timestamp("premium_until", { withTimezone: true }),
     emailVerified: timestamp("email_verified", { withTimezone: false }),
     image: text("image"),
     passwordHash: text("password_hash"),

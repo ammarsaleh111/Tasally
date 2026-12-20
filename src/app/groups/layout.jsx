@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { premiumStatus } from "@/lib/premium";
 import { noIndexMetadata } from "@/lib/noindex";
 
 export const metadata = {
@@ -5,7 +7,8 @@ export const metadata = {
   ...noIndexMetadata,
 };
 
-export default function GroupsLayout({ children }) {
+export default async function GroupsLayout({ children }) {
+  if (await premiumStatus() !== "active") redirect("/premium");
   return children;
 }
 
