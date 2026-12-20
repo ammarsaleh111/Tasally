@@ -5,6 +5,8 @@
   --line: hsl(var(--border));
   --surface: hsl(var(--card));
   --highlight: hsl(var(--foreground));
+  --premium-gold: hsl(var(--connections-yellow));
+  --premium-ink: hsl(var(--connections-text-light));
   background: var(--paper);
   color: var(--ink);
 }
@@ -72,7 +74,7 @@
   border: 1px solid var(--line);
   padding: .55rem .85rem;
 }
-.primary:hover, .premiumPreview:hover { background: hsl(var(--surface-hover)); }
+.primary:hover { background: hsl(var(--surface-hover)); }
 .secondary { color: var(--ink); padding: .55rem .5rem; text-decoration: underline; text-underline-offset: .25em; }
 .countdown { margin-top: .8rem; color: var(--secondary-ink); font-size: .85rem; gap: .45rem .6rem; }
 .liveDot { width: .42rem; height: .42rem; border-radius: 50%; background: hsl(var(--success)); }
@@ -88,6 +90,30 @@
   border-radius: .8rem;
   background: var(--surface);
   font-size: .85rem;
+}
+.premiumPreview, .premiumFeature {
+  border-color: color-mix(in srgb, var(--premium-gold) 50%, var(--line));
+  background: color-mix(in srgb, var(--premium-gold) 10%, var(--surface));
+}
+.premiumPreview:hover {
+  background: color-mix(in srgb, var(--premium-gold) 17%, var(--surface));
+}
+.premiumPreviewIcon, .premiumAction {
+  background: var(--premium-gold);
+  color: var(--premium-ink);
+}
+.premiumPreviewIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.6rem;
+  height: 1.6rem;
+  border-radius: .4rem;
+}
+.premiumFeature {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--premium-gold) 13%, var(--surface)), var(--surface) 80%);
+}
+.premiumAction:hover {
+  background: color-mix(in srgb, var(--premium-gold) 85%, white);
 }
 .premiumPreview small { display: block; color: var(--secondary-ink); font-size: .77rem; }
 .puzzle {

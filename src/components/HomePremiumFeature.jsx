@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import styles from '@/app/home.module.css';
 
 const standings = [
   { name: 'Farah', initials: 'F', score: '420', avatar: 'bg-accent text-accent-foreground' },
@@ -11,7 +12,7 @@ export default function HomePremiumFeature() {
     <section
       id="premium-feature"
       aria-labelledby="home-premium-title"
-      className="w-full min-w-0 rounded-[1.75rem] border scroll-mt-20 border-border bg-card p-5 text-foreground sm:p-7"
+      className={`${styles.premiumFeature} w-full min-w-0 rounded-[1.75rem] border scroll-mt-20 p-5 text-foreground sm:p-7`}
     >
       <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-12">
         <div>
@@ -31,7 +32,7 @@ export default function HomePremiumFeature() {
           </p>
           <Link
             href="/premium?from=home"
-            className="mt-5 inline-flex w-full max-w-xs min-h-11 items-center justify-between gap-3 rounded-xl bg-accent px-4 py-2.5 font-bold text-accent-foreground transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            className={`${styles.premiumAction} mt-5 inline-flex w-full max-w-xs min-h-11 items-center justify-between gap-3 rounded-xl px-4 py-2.5 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring`}
           >
             Explore Premium <span aria-hidden="true">↗</span>
           </Link>

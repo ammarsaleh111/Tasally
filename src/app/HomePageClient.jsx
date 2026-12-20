@@ -101,7 +101,7 @@ export default function Home() {
               </div>
               <DailyCountdown />
               <a href="#premium-feature" className={styles.premiumPreview}>
-                <span aria-hidden="true">✦</span>
+                <span className={styles.premiumPreviewIcon} aria-hidden="true">✦</span>
                 <span><strong>Premium</strong><small>Private groups and three extra games</small></span>
                 <span aria-hidden="true">↓</span>
               </a>
