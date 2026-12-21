@@ -167,6 +167,8 @@ export const groupGameResults = pgTable(
       .defaultNow(),
   },
   (table) => ({
+    supportedGame: check("group_game_results_game_key_check",
+      sql`${table.gameKey} IN ('wordle', 'numbers', 'trivia', 'waffle', 'combinations', 'spelling', 'connections', 'strands')`),
     groupPlayedIdx: index("group_game_results_group_played_idx").on(
       table.groupId,
       table.playedAt
