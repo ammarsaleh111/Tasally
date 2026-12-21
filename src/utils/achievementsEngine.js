@@ -1,3 +1,4 @@
+import { getCairoDateKey } from "@/data/all-data/utils/date";
 /**
  * Achievements Engine
  * Badge definitions and unlock conditions
@@ -300,8 +301,7 @@ export const ACHIEVEMENTS = [
     category: 'general',
     check: (profile) => {
       // Use UTC date consistent with getTodayString() in profileManager
-      const now = new Date();
-      const today = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-${String(now.getUTCDate()).padStart(2, '0')}`;
+      const today = getCairoDateKey();
       return (
         profile.games.wordle.lastPlayedDate === today &&
         profile.games.connections.lastPlayedDate === today &&

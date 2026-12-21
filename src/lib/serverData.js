@@ -1,94 +1,46 @@
-import { promises as fs } from 'fs';
-import path from 'path';
+import { sql_client as db } from '@/db';
+import { resolveIdentity } from '@/lib/groups/identity';
 
-const DATA_DIR = process.env.TASALLY_SERVER_DATA_DIR || path.join(process.cwd(), 'data', 'server');
-const PLAYERS_FILE = path.join(DATA_DIR, 'players.json');
-const ACTIVITY_FILE = path.join(DATA_DIR, 'activity.json');
-const ADMIN_FILE = path.join(DATA_DIR, 'admin.json');
-
-// In-memory cache to handle read-only filesystems (Vercel)
-const memoryStore = {
-  players: null,
-  activity: null,
-  admin: null
-};
-
-async function ensureDataFiles() {
-  try {
-    await fs.mkdir(DATA_DIR, { recursive: true });
-    await Promise.all([
-      ensureFile(PLAYERS_FILE, '[]'),
-      ensureFile(ACTIVITY_FILE, '{"sessions":[]}'),
-      ensureFile(ADMIN_FILE, '{"account":null,"sessions":[]}'),
-    ]);
-  } catch (error) {
-    if (process.env.NODE_ENV !== 'production') {
-      console.warn('[serverData] Failed ensuring data files', error.message);
-    }
-  }
+export async function currentPlayerId() {
+  const player = await resolveIdentity();
+  return player?.userId ?? player?.guestId ?? player?.id ?? null;
 }
 
-async function ensureFile(filePath, defaultContent) {
-  try {
-    await fs.access(filePath);
-  } catch {
-    try {
-      await fs.writeFile(filePath, defaultContent, 'utf-8');
-    } catch (e) {
-      // Ignore write errors (read-only fs)
-    }
-  }
+export function getAllPlayers() {
+  return db`SELECT player_id AS "userId", name FROM player_profiles ORDER BY updated_at DESC`;
 }
 
-async function readJson(key, filePath, fallback) {
-  if (memoryStore[key]) return memoryStore[key];
-
-  try {
-    const raw = await fs.readFile(filePath, 'utf-8');
-    const data = JSON.parse(raw || fallback);
-    memoryStore[key] = data;
-    return data;
-  } catch (error) {
-    const data = JSON.parse(fallback);
-    memoryStore[key] = data;
-    return data;
-  }
+export async function isPlayerNameAvailable(name) {
+  const [existing] = await db`SELECT 1 FROM player_profiles WHERE lower(name) = lower(${name}) LIMIT 1`;
+  return !existing;
 }
 
-async function writeJson(key, filePath, data) {
-  memoryStore[key] = data;
-  
-  try {
-    await ensureDataFiles();
-    await fs.writeFile(filePath, JSON.stringify(data, null, 2), 'utf-8');
-  } catch (error) {
-    // Silently fail on read-only systems
-    if (process.env.NODE_ENV !== 'production') {
-       console.warn(`[serverData] Failed to write ${key}`, error.message);
-    }
-  }
+export function savePlayer({ userId, name, games, createdAt, updatedAt }) {
+  return db`INSERT INTO player_profiles (player_id, name, games, created_at, updated_at)
+    VALUES (${userId}, ${name}, ${JSON.stringify(games)}::jsonb, ${createdAt}, ${updatedAt})
+    ON CONFLICT (player_id) DO UPDATE SET
+      name = excluded.name, games = excluded.games, updated_at = excluded.updated_at
+    WHERE excluded.updated_at >= player_profiles.updated_at`;
 }
 
-export async function getAllPlayers() {
-  return readJson('players', PLAYERS_FILE, '[]');
+export async function deletePlayer(userId) {
+  return db.begin(async tx => {
+    const [deleted] = await tx`DELETE FROM player_profiles WHERE player_id = ${userId} RETURNING player_id AS "userId", name`;
+    if (deleted) await tx`DELETE FROM player_activity WHERE player_id = ${userId}`;
+    return deleted;
+  });
 }
 
-export async function savePlayers(players) {
-  return writeJson('players', PLAYERS_FILE, players);
+export function getActivePlayers() {
+  return db`SELECT player_id AS "userId", name, last_seen AS "lastSeen",
+    current_page AS "currentPage", current_game AS "currentGame"
+    FROM player_activity WHERE last_seen > now() - interval '5 minutes' ORDER BY last_seen DESC LIMIT 500`;
 }
 
-export async function getActivityStore() {
-  return readJson('activity', ACTIVITY_FILE, '{"sessions":[]}');
-}
-
-export async function saveActivityStore(store) {
-  return writeJson('activity', ACTIVITY_FILE, store);
-}
-
-export async function getAdminStore() {
-  return readJson('admin', ADMIN_FILE, '{"account":null,"sessions":[]}');
-}
-
-export async function saveAdminStore(store) {
-  return writeJson('admin', ADMIN_FILE, store);
+export function saveActivity(userId, name, page, game, seenAt) {
+  return db`INSERT INTO player_activity (player_id, name, current_page, current_game, last_seen)
+    VALUES (${userId}, ${name}, ${page}, ${game}, ${seenAt.toISOString()})
+    ON CONFLICT (player_id) DO UPDATE SET name = excluded.name,
+      current_page = excluded.current_page, current_game = excluded.current_game, last_seen = excluded.last_seen
+    WHERE excluded.last_seen >= player_activity.last_seen`;
 }

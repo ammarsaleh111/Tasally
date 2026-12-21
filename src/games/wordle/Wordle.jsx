@@ -31,7 +31,8 @@ import WinConfettiOverlay from '@/components/WinConfettiOverlay';
 import { recordGameResult, getGameStats, getTodayString } from '@/utils/profileManager';
 import { trackGameStart, trackGameEnd } from '@/utils/sessionTracker';
 import { addWordToLog } from '@/utils/learningLogEngine';
-import { submitResult } from '@/utils/resultsClient';
+import { useRankedRound } from "@/hooks/useRankedRound";
+import { startRankedRound, submitRankedAnswer, submitResult } from '@/utils/resultsClient';
 import { getUserStorageKey } from '@/utils/storageKeys';
 import TutorialPanel from '@/components/tutorial/TutorialPanel';
 import { GAME_TUTORIALS } from '@/data/tutorials';
@@ -41,11 +42,15 @@ import { useGameContext } from '@/hooks/useGameContext';
 
 export default function WordleGame() {
   // --- Game Context (for group/global routing) ---
-  const { returnUrl, returnLabel, isGroupGame, groupName } = useGameContext();
+  const { returnUrl, returnLabel, isGroupGame, groupName, groupId } = useGameContext();
 
   // --- Game State ---
   const [view, setView] = useState('MENU'); // 'MENU' | 'GAME'
   const [mode, setMode] = useState('daily'); // 'daily' | 'unlimited'
+  const [gameDate, setGameDate] = useState(null);
+  const dailyRound = useRankedRound("wordle", gameDate, groupId);
+  const unlimitedRound = useRef(null);
+  const starting = useRef(false);
   const [wordLength, setWordLength] = useState(DEFAULT_WORD_LENGTH);
   
   const [solution, setSolution] = useState('');
@@ -137,14 +142,14 @@ export default function WordleGame() {
   }, [winStorageKey]);
 
   // Update stats when game ends using profileManager
-  const updateStats = useCallback((won, guessCount, latestGuesses) => {
+  const updateStats = useCallback((won, guessCount, latestGuesses, revealedSolution = solution) => {
     if (gameEndHandledRef.current) return;
     gameEndHandledRef.current = true;
 
     const sourceGuesses = latestGuesses || guessesRef.current;
     const confirmedGuesses = sourceGuesses.filter(guess => !guess.pending);
     const result = {
-      date: getTodayString(),
+      date: mode === 'daily' ? gameDate : getTodayString(),
       win: won,
       attempts: guessCount,
       puzzleId: mode === 'daily' ? `daily-${getTodayString()}` : `unlimited-${Date.now()}`,
@@ -157,20 +162,12 @@ export default function WordleGame() {
     // Track game end in session
     trackGameEnd('wordle', result);
     
-    // Submit to leaderboard API (for database-backed leaderboard)
-    const endTime = Date.now();
-    const durationMs = startTimeRef.current ? endTime - startTimeRef.current : undefined;
-    submitResult({
-      gameKey: 'wordle',
-      mode: mode,
-      success: won,
-      attempts: guessCount,
-      durationMs: durationMs,
-      metadata: { wordLength, solution },
-    }).catch(err => console.warn('[Wordle] Failed to submit to leaderboard:', err));
-    
+    const pending = mode === 'daily' ? dailyRound.current : Promise.resolve(unlimitedRound.current);
+    pending.then(round => submitResult('wordle', round, confirmedGuesses.map(guess => guess.word)))
+      .catch(error => console.warn('[Wordle] Failed to submit result:', error));
+
     // Add solution word to Learning Log
-    addWordToLog(solution, 'wordle');
+    addWordToLog(revealedSolution, 'wordle');
     
     // Update local stats display
     const updatedStats = getGameStats('wordle');
@@ -178,7 +175,7 @@ export default function WordleGame() {
     
     // Show badges
     setBadgeUnlocks(achievements || []);
-  }, [mode, wordLength, solution]);
+  }, [mode, gameDate, solution, dailyRound]);
 
   /**
    * Validates that a word matches the expected length.
@@ -196,7 +193,15 @@ export default function WordleGame() {
   }, []);
 
   // --- Initialization ---
-  const startGame = (targetMode, targetLength) => {
+  const startGame = async (targetMode, targetLength) => {
+    if (starting.current) return;
+    starting.current = true;
+    const round = targetMode === 'unlimited'
+      ? await startRankedRound({ gameKey: 'wordle', mode: 'unlimited', wordLength: targetLength, groupId })
+      : null;
+    unlimitedRound.current = round;
+    starting.current = false;
+    setGameDate(targetMode === 'daily' ? getTodayString() : null);
     // Save preferences
     setMode(targetMode);
     setWordLength(targetLength);
@@ -212,7 +217,7 @@ export default function WordleGame() {
     startTimeRef.current = Date.now();
     setSolveTime(null);
 
-    const savedState = loadGameState(targetMode, targetLength);
+    const savedState = targetMode === "daily" ? loadGameState(targetMode, targetLength) : null;
     
     // Check if we have an active game in storage matching this config, OR if it's daily and already completed
     if (savedState && (savedState.status === 'playing' || (targetMode === 'daily'))) {
@@ -231,9 +236,9 @@ export default function WordleGame() {
       setKeyStatuses({});
       setCurrentGuess('');
     } else {
-      let newSolution = targetMode === 'daily' ? getDailyWord() : getRandomWord(targetLength);
-      // CRITICAL: Validate word length matches
-      newSolution = validateAndGetWord(newSolution, targetLength, targetMode);
+      const newSolution = round ? '' : validateAndGetWord(
+        targetMode === 'daily' ? getDailyWord() : getRandomWord(targetLength), targetLength, targetMode,
+      );
       setSolution(newSolution);
       syncGuesses(() => []);
       setGameStatus('playing');
@@ -302,17 +307,8 @@ export default function WordleGame() {
     prevWinRef.current = false;
     startTimeRef.current = Date.now();
     
-    // Reset for Unlimited
     if (mode === 'unlimited') {
-        let newSolution = getRandomWord(wordLength);
-        // CRITICAL: Validate word length matches
-        newSolution = validateAndGetWord(newSolution, wordLength, mode);
-        setSolution(newSolution);
-        syncGuesses(() => []);
-        setGameStatus('playing');
-        setKeyStatuses({});
-        setCurrentGuess('');
-        setHasCelebratedWin(false);
+        void startGame(mode, wordLength);
     } else {
         // For Daily, prevent immediate replay if just finished.
         // Return to menu
@@ -335,7 +331,7 @@ export default function WordleGame() {
     setTimeout(() => setIsShaking(false), 400);
   }, [showToast]);
 
-  const handleConfirmedGuess = useCallback((guessEntry, evaluation, currentGuesses) => {
+  const handleConfirmedGuess = useCallback((guessEntry, currentGuesses, feedback) => {
     // Use passed guesses or fall back to ref (though ref might be stale if called immediately after update)
     // In strict 3-layer architecture, we should trust the explicitly passed state.
     const nextGuesses = currentGuesses || guessesRef.current;
@@ -347,20 +343,20 @@ export default function WordleGame() {
       return;
     }
 
-    if (guessEntry.word === solution) {
+    if (feedback ? feedback.won : guessEntry.word === solution) {
       // Calculate solve time
       const timeInSeconds = startTimeRef.current ? Math.floor((Date.now() - startTimeRef.current) / 1000) : 0;
       setSolveTime(timeInSeconds);
       
       setGameStatus('won');
       showToast(getWinMessage(confirmedCount), 'success');
-      updateStats(true, confirmedCount, nextGuesses);
+      updateStats(true, confirmedCount, nextGuesses, feedback?.solution);
       return;
     }
 
     if (confirmedCount >= MAX_GUESSES) {
       setGameStatus('lost');
-      updateStats(false, confirmedCount, nextGuesses);
+      updateStats(false, confirmedCount, nextGuesses, feedback?.solution);
     }
   }, [gameStatus, solution, showToast, updateStats, getWinMessage]);
 
@@ -399,7 +395,10 @@ export default function WordleGame() {
       }
 
       // If valid, Proceed to Add Row and Score
-      const evaluation = evaluateGuess(guessWord, solution);
+      const round = unlimitedRound.current;
+      const feedback = round ? await submitRankedAnswer(round, guessesRef.current.length, guessWord) : null;
+      if (feedback?.solution) setSolution(feedback.solution);
+      const evaluation = feedback?.evaluation ?? evaluateGuess(guessWord, solution);
       const newGuess = { id: guessId, word: guessWord, evaluation, pending: false };
       
       // Calculate next state synchronously
@@ -410,8 +409,10 @@ export default function WordleGame() {
       setCurrentGuess('');
       
       // Check win/loss immediately with the new state
-      handleConfirmedGuess(newGuess, evaluation, nextGuesses);
+      handleConfirmedGuess(newGuess, nextGuesses, feedback);
 
+    } catch (error) {
+      triggerInvalidWordFeedback(error instanceof Error ? error.message : 'Could not submit your guess.');
     } finally {
       setIsChecking(false);
     }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import GameHeader from '@/components/GameHeader';
 // NOTE: Learning Log removed - Numbers is not a word-based game
 import StatisticsModal from '@/components/StatisticsModal';
@@ -16,6 +16,8 @@ import Toast from '@/components/Toast';
 import TutorialPanel from '@/components/tutorial/TutorialPanel';
 import { GAME_TUTORIALS } from '@/data/tutorials';
 import { useTutorial } from '@/hooks/useTutorial';
+import { useRankedRound } from "@/hooks/useRankedRound";
+import { startRankedRound, submitResult } from "@/utils/resultsClient";
 import { useGameContext } from '@/hooks/useGameContext';
 import { recordGameResult, getGameStats, getTodayString } from '@/utils/profileManager';
 import {
@@ -28,7 +30,7 @@ import {
 } from './numbersLogic';
 
 export default function NumbersGame() {
-  const { returnUrl, returnLabel, isGroupGame, groupName } = useGameContext();
+  const { returnUrl, returnLabel, isGroupGame, groupName, groupId } = useGameContext();
 
   // Game state
   const [puzzle, setPuzzle] = useState(null);
@@ -48,7 +50,10 @@ export default function NumbersGame() {
   const [toast, setToast] = useState(null);
   
   // Mode
-  const [mode, setMode] = useState('daily'); // 'daily' or 'practice'
+  const [mode, setMode] = useState(isGroupGame ? 'practice' : 'daily');
+  const dailyRound = useRankedRound('numbers', mode === 'daily' ? puzzle?.date : null, groupId);
+  const unlimitedRound = useRef(null);
+  const loadVersion = useRef(0);
   
   // Stats
   const [stats, setStats] = useState(null);
@@ -79,8 +84,13 @@ export default function NumbersGame() {
     setStats(gameStats);
   }, []);
 
-  const loadPuzzle = () => {
-    const newPuzzle = mode === 'daily' ? getDailyPuzzle() : generateRandomPuzzle();
+  const loadPuzzle = async () => {
+    const version = ++loadVersion.current;
+    setPuzzle(null);
+    const round = mode === 'daily' ? null : await startRankedRound({ gameKey: 'numbers', mode: 'unlimited', groupId });
+    if (loadVersion.current !== version) return;
+    unlimitedRound.current = round;
+    const newPuzzle = mode === 'daily' ? getDailyPuzzle() : (round?.puzzle ?? generateRandomPuzzle());
     setPuzzle(newPuzzle);
     setAvailableNumbers(newPuzzle.numbers);
     setSelectedNumbers([]);
@@ -94,7 +104,7 @@ export default function NumbersGame() {
   useEffect(() => {
     loadPuzzle();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
+  }, [mode, groupId]);
 
   const showToast = (message, type = 'info') => {
     setToast({ message, type, id: Date.now() });
@@ -159,23 +169,30 @@ export default function NumbersGame() {
     
     // Check if we hit the target
     if (result === puzzle.target) {
-      handleWin();
+      handleWin(newSteps);
     } else if (newAvailable.length === 1) {
       // Only one number left and it's not the target
-      handleLoss(result);
+      handleLoss(result, newSteps);
     }
   };
 
-  const handleWin = () => {
+  const sendRankedResult = (steps) => {
+    const pending = mode === 'daily' ? dailyRound.current : Promise.resolve(unlimitedRound.current);
+    pending.then(round => submitResult('numbers', round, steps))
+      .catch(error => console.warn('[Numbers] Failed to submit result:', error));
+  };
+
+  const handleWin = (steps = expressionSteps) => {
+    sendRankedResult(steps);
     setGameWon(true);
     setShowConfetti(true);
     showToast(`🎉 Perfect! You hit ${puzzle.target}!`, 'success');
     
     // Update stats using profileManager
     const result = {
-      date: getTodayString(),
+      date: mode === 'daily' ? puzzle.date : getTodayString(),
       win: true,
-      attempts: expressionSteps.length,
+      attempts: steps.length,
       exact: true,
       difference: 0,
       puzzleId: mode === 'daily' ? `numbers-${getTodayString()}` : `practice-${Date.now()}`,
@@ -188,16 +205,17 @@ export default function NumbersGame() {
     setBadgeUnlocks(achievements || []);
   };
 
-  const handleLoss = (finalResult) => {
+  const handleLoss = (finalResult, steps = expressionSteps) => {
+    sendRankedResult(steps);
     setGameLost(true);
     const diff = Math.abs(finalResult - puzzle.target);
     showToast(`Close! You got ${finalResult} (off by ${diff})`, 'error');
     
     // Update stats using profileManager
     const result = {
-      date: getTodayString(),
+      date: mode === 'daily' ? puzzle.date : getTodayString(),
       win: false,
-      attempts: expressionSteps.length,
+      attempts: steps.length,
       exact: false,
       difference: diff,
       puzzleId: mode === 'daily' ? `numbers-${getTodayString()}` : `practice-${Date.now()}`,

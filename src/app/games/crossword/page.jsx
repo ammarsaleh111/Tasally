@@ -16,10 +16,11 @@ import TutorialPanel from "@/components/tutorial/TutorialPanel";
 import { GAME_TUTORIALS } from "@/data/tutorials";
 import { useGameContext } from "@/hooks/useGameContext";
 import { useTutorial } from "@/hooks/useTutorial";
+import { useRankedRound } from "@/hooks/useRankedRound";
 import { submitResult } from "@/utils/resultsClient";
 import { getSession } from "@/utils/sessionManager";
 import { addWordsToLog } from "@/utils/learningLogEngine";
-import { getGameStats, getTodayString, recordGameResult } from "@/utils/profileManager";
+import { getGameStats, recordGameResult } from "@/utils/profileManager";
 import {
   DIRECTIONS,
   MAX_REVEALS_PER_PUZZLE,
@@ -473,12 +474,14 @@ export default function CrosswordPage() {
     previousSolvedRef.current = computed.solvedSegmentIds;
   }, [puzzle, model, letters]);
 
+  const rankedRound = useRankedRound("crossword", servedDate);
+
   useEffect(() => {
     if (!isComplete || completionSubmitRef.current || !requestedDate) return;
 
     completionSubmitRef.current = true;
     const result = {
-      date: getTodayString(),
+      date: servedDate,
       win: true,
       time: elapsedSecondsRef.current,
       puzzleId: `crossword-${requestedDate}`,
@@ -503,16 +506,10 @@ export default function CrosswordPage() {
 
     setSubmitState("submitting");
 
-    submitResult({
-      gameKey: "crossword",
-      mode: "daily",
-      success: true,
-      durationMs: elapsedSecondsRef.current * 1000,
-      metadata: { requestedDate, servedDate },
-    })
-      .then(() => setSubmitState("submitted"))
+    rankedRound.current.then(round => submitResult("crossword", round, letters))
+      .then(saved => setSubmitState(saved ? "submitted" : "error"))
       .catch(() => setSubmitState("error"));
-  }, [isComplete, requestedDate, servedDate, hintsUsed.revealsUsed, model]);
+  }, [isComplete, requestedDate, servedDate, hintsUsed.revealsUsed, model, letters, rankedRound]);
 
   useEffect(() => { elapsedSecondsRef.current = elapsedSeconds; }, [elapsedSeconds]);
 

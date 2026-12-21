@@ -55,8 +55,8 @@ export const getDailyWord = (date = new Date()) => {
   const dateKey = getCairoDateKey(date);
 
   // Check for active theme
-  const activeTheme = getActiveTheme();
-  const gameTheme = getGameTheme('wordle');
+  const activeTheme = getActiveTheme(date);
+  const gameTheme = getGameTheme('wordle', date);
   
   if (activeTheme && gameTheme?.wordList) {
     const themedList = getThemedWordList(gameTheme.wordList);

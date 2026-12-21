@@ -1,6 +1,6 @@
 import { getUserStorageKey } from '@/utils/storageKeys';
 import { loader as dailyData } from '@/data/all-data/games/numbers';
-import { getCairoDateKey } from '@/data/all-data/utils/date';
+import { getCairoDateKey, shiftDateKey } from '@/data/all-data/utils/date';
 
 // Operators
 export const OPERATORS = ['+', '-', '×', '÷'];
@@ -300,10 +300,7 @@ export const saveStats = (stats) => {
 export const updateStats = (currentStats, won, steps) => {
   const today = getCairoDateKey();
   const lastPlayed = currentStats.lastPlayed;
-  const [year, month, day] = today.split('-').map(Number);
-  const yesterdayDate = new Date(Date.UTC(year, month - 1, day));
-  yesterdayDate.setUTCDate(yesterdayDate.getUTCDate() - 1);
-  const yesterday = yesterdayDate.toISOString().split('T')[0];
+  const yesterday = shiftDateKey(today, -1);
   
   const newStats = {
     played: currentStats.played + 1,

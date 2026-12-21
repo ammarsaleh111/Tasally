@@ -58,11 +58,14 @@ test("verified provider records drive access through renewal, replay, expiry and
     method:"POST",body:JSON.stringify({trigger_type:"Successful Transaction",subscription_data:{id:20},hmac})}));
   assert.equal((await hook("bad")).status,400);
   await reconcile(settings,20);
-  assert.equal((await billingAccount(user)).active,false);
-  latest=101;renewal.success=false;
+  assert.equal((await billingAccount(user)).inGrace,true);
+  latest=101;renewal.success=false;sub.state="suspended";
   await reconcile(settings,20);
+  assert.equal((await billingAccount(user)).recovery,true);
+  assert.equal((await billingAccount(user)).active,true);
+  await db`UPDATE billing_payments SET paid_until = now() - interval '4 days' WHERE transaction_id='100'`;
   assert.equal((await billingAccount(user)).active,false);
-  renewal.success=true;
+  renewal.success=true;sub.state="active";
   const signature=createHmac("sha512","test").update("Successful Transactionfor20").digest("hex");
   assert.equal((await hook(signature)).status,200);
   assert.equal((await billingAccount(user)).active,true);

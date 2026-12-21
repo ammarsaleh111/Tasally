@@ -18,7 +18,8 @@ import { GAME_TUTORIALS } from '@/data/tutorials';
 import { useTutorial } from '@/hooks/useTutorial';
 import { useGameContext } from '@/hooks/useGameContext';
 import { recordGameResult, getGameStats, getTodayString } from '@/utils/profileManager';
-import { submitResult } from '@/utils/resultsClient';
+import { useRankedRound } from "@/hooks/useRankedRound";
+import { startRankedRound, submitRankedAnswer, submitResult } from '@/utils/resultsClient';
 import {
   getDailyTrivia,
   generateRandomTrivia,
@@ -30,12 +31,14 @@ import {
 } from './triviaLogic';
 
 export default function TriviaGame() {
-  const { returnUrl, returnLabel, isGroupGame, groupName } = useGameContext();
+  const { returnUrl, returnLabel, isGroupGame, groupName, groupId } = useGameContext();
 
   // Game state
   const [triviaSet, setTriviaSet] = useState(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
+  const checkingAnswer = useRef(false);
+  const [answerFeedback, setAnswerFeedback] = useState(null);
   const [answers, setAnswers] = useState([]);
   const [correctCount, setCorrectCount] = useState(0);
   const [gameComplete, setGameComplete] = useState(false);
@@ -54,7 +57,10 @@ export default function TriviaGame() {
   const [toast, setToast] = useState(null);
   
   // Mode
-  const [mode, setMode] = useState('daily');
+  const [mode, setMode] = useState(isGroupGame ? 'practice' : 'daily');
+  const dailyRound = useRankedRound('trivia', mode === 'daily' ? triviaSet?.date : null, groupId);
+  const unlimitedRound = useRef(null);
+  const loadVersion = useRef(0);
   
   // Stats
   const [stats, setStats] = useState(null);
@@ -80,16 +86,22 @@ export default function TriviaGame() {
     setToast(null);
   };
 
-  const loadGame = () => {
+  const loadGame = async () => {
+    const version = ++loadVersion.current;
+    setTriviaSet(null);
     if (advanceTimeoutRef.current) {
       clearTimeout(advanceTimeoutRef.current);
       advanceTimeoutRef.current = null;
     }
 
-    const newSet = mode === 'daily' ? getDailyTrivia() : generateRandomTrivia();
+    const round = mode === 'daily' ? null : await startRankedRound({ gameKey: 'trivia', mode: 'unlimited', groupId });
+    if (loadVersion.current !== version) return;
+    unlimitedRound.current = round;
+    const newSet = mode === 'daily' ? getDailyTrivia() : (round?.puzzle ?? generateRandomTrivia());
     setTriviaSet(newSet);
     setCurrentQuestionIndex(0);
     setSelectedAnswer(null);
+    setAnswerFeedback(null);
     setAnswers([]);
     setCorrectCount(0);
     setGameComplete(false);
@@ -104,7 +116,7 @@ export default function TriviaGame() {
     const gameStats = getGameStats('trivia');
     setStats(gameStats);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
+  }, [mode, groupId]);
 
   // Timer effect
   useEffect(() => {
@@ -138,26 +150,42 @@ export default function TriviaGame() {
     setToast({ message, type, id: Date.now() });
   };
 
-  const handleAnswerSelect = (answer) => {
-    if (selectedAnswer !== null) return; // Already answered
-    
-    setSelectedAnswer(answer);
+  const handleAnswerSelect = async (answer) => {
+    if (selectedAnswer !== null || checkingAnswer.current) return;
     const currentQuestion = triviaSet.questions[currentQuestionIndex];
-    const isCorrect = checkAnswer(answer, currentQuestion.answer);
-    
+    const version = loadVersion.current;
+    const round = unlimitedRound.current;
+    let correctAnswer = currentQuestion.answer;
+    checkingAnswer.current = true;
+    try {
+      if (round) {
+        const feedback = await submitRankedAnswer(round, currentQuestionIndex, answer);
+        correctAnswer = feedback.answer;
+      }
+      if (version !== loadVersion.current) return;
+    } catch (error) {
+      if (version === loadVersion.current) showToast(error instanceof Error ? error.message : 'Could not submit your answer.', 'error');
+      return;
+    } finally {
+      checkingAnswer.current = false;
+    }
+    setAnswerFeedback(correctAnswer);
+    setSelectedAnswer(answer);
+    const isCorrect = checkAnswer(answer, correctAnswer);
+
     if (isCorrect) {
       setCorrectCount(prev => prev + 1);
       setCurrentStreak(prev => prev + 1);
       showToast('✓ Correct!', 'success');
     } else {
       setCurrentStreak(0);
-      showToast(`✗ Wrong! Answer: ${currentQuestion.answer}`, 'error');
+      showToast(`✗ Wrong! Answer: ${correctAnswer}`, 'error');
     }
     
     const answerEntry = {
       question: currentQuestion.question,
       userAnswer: answer,
-      correctAnswer: currentQuestion.answer,
+      correctAnswer,
       isCorrect
     };
     const nextAnswers = [...answers, answerEntry];
@@ -175,6 +203,7 @@ export default function TriviaGame() {
     if (currentQuestionIndex < triviaSet.questions.length - 1) {
       setCurrentQuestionIndex(prev => prev + 1);
       setSelectedAnswer(null);
+      setAnswerFeedback(null);
     } else {
       handleGameComplete(nextAnswers, nextCorrectCount);
     }
@@ -189,7 +218,7 @@ export default function TriviaGame() {
     
     // Update stats using profileManager
     const result = {
-      date: getTodayString(),
+      date: mode === 'daily' ? triviaSet.date : getTodayString(),
       win: percentage >= 70,
       score,
       time: timeElapsed,
@@ -203,18 +232,9 @@ export default function TriviaGame() {
     setAnswers(finalAnswers);
     setCorrectCount(finalCorrectCount);
 
-    submitResult({
-      gameKey: 'trivia',
-      mode,
-      success: percentage >= 70,
-      attempts: triviaSet.questions.length,
-      durationMs: timeElapsed * 1000,
-      metadata: {
-        correct: finalCorrectCount,
-        total: triviaSet.questions.length,
-        puzzleDate: triviaSet.date,
-      },
-    }).catch(err => console.warn('[Trivia] Failed to submit to leaderboard:', err));
+    const pending = mode === 'daily' ? dailyRound.current : Promise.resolve(unlimitedRound.current);
+    pending.then(round => submitResult('trivia', round, finalAnswers.map(answer => answer.userAnswer)))
+      .catch(error => console.warn('[Trivia] Failed to submit result:', error));
     
     setBadgeUnlocks(achievements || []);
     
@@ -316,7 +336,7 @@ export default function TriviaGame() {
               <div className="grid grid-cols-1 gap-3" data-tutorial="trivia-options">
                 {currentQuestion.options.map((option, index) => {
                   const isSelected = selectedAnswer === option;
-                  const isCorrect = option === currentQuestion.answer;
+                  const isCorrect = option === answerFeedback;
                   const showResult = selectedAnswer !== null;
                   
                   let bgColor = 'bg-card border-card-border';

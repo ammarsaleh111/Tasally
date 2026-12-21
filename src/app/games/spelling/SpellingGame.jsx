@@ -34,10 +34,12 @@ import { getNextSpellingBeeHint, getSpellingBeeHintButtonText } from '@/utils/sp
 import { getUserStorageKey } from '@/utils/storageKeys';
 
 import { saveGameToProfile, getGameStats, checkAchievementsForGame } from '@/utils/profileManager';
+import { useRankedRound } from "@/hooks/useRankedRound";
 import { submitResult } from '@/utils/resultsClient';
 
 export default function SpellingBeePage({ puzzle }) {
-  const { returnUrl, returnLabel, isGroupGame, groupName } = useGameContext();
+  const { returnUrl, returnLabel, isGroupGame, groupName, groupId } = useGameContext();
+  const rankedRound = useRankedRound("spelling", puzzle?.date, groupId);
 
   // Initialize outer letters (shuffled)
   const [outerLetters, setOuterLetters] = useState(() =>
@@ -196,24 +198,10 @@ export default function SpellingBeePage({ puzzle }) {
       }
 
       // Submit to leaderboard API
-      const pangramsFound = foundWords.filter((word) => isPangram(word, allLetters)).length;
-      submitResult({
-        gameKey: 'spelling',
-        mode: 'daily',
-        success: true,
-        attempts: foundWords.length,
-        metadata: {
-          points: score,
-          score,
-          maxScore,
-          wordsFound: foundWords.length,
-          pangrams: pangramsFound,
-          totalWords: puzzle.validWords.length,
-          puzzleDate: puzzle.date,
-        },
-      }).catch(err => console.warn('[Spelling] Failed to submit to leaderboard:', err));
+      rankedRound.current.then(round => submitResult("spelling", round, foundWords))
+        .catch(error => console.warn("[spelling] Failed to submit result:", error));
     }
-  }, [foundWords, puzzle, score, maxScore, isComplete]);
+  }, [foundWords, puzzle, score, maxScore, isComplete, rankedRound]);
 
   useEffect(() => {
     const wonNow = Boolean(isComplete);

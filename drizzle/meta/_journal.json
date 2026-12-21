@@ -92,6 +92,20 @@
       "when": 1795608000002,
       "tag": "0012_paymob_billing",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795608000003,
+      "tag": "0013_auth_and_legacy_storage",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795608000004,
+      "tag": "0014_ranked_rounds",
+      "breakpoints": true
     }
   ]
 }

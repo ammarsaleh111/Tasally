@@ -1,3 +1,4 @@
+import { getCairoDateKey } from "@/data/all-data/utils/date";
 /**
  * Theme Engine for Tasally
  * Manages seasonal, weekly, and event-based themes across all games
@@ -244,11 +245,9 @@ export const THEMES = {
  * Get the active theme for today's date
  * @returns {object|null} Active theme or null
  */
-export const getActiveTheme = () => {
-  // Use UTC date to match theme date boundaries consistently across timezones
-  const today = new Date();
-  const todayStr = `${today.getUTCFullYear()}-${String(today.getUTCMonth() + 1).padStart(2, '0')}-${String(today.getUTCDate()).padStart(2, '0')}`;
-  
+export const getActiveTheme = (date = new Date()) => {
+  const todayStr = getCairoDateKey(date);
+
   for (const theme of Object.values(THEMES)) {
     if (todayStr >= theme.startDate && todayStr <= theme.endDate) {
       return theme;
@@ -273,8 +272,8 @@ export const isThemeActive = (themeId) => {
  * @param {string} gameId - 'wordle', 'trivia', 'connections', etc.
  * @returns {object|null}
  */
-export const getGameTheme = (gameId) => {
-  const activeTheme = getActiveTheme();
+export const getGameTheme = (gameId, date = new Date()) => {
+  const activeTheme = getActiveTheme(date);
   if (!activeTheme) return null;
   
   return activeTheme.games[gameId] || null;
@@ -285,8 +284,7 @@ export const getGameTheme = (gameId) => {
  * @returns {array}
  */
 export const getUpcomingThemes = () => {
-  const today = new Date();
-  const todayStr = today.toISOString().split('T')[0];
+  const todayStr = getCairoDateKey();
   
   return Object.values(THEMES)
     .filter(theme => theme.startDate > todayStr)

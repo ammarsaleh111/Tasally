@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { billingAccount } from "@/lib/billing/store";
 import { config } from "@/lib/billing/paymob";
 import { sql_client as db } from "@/db";
-import { subscribe, cancelRenewal, refreshMembership } from "./actions";
+import { subscribe, cancelRenewal, refreshMembership, restartMembership } from "./actions";
 
 export const metadata = { title: "Tasally Premium · 33 EGP" };
 const offers = [
@@ -18,6 +18,7 @@ const messages = {
   pending: "Your membership is being confirmed. Check back here before paying again.",
   unavailable: "Checkout is temporarily unavailable. Please try again later.",
   details: "Enter your first and last name and a phone number including the country code.",
+  restart: "Your old renewal is off. Use the form below to pay again with Paymob.",
   canceled: "Renewal is off. You can play through the end of your paid period.",
   "cancel-error": "Cancellation could not be confirmed. Please try again.",
 };
@@ -46,7 +47,11 @@ export default async function PremiumPage({ searchParams }) {
           <p className="my-3" dir="rtl" lang="ar">٣٣ جنيه كل ٣٠ يوم. الاشتراك بيتجدد تلقائيًا وتقدر تلغي التجديد من هنا في أي وقت.</p>
           <p>Renews automatically. Cancel here at any time and keep access through your paid period.</p>
           {messages[params.status] && <p role="status" className="my-4 font-semibold">{messages[params.status]}</p>}
-          {account?.active && <p className="my-3">Your membership runs through {new Date(account.until).toLocaleDateString("en-GB",{timeZone:"Africa/Cairo",dateStyle:"long"})}.</p>}
+          {account?.active && <p className="my-3">{account.inGrace ? "Renewal grace period runs through " : "Your membership runs through "}{new Date(account.until).toLocaleDateString("en-GB",{timeZone:"Africa/Cairo",dateStyle:"long"})}.</p>}
+          {account?.recovery && config() && <form action={restartMembership} className="my-4">
+            <p>End your old renewal before opening a new checkout with your preferred card.</p>
+            <button className="mt-2 rounded-xl bg-amber-400 px-4 py-3 font-bold text-black">Update card / pay again</button>
+          </form>}
           {account?.renewable ? <form action={cancelRenewal}><button className="my-4 underline">Cancel renewal · إلغاء التجديد</button></form>
             : account?.active ? <Link className="my-4 block underline" href="/groups">Open your groups</Link>
             : !user ? <Link className="my-4 block rounded-xl bg-amber-400 px-4 py-3 text-center font-semibold text-black" href={"/login?next="+encodeURIComponent("/premium?from="+source)}>Sign in to subscribe · تسجيل الدخول</Link>

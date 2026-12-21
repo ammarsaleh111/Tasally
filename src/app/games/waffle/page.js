@@ -28,9 +28,10 @@ import BadgeEarnedRecap from '@/components/BadgeEarnedRecap';
 import BadgesProgressWidget from '@/components/BadgesProgressWidget';
 import BadgesDrawer from '@/components/BadgesDrawer';
 import DailyReminder from '@/components/DailyReminder';
-import { recordGameResult, getGameStats, getTodayString } from '@/utils/profileManager';
+import { recordGameResult, getGameStats } from '@/utils/profileManager';
 import { trackGameStart, trackGameEnd } from '@/utils/sessionTracker';
 import { addWordsToLog } from '@/utils/learningLogEngine';
+import { useRankedRound } from "@/hooks/useRankedRound";
 import { submitResult } from '@/utils/resultsClient';
 import TutorialPanel from '@/components/tutorial/TutorialPanel';
 import { GAME_TUTORIALS } from '@/data/tutorials';
@@ -39,7 +40,7 @@ import { useGameContext } from '@/hooks/useGameContext';
 import WinConfettiOverlay from '@/components/WinConfettiOverlay';
 
 export default function WafflePage() {
-  const { returnUrl, returnLabel, isGroupGame, groupName } = useGameContext();
+  const { returnUrl, returnLabel, isGroupGame, groupName, groupId } = useGameContext();
   const [mode, setMode] = useState('daily'); // 'daily' | 'unlimited'
   const [puzzle, setPuzzle] = useState(() => getTodaysPuzzle());
   const [gameState, setGameState] = useState(() => {
@@ -50,6 +51,8 @@ export default function WafflePage() {
     }
     return initializeGame(currentPuzzle);
   });
+  const [roundRevision, setRoundRevision] = useState(0);
+  const rankedRound = useRankedRound("waffle", puzzle?.date, groupId, mode, roundRevision);
   const [toast, setToast] = useState(null);
   const [showResultModal, setShowResultModal] = useState(false);
   const [showStats, setShowStats] = useState(false);
@@ -109,9 +112,12 @@ export default function WafflePage() {
       const won = gameState.gameStatus === 'won';
       const perfect = isPerfectSolve(gameState, puzzle);
       
+      rankedRound.current.then(round => submitResult("waffle", round, gameState.swapHistory))
+        .catch(error => console.warn("[waffle] Failed to submit result:", error));
+
       if (mode === 'daily') {
         const result = {
-          date: getTodayString(),
+          date: puzzle.date,
           win: won,
           attempts: gameState.movesUsed,
           perfect,
@@ -123,14 +129,6 @@ export default function WafflePage() {
         const achievements = recordGameResult('waffle', result);
         trackGameEnd('waffle', result);
         
-        // Submit to leaderboard API
-        submitResult({
-          gameKey: 'waffle',
-          mode: 'daily',
-          success: won,
-          attempts: gameState.movesUsed,
-          metadata: { perfect, swaps: gameState.movesUsed, maxSwaps: gameState.maxMoves, puzzleDate: puzzle.date },
-        }).catch(err => console.warn('[Waffle] Failed to submit to leaderboard:', err));
         
         const updatedStats = getGameStats('waffle');
         setStats(updatedStats);
@@ -195,6 +193,8 @@ export default function WafflePage() {
   }, [gameState, puzzle, showToast]);
 
   const handleNewGame = useCallback(() => {
+    hasSubmittedRef.current = false;
+    setRoundRevision(value => value + 1);
     if (mode === 'daily') {
       const todaysPuzzle = getTodaysPuzzle();
       setPuzzle(todaysPuzzle);
@@ -208,6 +208,8 @@ export default function WafflePage() {
   }, [mode]);
 
   const handleModeSwitch = useCallback((newMode) => {
+    if (newMode === mode) return;
+    hasSubmittedRef.current = false;
     setMode(newMode);
     if (newMode === 'daily') {
       const todaysPuzzle = getTodaysPuzzle();
@@ -224,7 +226,7 @@ export default function WafflePage() {
       setGameState(initializeGame(randomPuzzle));
     }
     setShowResultModal(false);
-  }, []);
+  }, [mode]);
 
   const minMoves = calculateMinimumMoves(puzzle);
   const gameComplete = gameState.gameStatus !== 'playing';

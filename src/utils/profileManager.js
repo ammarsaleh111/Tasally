@@ -1,3 +1,4 @@
+import { getCairoDateKey, isDateKey, shiftDateKey, getMillisecondsUntilCairoReset } from "@/data/all-data/utils/date";
 /**
  * Profile Manager - The Meta-Game Engine
  * Handles player profiles, streaks, stats, and history across all games
@@ -244,64 +245,42 @@ function generateUserId() {
   return `user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 }
 
-// Get today's date string (UTC-based for consistent global resets at midnight UTC)
-export function getTodayString() {
-  const now = new Date();
-  // Use UTC date to ensure all users worldwide see the same puzzle on the same day
-  return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-${String(now.getUTCDate()).padStart(2, '0')}`;
-}
+export const getTodayString = getCairoDateKey;
 
-// Record a game result
 export function recordGameResult(gameName, result) {
   const profile = getProfile();
   const gameStats = profile.games[gameName];
   const today = getTodayString();
-  
-  // Check if already played today
-  if (gameStats.lastPlayedDate === today) {
-    // Update existing result for today
-    const todayIndex = gameStats.history.findIndex(h => h.date === today);
-    if (todayIndex !== -1) {
-      gameStats.history[todayIndex] = result;
-    }
-  } else {
-    // New game played
-    gameStats.history.push(result);
+  const day = isDateKey(result.date) && result.date <= today ? result.date : today;
+  const dayIndex = gameStats.history.findIndex(entry => entry.date === day);
+  const previous = dayIndex >= 0 ? gameStats.history[dayIndex] : null;
+  const latest = !gameStats.lastPlayedDate || day >= gameStats.lastPlayedDate;
+  const newDay = !previous;
+
+  if (newDay) {
+    gameStats.history.push({ ...result, date: day });
     gameStats.gamesPlayed++;
-  }
-  
-  // Update stats
-  if (result.win) {
-    // Only increment gamesWon for new games (not same-day replays)
-    if (gameStats.lastPlayedDate !== today) {
-      gameStats.gamesWon++;
-    }
-    
-    // Update streak
-    if (gameStats.lastPlayedDate === getYesterdayString()) {
-      gameStats.currentStreak++;
-    } else if (gameStats.lastPlayedDate !== today) {
-      gameStats.currentStreak = 1;
-    }
-    
-    if (gameStats.currentStreak > gameStats.longestStreak) {
-      gameStats.longestStreak = gameStats.currentStreak;
-    }
   } else {
-    // Loss resets streak
-    gameStats.currentStreak = 0;
+    gameStats.history[dayIndex] = { ...result, date: day };
   }
-  
-  // Update last played date
-  gameStats.lastPlayedDate = today;
-  
-  // Update attempts average - store as number, not string
+
+  if (result.win && !previous?.win) gameStats.gamesWon++;
+  if (!result.win && previous?.win) gameStats.gamesWon = Math.max(0, gameStats.gamesWon - 1);
+  if (latest) {
+    const wins = new Set(gameStats.history.filter(entry => entry.win).map(entry => entry.date));
+    let streak = 0;
+    for (let date = day; wins.has(date); date = shiftDateKey(date, -1)) streak++;
+    gameStats.currentStreak = streak;
+    gameStats.longestStreak = Math.max(gameStats.longestStreak, streak);
+    gameStats.lastPlayedDate = day;
+  }
+
   if (result.attempts !== undefined) {
-    gameStats.totalAttempts = (Number(gameStats.totalAttempts) || 0) + Number(result.attempts);
+    gameStats.totalAttempts = (Number(gameStats.totalAttempts) || 0) + Number(result.attempts) - Number(previous?.attempts ?? 0);
     const avg = gameStats.totalAttempts / gameStats.gamesPlayed;
     gameStats.averageAttempts = Number.isFinite(avg) ? Math.round(avg * 100) / 100 : 0;
   }
-  
+
   // Update best time
   if (result.time !== undefined) {
     if (!gameStats.bestTime || result.time < gameStats.bestTime) {
@@ -310,7 +289,7 @@ export function recordGameResult(gameName, result) {
   }
   
   // Track perfect games (only for new games, not same-day replays)
-  if (result.perfect && gameStats.lastPlayedDate !== today) {
+  if (result.perfect && newDay) {
     gameStats.perfectGames = (gameStats.perfectGames || 0) + 1;
   }
   
@@ -320,11 +299,8 @@ export function recordGameResult(gameName, result) {
   return checkAchievements(profile, gameName, result);
 }
 
-// Get yesterday's date string (UTC-based, consistent with getTodayString)
 function getYesterdayString() {
-  const yesterday = new Date();
-  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
-  return `${yesterday.getUTCFullYear()}-${String(yesterday.getUTCMonth() + 1).padStart(2, '0')}-${String(yesterday.getUTCDate()).padStart(2, '0')}`;
+  return shiftDateKey(getCairoDateKey(), -1);
 }
 
 // Check if user missed a day (resets streak)
@@ -486,12 +462,10 @@ export function getHistoryForDateRange(gameName, days = 7) {
   
   // Return empty results if game stats don't exist or have no history
   if (!gameStats || !gameStats.history) {
-    const today = new Date();
+    const today = getCairoDateKey();
     const results = [];
     for (let i = days - 1; i >= 0; i--) {
-      const date = new Date(today);
-      date.setDate(date.getDate() - i);
-      const dateString = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      const dateString = shiftDateKey(today, -i);
       results.push({
         date: dateString,
         result: null,
@@ -500,13 +474,11 @@ export function getHistoryForDateRange(gameName, days = 7) {
     return results;
   }
   
-  const today = new Date();
+  const today = getCairoDateKey();
   const results = [];
   
   for (let i = days - 1; i >= 0; i--) {
-    const date = new Date(today);
-    date.setUTCDate(date.getUTCDate() - i);
-    const dateString = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
+    const dateString = shiftDateKey(today, -i);
     
     const result = gameStats.history.find(h => h.date === dateString);
     results.push({
@@ -527,20 +499,8 @@ export function hasPlayedToday(gameName) {
   return gameStats.lastPlayedDate === today;
 }
 
-// Get time until next puzzle (resets at midnight UTC)
 export function getTimeUntilNextPuzzle() {
-  const now = new Date();
-  // Calculate next midnight UTC
-  const tomorrow = new Date(
-    Date.UTC(
-      now.getUTCFullYear(),
-      now.getUTCMonth(),
-      now.getUTCDate() + 1,
-      0, 0, 0, 0
-    )
-  );
-  
-  const diff = tomorrow - now;
+  const diff = getMillisecondsUntilCairoReset();
   const hours = Math.floor(diff / (1000 * 60 * 60));
   const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
   const seconds = Math.floor((diff % (1000 * 60)) / 1000);

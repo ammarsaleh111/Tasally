@@ -343,3 +343,11 @@ For issues:
 ---
 
 **🎉 Congratulations! Your Tasally platform is now live with full backend support.**
+
+## Account and leaderboard update
+
+1. Run `npm run db:migrate` with the direct PostgreSQL URL before deploying this code. New ranked results use the Cairo puzzle day recorded when a round starts. Existing result dates and historical scores are kept as stored.
+2. Configure `RESEND_API_KEY`, `AUTH_EMAIL_FROM` (a verified Resend sender), and `AUTH_EMAIL_ORIGIN` (the production HTTPS origin). Existing sessions will sign in again. Existing password users can use **Forgot your password?** to verify their email and set a new password. Check both email flows and Google sign-in on staging.
+3. If you have a private backup of the legacy player files, set the direct `DATABASE_URL` and run `node scripts/import-player-data.mjs /path/to/private-backup-directory`. This imports player snapshots and last activity records. The admin credential continues to come from the deployment environment.
+4. Check renewal recovery in Paymob's test environment. The recovery flow confirms the old renewal is off before the next checkout. The three-day grace period applies to payments for an existing renewing subscription.
+5. Keep this repository private if using its bundled puzzle catalog. Apply the history cleanup across all GitHub branches that exposed the legacy player files and Playwright captures. GitHub fork, pull request, cache, and existing clone copies require separate cleanup.

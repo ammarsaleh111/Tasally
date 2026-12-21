@@ -11,6 +11,8 @@
 
 import {
   boolean,
+  date,
+  jsonb,
   check,
   integer,
   bigint,
@@ -216,3 +218,19 @@ export const groupMemberTotals = pgTable(
     ),
   })
 );
+
+export const rankedRounds = pgTable("ranked_rounds", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  identityId: uuid("identity_id").notNull().references(() => identities.id, { onDelete: "cascade" }),
+  gameKey: text("game_key").notNull(),
+  scope: text("scope").notNull(),
+  dayKey: date("day_key").notNull(),
+  fixedDay: boolean("fixed_day").notNull(),
+  puzzle: jsonb("puzzle").notNull(),
+  answers: jsonb("answers").notNull().default([]),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().default(sql`clock_timestamp()`),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+}, table => [
+  uniqueIndex("ranked_rounds_daily_idx").on(table.identityId, table.scope, table.gameKey, table.dayKey).where(sql`${table.fixedDay}`),
+  index("ranked_rounds_expiry_idx").on(table.startedAt),
+]);

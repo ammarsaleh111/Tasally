@@ -1,3 +1,4 @@
+import { getCairoDateKey } from "@/data/all-data/utils/date";
 /**
  * Theme Engine - Core Logic
  * Tasally 3-Layer Theming System
@@ -194,7 +195,7 @@ export function getActiveDominantTheme(now: Date = new Date()): typeof DOMINANT_
   
   // Check server-defined date ranges first
   if (serverSettingsCache?.useSchedule) {
-    const todayStr = now.toISOString().split('T')[0];
+    const todayStr = getCairoDateKey(now);
     
     // Check Eid first (higher priority)
     if (serverSettingsCache.eidStart && serverSettingsCache.eidEnd) {
@@ -212,7 +213,7 @@ export function getActiveDominantTheme(now: Date = new Date()): typeof DOMINANT_
   }
   
   // Fallback to config-based detection
-  const todayStr = now.toISOString().split('T')[0];
+  const todayStr = getCairoDateKey(now);
   const sortedThemes = getDominantThemesSorted();
   
   // Find the highest priority theme that's currently active
@@ -235,7 +236,7 @@ export function getDominantThemeStatus(
   const theme = DOMINANT_THEMES[themeId];
   if (!theme) return 'ended';
   
-  const todayStr = now.toISOString().split('T')[0];
+  const todayStr = getCairoDateKey(now);
   
   if (todayStr < theme.dates.start) return 'upcoming';
   if (todayStr > theme.dates.end) return 'ended';

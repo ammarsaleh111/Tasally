@@ -28,9 +28,10 @@ import BadgeEarnedRecap from '@/components/BadgeEarnedRecap';
 import BadgesProgressWidget from '@/components/BadgesProgressWidget';
 import BadgesDrawer from '@/components/BadgesDrawer';
 import DailyReminder from '@/components/DailyReminder';
-import { recordGameResult, getGameStats, getTodayString } from '@/utils/profileManager';
+import { recordGameResult, getGameStats } from '@/utils/profileManager';
 import { trackGameStart, trackGameEnd } from '@/utils/sessionTracker';
 import { addWordsToLog } from '@/utils/learningLogEngine';
+import { useRankedRound } from "@/hooks/useRankedRound";
 import { submitResult } from '@/utils/resultsClient';
 import TutorialPanel from '@/components/tutorial/TutorialPanel';
 import { GAME_TUTORIALS } from '@/data/tutorials';
@@ -39,7 +40,7 @@ import { useGameContext } from '@/hooks/useGameContext';
 import WinConfettiOverlay from '@/components/WinConfettiOverlay';
 
 export default function CombinationsPage() {
-  const { returnUrl, returnLabel, isGroupGame, groupName } = useGameContext();
+  const { returnUrl, returnLabel, isGroupGame, groupName, groupId } = useGameContext();
   const [mode, setMode] = useState('daily'); // 'daily' | 'unlimited'
   const [puzzle, setPuzzle] = useState(() => getTodaysPuzzle());
   const [gameState, setGameState] = useState(() => {
@@ -50,6 +51,8 @@ export default function CombinationsPage() {
     }
     return initializeGame(currentPuzzle);
   });
+  const [roundRevision, setRoundRevision] = useState(0);
+  const rankedRound = useRankedRound("combinations", puzzle?.date, groupId, mode, roundRevision);
   const [toast, setToast] = useState(null);
   const [showResultModal, setShowResultModal] = useState(false);
   const [showStats, setShowStats] = useState(false);
@@ -99,7 +102,7 @@ export default function CombinationsPage() {
   // Handle game won
   const hasSubmittedRef = React.useRef(false);
   useEffect(() => {
-    if (gameState.gameStatus === 'won' && mode === 'daily') {
+    if (gameState.gameStatus === 'won') {
       // Prevent re-submission on component remount (BUG-020)
       if (hasSubmittedRef.current) {
         setTimeout(() => setShowResultModal(true), 500);
@@ -107,39 +110,37 @@ export default function CombinationsPage() {
       }
       hasSubmittedRef.current = true;
 
-      const result = {
-        date: getTodayString(),
-        win: true,
-        score: gameState.score,
-        wordsFound: gameState.wordsFound.length,
-        bonusWordsFound: gameState.bonusWordsFound.length,
-        maxComboLength: gameState.maxComboLength,
-        puzzleId: `combinations-${puzzle.date}`,
-      };
+      rankedRound.current.then(round => submitResult("combinations", round, gameState.selections ?? []))
+        .catch(error => console.warn("[combinations] Failed to submit result:", error));
+
+      if (mode === 'daily') {
+        const result = {
+          date: puzzle.date,
+          win: true,
+          score: gameState.score,
+          wordsFound: gameState.wordsFound.length,
+          bonusWordsFound: gameState.bonusWordsFound.length,
+          maxComboLength: gameState.maxComboLength,
+          puzzleId: `combinations-${puzzle.date}`,
+        };
       
-      const achievements = recordGameResult('combinations', result);
-      trackGameEnd('combinations', result);
+        const achievements = recordGameResult('combinations', result);
+        trackGameEnd('combinations', result);
       
-      // Submit to leaderboard API
-      submitResult({
-        gameKey: 'combinations',
-        mode: 'daily',
-        success: true,
-        attempts: gameState.wordsFound.length,
-        metadata: { score: gameState.score, wordsFound: gameState.wordsFound.length, bonusWordsFound: gameState.bonusWordsFound.length, puzzleDate: puzzle.date },
-      }).catch(err => console.warn('[Combinations] Failed to submit to leaderboard:', err));
       
-      const updatedStats = getGameStats('combinations');
-      setStats(updatedStats);
+        const updatedStats = getGameStats('combinations');
+        setStats(updatedStats);
       
-      // Add all found words to Learning Log
-      const allWords = [...gameState.wordsFound, ...gameState.bonusWordsFound];
-      if (allWords.length > 0) {
-        addWordsToLog(allWords, 'combinations');
+        // Add all found words to Learning Log
+        const allWords = [...gameState.wordsFound, ...gameState.bonusWordsFound];
+        if (allWords.length > 0) {
+          addWordsToLog(allWords, 'combinations');
+        }
+      
+        setBadgeUnlocks(achievements || []);
+      
       }
-      
-      setBadgeUnlocks(achievements || []);
-      
+
       setTimeout(() => setShowResultModal(true), 500);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -181,6 +182,8 @@ export default function CombinationsPage() {
   }, [gameState, puzzle, showToast]);
 
   const handleNewGame = useCallback(() => {
+    hasSubmittedRef.current = false;
+    setRoundRevision(value => value + 1);
     if (mode === 'daily') {
       const todaysPuzzle = getTodaysPuzzle();
       setPuzzle(todaysPuzzle);
@@ -194,6 +197,8 @@ export default function CombinationsPage() {
   }, [mode]);
 
   const handleModeSwitch = useCallback((newMode) => {
+    if (newMode === mode) return;
+    hasSubmittedRef.current = false;
     setMode(newMode);
     if (newMode === 'daily') {
       const todaysPuzzle = getTodaysPuzzle();
@@ -210,7 +215,7 @@ export default function CombinationsPage() {
       setGameState(initializeGame(randomPuzzle));
     }
     setShowResultModal(false);
-  }, []);
+  }, [mode]);
 
   // Build current word preview
   const currentWord = buildWord(gameState.fragments, gameState.currentSelection);

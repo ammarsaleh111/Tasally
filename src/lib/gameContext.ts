@@ -8,7 +8,6 @@
  *   - { type: "global" } — Results go to global_game_results
  *   - { type: "group", groupId: string } — Results go to group_game_results
  *
- * Game results are submitted directly and are not queued for later sync.
  */
 
 
@@ -17,11 +16,6 @@ export type GameContext =
   | { type: "group"; groupId: string; groupName?: string };
 
 const CONTEXT_STORAGE_KEY = "tasally_gameContext";
-let globalResultsBackoffUntil = 0;
-let lastGlobalSubmitKey = "";
-let lastGlobalSubmitAt = 0;
-const GLOBAL_SUBMIT_DEDUPE_MS = 2000;
-
 /**
  * Parse game context from URL search params.
  * This is the primary way to determine context.
@@ -127,64 +121,6 @@ export function getResultsEndpoint(context: GameContext): string {
     return `/api/groups/${context.groupId}/results`;
   }
   return "/api/games/global/results";
-}
-
-/**
- * Submit game result to the correct endpoint based on context.
- * Submits once and reports network failures to the caller.
- */
-export async function submitGameResult(
-  context: GameContext,
-  result: {
-    gameKey: string;
-    won: boolean;
-    moves?: number | null;
-    timeMs: number;
-  }
-): Promise<{ ok: boolean; data?: any; error?: string }> {
-  const endpoint = getResultsEndpoint(context);
-  const now = Date.now();
-
-  if (context.type === "global") {
-    if (now < globalResultsBackoffUntil) {
-      return { ok: false, error: "RATE_LIMITED" };
-    }
-
-    const submissionKey = `${result.gameKey}:${result.won}:${result.moves ?? ""}:${result.timeMs}`;
-    if (submissionKey === lastGlobalSubmitKey && now - lastGlobalSubmitAt < GLOBAL_SUBMIT_DEDUPE_MS) {
-      return { ok: true, data: { deduped: true, pointsAwarded: 0 } };
-    }
-
-    lastGlobalSubmitKey = submissionKey;
-    lastGlobalSubmitAt = now;
-  }
-
-  let response: Response;
-  try {
-    response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(result),
-    });
-  } catch {
-    return { ok: false, error: "Network error. Please try again." };
-  }
-  const res = await response.json().catch(() => null);
-
-  // Rate-limited
-  if (response.status === 429) {
-    globalResultsBackoffUntil = Date.now() + 60_000;
-    return { ok: false, error: "RATE_LIMITED" };
-  }
-
-  if (!response.ok || (res && !res.ok)) {
-    return {
-      ok: false,
-      error: res?.error?.message || res?.error || "Failed to submit result",
-    };
-  }
-
-  return { ok: true, data: res?.data ?? res };
 }
 
 /**

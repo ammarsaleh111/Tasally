@@ -7,6 +7,8 @@ import {
   gameResults,
   guestProfiles,
   presenceSessions,
+  playerActivity,
+  playerProfiles,
   sessions,
   themeSettings,
   users,
@@ -23,7 +25,7 @@ import {
   groupInvites,
   groups,
 } from "@/db/groupsSchema";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { sanitizeString } from "@/utils/inputSanitizer";
 
 /**
@@ -87,9 +89,9 @@ export async function DELETE(
 
   const userId = identity.userId;
 
-  // Load user row for email (needed for verification token cleanup)
+  // Check account role before deleting the user
   const [userRow] = await db
-    .select({ id: users.id, email: users.email, role: users.role })
+    .select({ id: users.id, role: users.role })
     .from(users)
     .where(eq(users.id, userId))
     .limit(1);
@@ -105,6 +107,11 @@ export async function DELETE(
 
   try {
     await db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT id FROM users WHERE id=${userId} FOR UPDATE`);
+      const [openOrder] = await tx.execute(sql`SELECT id FROM billing_orders WHERE user_id=${userId}
+        AND ((state='pending' AND expires_at>now()) OR
+          (subscription_id IS NOT NULL AND state NOT IN ('canceled','cancelled','ended'))) LIMIT 1`);
+      if (openOrder) throw new Error("BILLING_ACTIVE");
       // 1. Group-related cascade
       await tx.delete(groupMemberTotals).where(eq(groupMemberTotals.identityId, identityId));
       await tx.delete(groupGameResults).where(eq(groupGameResults.identityId, identityId));
@@ -126,9 +133,9 @@ export async function DELETE(
       // 4. Auth data
       await tx.delete(sessions).where(eq(sessions.userId, userId));
       await tx.delete(accounts).where(eq(accounts.userId, userId));
-      if (userRow.email) {
-        await tx.delete(verificationTokens).where(eq(verificationTokens.identifier, userRow.email));
-      }
+      await tx.delete(verificationTokens).where(eq(verificationTokens.identifier, userId));
+      await tx.delete(playerProfiles).where(eq(playerProfiles.playerId, userId));
+      await tx.delete(playerActivity).where(eq(playerActivity.playerId, userId));
 
       // 5. Theme settings references
       await tx
@@ -143,6 +150,9 @@ export async function DELETE(
       await tx.delete(identities).where(eq(identities.id, identityId));
     });
   } catch (error) {
+    if (error instanceof Error && error.message === "BILLING_ACTIVE") {
+      return NextResponse.json({ error: "Resolve this user's billing before deleting their account." }, { status: 409 });
+    }
     console.error("[admin/users/:id] failed to delete user", error);
     return NextResponse.json({ error: "Failed to delete user" }, { status: 500 });
   }

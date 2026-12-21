@@ -18,6 +18,7 @@ import LearningLogModal from '@/components/LearningLogModal';
 import DailyReminder from '@/components/DailyReminder';
 import { recordGameResult, getGameStats } from '@/utils/profileManager';
 import { addWordsToLog } from '@/utils/learningLogEngine';
+import { useRankedRound } from "@/hooks/useRankedRound";
 import { submitResult } from '@/utils/resultsClient';
 import { getNextStrandsHint, getStrandsHintButtonText, getAllHintedTiles } from '@/utils/strandsHints';
 import { getUserStorageKey } from '@/utils/storageKeys';
@@ -54,6 +55,7 @@ const getInitialState = (puzzle) => {
       foundSet: new Set(savedProgress.foundSet || []),
       lockedSet: new Set(savedProgress.lockedSet || []),
       spangramFound: !!savedProgress.spangramFound,
+      spangramPath: savedProgress.spangramPath,
       hintsUsed: savedProgress.hintsUsed || 0,
       startedAt: savedProgress.startedAt || Date.now(),
       completedAt: savedProgress.completedAt || null,
@@ -80,7 +82,8 @@ export default function StrandsGame({ puzzle, nextDate }) {
     params.set("date", nextDate);
     router.push("/games/strands?" + params);
   };
-  const { returnUrl, returnLabel, isGroupGame, groupName } = useGameContext();
+  const { returnUrl, returnLabel, isGroupGame, groupName, groupId } = useGameContext();
+  const rankedRound = useRankedRound("strands", puzzle?.date, groupId);
   const initialState = useMemo(() => getInitialState(puzzle), [puzzle]);
 
   const [path, setPath] = useState([]);
@@ -89,7 +92,7 @@ export default function StrandsGame({ puzzle, nextDate }) {
   const [foundSet, setFoundSet] = useState(initialState.foundSet);
   const [lockedSet, setLockedSet] = useState(initialState.lockedSet);
   const [spangramFound, setSpangramFound] = useState(initialState.spangramFound);
-  const [spangramPath, setSpangramPath] = useState(null);
+  const [spangramPath, setSpangramPath] = useState(initialState.spangramPath ?? null);
   const [hintsUsed, setHintsUsed] = useState(initialState.hintsUsed);
   const [highlightedSet, setHighlightedSet] = useState(new Set());
   const [startedAt, setStartedAt] = useState(initialState.startedAt);
@@ -140,11 +143,12 @@ export default function StrandsGame({ puzzle, nextDate }) {
       foundSet: Array.from(foundSet),
       lockedSet: Array.from(lockedSet),
       spangramFound,
+      spangramPath,
       hintsUsed,
       startedAt,
       completedAt,
     });
-  }, [puzzle, foundWords, foundSet, lockedSet, spangramFound, hintsUsed, startedAt, completedAt]);
+  }, [puzzle, foundWords, foundSet, lockedSet, spangramFound, spangramPath, hintsUsed, startedAt, completedAt]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -174,7 +178,7 @@ export default function StrandsGame({ puzzle, nextDate }) {
     return puzzle.words.every((word) => nextFoundSet.has(word.toUpperCase()));
   };
 
-  const completeGame = (nextFoundWords, nextSpangramFound) => {
+  const completeGame = (nextFoundWords, nextSpangramFound, finalSpangramPath = spangramPath) => {
     if (!puzzle || completedAt) return;
 
     const end = Date.now();
@@ -191,14 +195,8 @@ export default function StrandsGame({ puzzle, nextDate }) {
     });
     setBadgeUnlocks(achievements || []);
 
-    submitResult({
-      gameKey: 'strands',
-      mode: 'daily',
-      success: true,
-      attempts: nextFoundWords.length + (nextSpangramFound ? 1 : 0),
-      durationMs: timeSec * 1000,
-      metadata: { hintsUsed, perfect: hintsUsed === 0, puzzleDate: puzzle.date },
-    }).catch((err) => console.warn('[Strands] Failed to submit to leaderboard:', err));
+    rankedRound.current.then(round => submitResult("strands", round, [...nextFoundWords.map(word => word.path), finalSpangramPath].filter(Boolean)))
+        .catch(error => console.warn("[strands] Failed to submit result:", error));
 
     const allWords = [
       ...nextFoundWords.map((f) => f.word),
@@ -303,7 +301,7 @@ export default function StrandsGame({ puzzle, nextDate }) {
       setPath([]);
 
       if (allWordsFound(foundSet) && nextSpangramFound) {
-        completeGame(foundWords, nextSpangramFound);
+        completeGame(foundWords, nextSpangramFound, [...path]);
       }
       return;
     }

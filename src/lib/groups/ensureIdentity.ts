@@ -18,6 +18,27 @@ export async function ensureIdentity(userId: string | null, cookie: string | nul
       const guest = and(eq(identities.id, cookieId), isNull(identities.userId));
       if (userId) {
         [identity] = await tx.update(identities).set({ userId, updatedAt: new Date() }).where(guest).returning();
+        if (identity) {
+          const guestId = identity.guestId ?? identity.id;
+          await tx.execute(sql`DELETE FROM game_results guest
+            USING game_results member
+            WHERE guest.guest_id = ${guestId} AND member.user_id = ${userId}
+              AND guest.mode = 'daily' AND member.mode = 'daily'
+              AND guest.game_key = member.game_key AND guest.day_key = member.day_key`);
+          await tx.execute(sql`UPDATE game_results SET user_id = ${userId}, guest_id = NULL WHERE guest_id = ${guestId}`);
+          await tx.execute(sql`UPDATE game_events SET user_id = ${userId}, guest_id = NULL WHERE guest_id = ${guestId}`);
+          await tx.execute(sql`DELETE FROM guest_profiles WHERE id = ${guestId}`);
+          await tx.execute(sql`
+            WITH guest AS (DELETE FROM player_profiles WHERE player_id = ${guestId} RETURNING *)
+            INSERT INTO player_profiles (player_id, name, games, created_at, updated_at)
+            SELECT ${userId}, name, games, created_at, updated_at FROM guest
+            ON CONFLICT (player_id) DO NOTHING`);
+          await tx.execute(sql`
+            WITH guest AS (DELETE FROM player_activity WHERE player_id = ${guestId} RETURNING *)
+            INSERT INTO player_activity (player_id, name, current_page, current_game, last_seen)
+            SELECT ${userId}, name, current_page, current_game, last_seen FROM guest
+            ON CONFLICT (player_id) DO NOTHING`);
+        }
       } else {
         [identity] = await tx.select().from(identities).where(guest);
       }

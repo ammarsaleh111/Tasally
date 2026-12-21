@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getAllPlayers, savePlayers, getActivityStore, saveActivityStore } from '@/lib/serverData';
+import { currentPlayerId, deletePlayer, getAllPlayers, isPlayerNameAvailable, savePlayer } from '@/lib/serverData';
 import { sanitizeName, sanitizeString, isRateLimited, MAX_INPUT_LENGTHS } from '@/utils/inputSanitizer';
 import { isAdminSession } from '@/server/auth';
 
@@ -27,8 +27,6 @@ export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const nameCheck = searchParams.get('checkName');
   
-  const players = await getAllPlayers();
-  
   if (nameCheck) {
     // Sanitize the name being checked
     const sanitizedName = sanitizeName(nameCheck);
@@ -37,22 +35,11 @@ export async function GET(request) {
       return NextResponse.json({ available: false, error: 'invalid-name' });
     }
 
-    // Case-insensitive check for duplicate name
-    const exists = players.some(p => 
-      sanitizeName(p.name).toLowerCase() === sanitizedName.toLowerCase()
-    );
-    
-    return NextResponse.json({ available: !exists });
+    return NextResponse.json({ available: await isPlayerNameAvailable(sanitizedName) });
   }
 
-  // Don't expose all player data to unauthorized requests
-  // Only return sanitized, minimal info
-  const safePlayerData = players.map(p => ({
-    userId: sanitizeString(p.userId, 100),
-    name: sanitizeName(p.name),
-  }));
-
-  return NextResponse.json({ players: safePlayerData });
+  if (!(await isAdminSession())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  return NextResponse.json({ players: await getAllPlayers() });
 }
 
 export async function POST(request) {
@@ -76,13 +63,9 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
     }
 
-    const { userId, name, createdAt, updatedAt, games } = payload || {};
-
-    // Validate and sanitize userId
-    const sanitizedUserId = sanitizeString(userId, 100);
-    if (!sanitizedUserId) {
-      return NextResponse.json({ error: 'Missing or invalid userId' }, { status: 400 });
-    }
+    const { name, createdAt, updatedAt, games } = payload || {};
+    const userId = await currentPlayerId();
+    if (!userId) return NextResponse.json({ error: 'Player identity required' }, { status: 403 });
 
     // Validate and sanitize name
     const sanitizedName = sanitizeName(name);
@@ -109,7 +92,7 @@ export async function POST(request) {
       try {
         const date = new Date(updatedAt);
         if (!isNaN(date.getTime())) {
-          safeUpdatedAt = date.toISOString();
+          safeUpdatedAt = new Date(Math.min(Date.now(), date.getTime())).toISOString();
         }
       } catch (e) {
         // Use default
@@ -131,30 +114,11 @@ export async function POST(request) {
       }
     }
 
-    const players = await getAllPlayers();
-    const existingIndex = players.findIndex(player => player.userId === sanitizedUserId);
-
-    const playerRecord = {
-      userId: sanitizedUserId,
-      name: sanitizedName,
-      createdAt: safeCreatedAt,
-      updatedAt: safeUpdatedAt,
-      games: safeGames,
-    };
-
-    if (existingIndex >= 0) {
-      players[existingIndex] = {
-        ...players[existingIndex],
-        ...playerRecord,
-      };
-    } else {
-      players.push(playerRecord);
-    }
-
-    await savePlayers(players);
+    await savePlayer({ userId, name: sanitizedName, createdAt: safeCreatedAt,
+      updatedAt: safeUpdatedAt, games: safeGames });
     return NextResponse.json({ ok: true });
   } catch (error) {
-    // Don't leak error details
+    console.error('[players] Could not save player data', error?.code ?? error?.name);
     return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }
@@ -184,30 +148,8 @@ export async function DELETE(request) {
       return NextResponse.json({ error: 'Invalid userId' }, { status: 400 });
     }
 
-    // Get current players
-    const players = await getAllPlayers();
-    const playerIndex = players.findIndex(p => p.userId === sanitizedUserId);
-
-    if (playerIndex === -1) {
-      return NextResponse.json({ error: 'Player not found' }, { status: 404 });
-    }
-
-    // Remove player from players array
-    const deletedPlayer = players.splice(playerIndex, 1)[0];
-    await savePlayers(players);
-
-    // Also remove from activity store
-    try {
-      const activityStore = await getActivityStore();
-      if (activityStore.sessions) {
-        activityStore.sessions = activityStore.sessions.filter(
-          s => s.userId !== sanitizedUserId
-        );
-        await saveActivityStore(activityStore);
-      }
-    } catch (error) {
-      console.warn('[DELETE] Failed to clean up activity data', error.message);
-    }
+    const deletedPlayer = await deletePlayer(sanitizedUserId);
+    if (!deletedPlayer) return NextResponse.json({ error: 'Player not found' }, { status: 404 });
 
     return NextResponse.json({ 
       ok: true, 

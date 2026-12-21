@@ -1,3 +1,4 @@
+import { isAdminSession } from '@/server/auth';
 /**
  * Real-Time Telemetry API Route
  * Receives game telemetry data from clients
@@ -157,6 +158,7 @@ export async function POST(request) {
  * GET recent telemetry events (for admin dashboard)
  */
 export async function GET(request) {
+  if (!(await isAdminSession())) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   const { searchParams } = new URL(request.url);
   const limit = parseInt(searchParams.get('limit') || '50', 10);
   const game = searchParams.get('game');

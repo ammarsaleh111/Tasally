@@ -1,4 +1,5 @@
 'use client';
+import { getCairoDateKey } from "@/data/all-data/utils/date";
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Modal from './Modal';
@@ -38,7 +39,7 @@ const LearningLogModal = ({ isOpen, onClose, gameName }) => {
 
   // Get today's date string
   const getTodayDateString = () => {
-    return new Date().toISOString().split('T')[0];
+    return getCairoDateKey();
   };
 
   // Filter words based on search and game

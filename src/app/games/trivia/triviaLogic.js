@@ -8,12 +8,12 @@ import { getCairoDateKey, monthKeyFromDate } from '@/data/all-data/utils/date';
  * Get daily trivia set based on current date
  * Uses themed questions if a theme is active
  */
-export const getDailyTrivia = () => {
-  const dateKey = getCairoDateKey();
+export const getDailyTrivia = (dateKey = getCairoDateKey()) => {
   const questions = dailyData.getDailyGameData(dateKey);
   // Check for active theme
-  const activeTheme = getActiveTheme();
-  const gameTheme = getGameTheme('trivia');
+  const themeDate = new Date(dateKey + 'T12:00:00Z');
+  const activeTheme = getActiveTheme(themeDate);
+  const gameTheme = getGameTheme('trivia', themeDate);
   
   if (activeTheme && gameTheme?.questionSet) {
     const themedQuestions = getThemedTrivia(gameTheme.questionSet);
@@ -49,7 +49,7 @@ const shuffleArray = (array) => {
 export const generateRandomTrivia = () => {
   const dateKey = getCairoDateKey();
   const monthData = dailyData.getMonthGameData(monthKeyFromDate(dateKey));
-  const allQuestions = Object.values(monthData).flat();
+  const allQuestions = Object.entries(monthData).filter(([date]) => date <= dateKey).flatMap(([, questions]) => questions);
   const shuffled = shuffleArray(allQuestions);
   const selected = shuffled.slice(0, 10);
   

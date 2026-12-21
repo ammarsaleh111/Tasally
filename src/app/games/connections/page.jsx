@@ -30,9 +30,10 @@ import BadgesDrawer from '@/components/BadgesDrawer';
 import DailyReminder from '@/components/DailyReminder';
 import LearningLogModal from '@/components/LearningLogModal';
 import Link from 'next/link';
-import { recordGameResult, getGameStats, getTodayString } from '@/utils/profileManager';
+import { recordGameResult, getGameStats } from '@/utils/profileManager';
 import { trackGameStart, trackGameEnd } from '@/utils/sessionTracker';
 import { addWordsToLog } from '@/utils/learningLogEngine';
+import { useRankedRound } from "@/hooks/useRankedRound";
 import { submitResult } from '@/utils/resultsClient';
 import TutorialPanel from '@/components/tutorial/TutorialPanel';
 import { GAME_TUTORIALS } from '@/data/tutorials';
@@ -41,7 +42,7 @@ import { useGameContext } from '@/hooks/useGameContext';
 import WinConfettiOverlay from '@/components/WinConfettiOverlay';
 
 export default function ConnectionsGame() {
-  const { returnUrl, returnLabel, isGroupGame, groupName } = useGameContext();
+  const { returnUrl, returnLabel, isGroupGame, groupName, groupId } = useGameContext();
   const [puzzle, setPuzzle] = useState(() => getTodaysPuzzle());
   const [gameState, setGameState] = useState(() => {
     const currentPuzzle = getTodaysPuzzle();
@@ -53,6 +54,7 @@ export default function ConnectionsGame() {
   });
   const [selectedWords, setSelectedWords] = useState([]);
   const [isShaking, setIsShaking] = useState(false);
+  const rankedRound = useRankedRound("connections", puzzle?.date, groupId);
   const [toast, setToast] = useState(null);
   const [showResultModal, setShowResultModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -113,7 +115,7 @@ export default function ConnectionsGame() {
       // Update stats using profileManager
       const won = gameState.gameStatus === 'won';
       const result = {
-        date: getTodayString(),
+        date: puzzle.date,
         win: won,
         mistakes: gameState.mistakes,
         perfect: won && gameState.mistakes === 0,
@@ -125,13 +127,8 @@ export default function ConnectionsGame() {
       trackGameEnd('connections', result);
       
       // Submit to leaderboard API
-      submitResult({
-        gameKey: 'connections',
-        mode: 'daily',
-        success: won,
-        attempts: gameState.mistakes,
-        metadata: { puzzleDate: puzzle.date, perfect: result.perfect },
-      }).catch(err => console.warn('[Connections] Failed to submit to leaderboard:', err));
+      rankedRound.current.then(round => submitResult("connections", round, gameState.guesses ?? []))
+        .catch(error => console.warn("[connections] Failed to submit result:", error));
       
       const updatedStats = getGameStats('connections');
       setStats(updatedStats);
@@ -204,6 +201,7 @@ export default function ConnectionsGame() {
 
       const newState = {
         ...gameState,
+        guesses: [...(gameState.guesses ?? []), selectedWords],
         solvedGroups: newSolvedGroups,
         gameStatus: allSolved ? 'won' : 'playing'
       };
@@ -225,6 +223,7 @@ export default function ConnectionsGame() {
 
       const newState = {
         ...gameState,
+        guesses: [...(gameState.guesses ?? []), selectedWords],
         mistakes: newMistakes,
         gameStatus: newMistakes >= MAX_MISTAKES ? 'lost' : 'playing'
       };

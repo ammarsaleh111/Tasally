@@ -1,242 +1,65 @@
 import { isPremiumGame } from "@/lib/premium-games";
 import { checkPremiumAccess } from "@/lib/premium";
 import { db, gameEvents, gameResults, guestProfiles } from "@/db";
-import { auth } from "@/lib/auth";
 import { resolveIdentity, RESULT_IDENTITY_HEADER } from "@/lib/groups/identity";
-import { computeScore, ScoreInput } from "@/server/scoring";
-import { and, eq, sql } from "drizzle-orm";
+import { computeScore } from "@/server/scoring";
+import { finishRound, rankedResultBody } from "@/server/rankedResults";
+import { eq } from "drizzle-orm";
+import { identities } from "@/db";
 import { NextResponse } from "next/server";
-import { z } from "zod";
-import { MAX_INPUT_LENGTHS, sanitizeName } from "@/utils/inputSanitizer";
 import { checkRateLimit, rateLimitResponse, buildRateLimitKey, RATE_LIMITS } from "@/lib/rateLimit";
-import { createRequestTimer, logRequestMetrics, trackDbQuery } from "@/lib/observability";
-
-const VALID_GAMES = [
-  "wordle",
-  "connections",
-  "crossword",
-  "numbers",
-  "trivia",
-  "strands",
-  "spelling",
-  "waffle",
-  "combinations",
-] as const;
-
-const VALID_MODES = ["daily", "practice", "unlimited"] as const;
-
-const ResultSchema = z.object({
-  gameKey: z.enum(VALID_GAMES),
-  mode: z.enum(VALID_MODES),
-  success: z.boolean(),
-  attempts: z.number().int().nonnegative().optional(),
-  durationMs: z.number().int().nonnegative().optional(),
-  metadata: z.record(z.string(), z.unknown()).optional(),
-  guestId: z.string().uuid().optional(),
-  displayName: z.string().max(MAX_INPUT_LENGTHS.NAME).optional(),
-  idempotencyKey: z.string().max(64).optional(), // For replay protection
-});
 
 export async function POST(request: Request) {
-  const timer = createRequestTimer();
-  
   try {
-    const session = await auth();
+    const identity = await resolveIdentity();
+    if (!identity) return NextResponse.json({ error: "Player identity required" }, { status: 403 });
     const expectedIdentity = request.headers.get(RESULT_IDENTITY_HEADER);
-    if (expectedIdentity !== null && expectedIdentity !== (await resolveIdentity())?.id) {
+    if (expectedIdentity !== null && expectedIdentity !== identity.id) {
       return NextResponse.json({ error: "Result belongs to a different identity" }, { status: 403 });
     }
-    const payload = await request.json();
-    const parsed = ResultSchema.safeParse(payload);
 
-    if (!parsed.success) {
-      return NextResponse.json({ error: "Invalid payload", details: parsed.error.flatten() }, { status: 400 });
-    }
+    const rateResult = await checkRateLimit(
+      buildRateLimitKey("results", identity.id), RATE_LIMITS.RESULTS.max, RATE_LIMITS.RESULTS.windowSeconds,
+    );
+    if (!rateResult.allowed) return rateLimitResponse(rateResult, "/api/results", identity.id);
 
-    const { gameKey, mode, success, attempts, durationMs, metadata, guestId, displayName, idempotencyKey } = parsed.data;
+    const parsed = rankedResultBody.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) return NextResponse.json({ error: "A ranked round and answers are required" }, { status: 422 });
+    const { gameKey, roundId, evidence } = parsed.data;
     if (isPremiumGame(gameKey)) {
       const denial = await checkPremiumAccess();
       if (denial) return denial;
     }
-    
-    // Rate limiting: 10/min per user/guest
-    const identifier = session?.user?.id || guestId || 'anonymous';
-    const rateLimitKey = buildRateLimitKey('results', identifier);
-    const rateResult = await checkRateLimit(
-      rateLimitKey,
-      RATE_LIMITS.RESULTS.max,
-      RATE_LIMITS.RESULTS.windowSeconds
-    );
 
-    if (!rateResult.allowed) {
-      logRequestMetrics({
-        route: '/api/results',
-        method: 'POST',
-        statusCode: 429,
-        durationMs: timer.elapsed(),
-        rateLimited: true,
-        timestamp: new Date().toISOString(),
+    return await db.transaction(async tx => {
+      const [owner] = await tx.select({ userId: identities.userId }).from(identities)
+        .where(eq(identities.id, identity.id)).for("update");
+      if (!owner || owner.userId !== identity.userId) {
+        return NextResponse.json({ error: "Player identity changed. Sign in again before submitting." }, { status: 403 });
+      }
+      const verified = await finishRound(tx, identity.id, "daily", gameKey, roundId, evidence);
+      if (!verified) return NextResponse.json({ error: "This round or its answers could not be verified" }, { status: 422 });
+      const { won, moves, timeMs, dayKey, metadata } = verified;
+      const result = computeScore({ gameKey, mode: "daily", success: won, attempts: moves, durationMs: timeMs, metadata });
+      const userId = identity.userId;
+      const guestId = userId ? null : (identity.guestId ?? identity.id);
+      const now = new Date();
+
+      if (guestId) {
+        await tx.insert(guestProfiles).values({ id: guestId, displayName: identity.displayName, lastSeenAt: now })
+          .onConflictDoUpdate({ target: guestProfiles.id, set: { displayName: identity.displayName, lastSeenAt: now } });
+      }
+      const [inserted] = await tx.insert(gameResults).values({
+        userId, guestId, gameKey, mode: "daily", score: result.score,
+        durationMs: result.durationMs, attempts: result.attempts, success: result.success,
+        playedAt: now, dayKey, monthKey: dayKey.slice(0, 7), metadata: result.metadata,
+      }).onConflictDoNothing().returning({ id: gameResults.id, score: gameResults.score });
+      if (!inserted) return NextResponse.json({ error: "Already submitted for this puzzle day" }, { status: 409 });
+
+      await tx.insert(gameEvents).values({
+        userId, guestId, gameKey, type: won ? "WIN" : "LOSE", score: result.score, durationMs: result.durationMs,
       });
-      return rateLimitResponse(rateResult, '/api/results', identifier);
-    }
-
-    const safeDisplayName = displayName ? sanitizeName(displayName) : null;
-
-    if (displayName && !safeDisplayName) {
-      return NextResponse.json({ error: "Invalid display name" }, { status: 400 });
-    }
-
-    let userId: string | null = session?.user?.id ?? null;
-    let resolvedGuestId: string | null = null;
-
-    if (!userId) {
-      if (!guestId) {
-        return NextResponse.json({ error: "Guest ID required for unauthenticated submissions" }, { status: 400 });
-      }
-
-      let guest = await db.query.guestProfiles.findFirst({
-        where: eq(guestProfiles.id, guestId),
-      });
-      trackDbQuery();
-
-      if (!guest) {
-        const [created] = await db
-          .insert(guestProfiles)
-          .values({ id: guestId, displayName: safeDisplayName ?? null, createdAt: new Date(), lastSeenAt: new Date() })
-          .returning();
-        guest = created;
-        trackDbQuery();
-      } else {
-        // Update display name if provided and different
-        const updates: { lastSeenAt: Date; displayName?: string } = { lastSeenAt: new Date() };
-        if (safeDisplayName && safeDisplayName !== guest.displayName) {
-          updates.displayName = safeDisplayName;
-        }
-        await db.update(guestProfiles).set(updates).where(eq(guestProfiles.id, guestId));
-        trackDbQuery();
-      }
-
-      resolvedGuestId = guest.id;
-    }
-
-    const input: ScoreInput = {
-      gameKey,
-      mode,
-      success,
-      attempts: attempts ?? null,
-      durationMs: durationMs ?? null,
-      metadata: metadata ?? {},
-    };
-
-    const result = computeScore(input);
-
-    const now = new Date();
-    const dayKey = now.toISOString().slice(0, 10);
-    const monthKey = now.toISOString().slice(0, 7);
-
-    // Use upsert for daily mode to handle duplicate constraint gracefully
-    let inserted;
-    try {
-      if (mode === 'daily') {
-        // Check for existing daily submission first
-        const existing = await db.query.gameResults.findFirst({
-          where: and(
-            userId ? eq(gameResults.userId, userId) : eq(gameResults.guestId, resolvedGuestId!),
-            eq(gameResults.gameKey, gameKey),
-            eq(gameResults.dayKey, sql`${dayKey}::date`),
-            eq(gameResults.mode, 'daily')
-          ),
-        });
-        trackDbQuery();
-
-        if (existing) {
-          // Already submitted today
-          logRequestMetrics({
-            route: '/api/results',
-            method: 'POST',
-            statusCode: 409,
-            durationMs: timer.elapsed(),
-            timestamp: new Date().toISOString(),
-          });
-          return NextResponse.json({ 
-            error: "Already submitted today",
-            existingId: existing.id,
-            existingScore: existing.score,
-          }, { status: 409 });
-        }
-      }
-
-      // Idempotency check if key provided
-      if (idempotencyKey) {
-        const existingByKey = await db.query.gameResults.findFirst({
-          where: eq(gameResults.idempotencyKey, idempotencyKey),
-        });
-        trackDbQuery();
-
-        if (existingByKey) {
-          // Return existing result (idempotent)
-          return NextResponse.json({
-            id: existingByKey.id,
-            score: existingByKey.score,
-            idempotent: true,
-          });
-        }
-      }
-
-      [inserted] = await db
-        .insert(gameResults)
-        .values({
-          userId,
-          guestId: resolvedGuestId,
-          gameKey,
-          mode,
-          score: result.score,
-          durationMs: result.durationMs ?? null,
-          attempts: result.attempts ?? null,
-          success: result.success,
-          playedAt: now,
-          dayKey: sql`${dayKey}::date`,
-          monthKey,
-          metadata: result.metadata ?? {},
-          idempotencyKey: idempotencyKey ?? null,
-        })
-        .returning({ id: gameResults.id, score: gameResults.score });
-      trackDbQuery();
-    } catch (dbError: any) {
-      // Handle unique constraint violation gracefully
-      if (dbError?.code === '23505') {
-        return NextResponse.json({ error: "Duplicate submission" }, { status: 409 });
-      }
-      throw dbError;
-    }
-
-    // Append event log for analytics (WIN / LOSE)
-    try {
-      await db.insert(gameEvents).values({
-        userId,
-        guestId: resolvedGuestId,
-        gameKey,
-        type: success ? "WIN" : "LOSE",
-        score: result.score,
-        durationMs: result.durationMs ?? null,
-        createdAt: now,
-      });
-      trackDbQuery();
-    } catch (error) {
-      console.warn("[results] failed to append game event", error);
-    }
-
-    logRequestMetrics({
-      route: '/api/results',
-      method: 'POST',
-      statusCode: 200,
-      durationMs: timer.elapsed(),
-      timestamp: new Date().toISOString(),
-    });
-
-    return NextResponse.json({
-      id: inserted.id,
-      score: inserted.score,
+      return NextResponse.json(inserted);
     });
   } catch (error) {
     console.error("[results]", error);

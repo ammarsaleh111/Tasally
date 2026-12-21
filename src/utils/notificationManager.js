@@ -1,3 +1,4 @@
+import { getCairoDateKey } from "@/data/all-data/utils/date";
 /**
  * Notification Manager
  * Handles browser notifications for daily reminders
@@ -90,7 +91,7 @@ export function scheduleDailyReminder() {
 // Send daily reminder notification
 function sendDailyReminder() {
   const lastSent = localStorage.getItem(getUserStorageKey('lastReminderSent'));
-  const today = new Date().toISOString().split('T')[0];
+  const today = getCairoDateKey();
 
   // Don't send if already sent today
   if (lastSent === today) {
