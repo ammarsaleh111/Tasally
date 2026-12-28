@@ -1,3 +1,4 @@
+import { getCairoDateKey, isDateKey } from "@/data/all-data/utils/date";
 import { db, gameResults, users } from "@/db";
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
@@ -75,14 +76,11 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Invalid game key" }, { status: 400 });
     }
 
-    const today = new Date();
-    const parsedDate = dateParam ? new Date(dateParam) : today;
-    if (isNaN(parsedDate.getTime())) {
+    const dayKey = dateParam ?? getCairoDateKey();
+    if (!isDateKey(dayKey)) {
       return NextResponse.json({ error: "Invalid date" }, { status: 400 });
     }
 
-    const dayKey = parsedDate.toISOString().slice(0, 10);
-    
     // Use DB-level caching for leaderboard data
     const cacheKey = buildLeaderboardCacheKey('daily', game, dayKey);
     

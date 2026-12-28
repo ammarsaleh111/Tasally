@@ -2,7 +2,7 @@ import { CONNECTIONS_PUZZLES_JAN_2026 } from './puzzles/connections-2026-01';
 import { CONNECTIONS_PUZZLES_FEB_2026 } from './puzzles/connections-2026-02';
 import { loader as dailyData } from '@/data/all-data/games/connections';
 import { getUserStorageKey } from '@/utils/storageKeys';
-import { getCairoDateKey } from '@/data/all-data/utils/date';
+import { getCairoDateKey, shiftDateKey } from '@/data/all-data/utils/date';
 
 const LEGACY_CONNECTIONS_PUZZLES = [
   ...CONNECTIONS_PUZZLES_JAN_2026,
@@ -220,10 +220,7 @@ export const saveStats = (stats) => {
 export const updateStats = (currentStats, won, mistakes) => {
   const today = getCairoDateKey();
   const lastPlayed = currentStats.lastPlayed;
-  const [year, month, day] = today.split('-').map(Number);
-  const yesterdayDate = new Date(Date.UTC(year, month - 1, day));
-  yesterdayDate.setUTCDate(yesterdayDate.getUTCDate() - 1);
-  const yesterday = yesterdayDate.toISOString().split('T')[0];
+  const yesterday = shiftDateKey(today, -1);
   
   const newStats = {
     played: currentStats.played + 1,

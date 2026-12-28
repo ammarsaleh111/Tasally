@@ -1,5 +1,8 @@
 #!/usr/bin/env node
+import { applyEditorialSpellingWeek } from "./puzzle-gen/spelling-week.mjs";
 import fs from 'fs';
+import { applyEgyptWords } from "./puzzle-gen/egypt-words.mjs";
+import { applyEgyptCalendar } from './puzzle-gen/egypt-calendar.mjs';
 import path from 'path';
 import { createRequire } from 'module';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -491,6 +494,13 @@ function generateSpelling(dates, rng) {
   if (Object.keys(out).length < dates.length) {
     throw new Error(`Only generated ${Object.keys(out).length}/${dates.length} Spelling puzzles`);
   }
+  const dictionary = new Set(words);
+  const familiar = new Set([
+    ...wordlistEnglish['english/10'],
+    ...wordlistEnglish['english/20'],
+    ...wordlistEnglish['english/35'],
+  ].map(word => word.toUpperCase()));
+  applyEditorialSpellingWeek(out, [...familiar].filter(word => dictionary.has(word)));
   return out;
 }
 
@@ -701,6 +711,8 @@ async function main() {
   const strands = generateStrands(dates, rng);
   console.log('✓ Strands generated:', Object.keys(strands).length);
 
+  applyEgyptWords({ crossword, waffle, spelling, wordle, combinations });
+  applyEgyptCalendar({ trivia, numbers, connections, strands });
   writeMonthBuckets('wordle', wordle);
   writeMonthBuckets('crossword', crossword);
   writeMonthBuckets('waffle', waffle);

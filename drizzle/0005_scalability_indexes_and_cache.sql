@@ -7,13 +7,13 @@
 
 -- Index for online user count queries: SELECT COUNT(*) FROM users WHERE last_seen_at > now() - interval
 -- This is the primary index for presence tracking - enables fast online count queries
-CREATE INDEX CONCURRENTLY IF NOT EXISTS users_last_seen_at_idx 
+CREATE INDEX IF NOT EXISTS users_last_seen_at_idx
 ON users (last_seen_at DESC NULLS LAST)
 WHERE last_seen_at IS NOT NULL;
 
 -- Composite index for authenticated user presence lookups
 -- Used in heartbeat endpoint to update specific user's last_seen_at
-CREATE INDEX CONCURRENTLY IF NOT EXISTS users_id_last_seen_idx 
+CREATE INDEX IF NOT EXISTS users_id_last_seen_idx
 ON users (id, last_seen_at)
 WHERE last_seen_at IS NOT NULL;
 
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS leaderboard_cache (
 );
 
 -- Index for cache expiry checks and cleanup
-CREATE INDEX IF NOT EXISTS leaderboard_cache_expires_idx 
+CREATE INDEX IF NOT EXISTS leaderboard_cache_expires_idx
 ON leaderboard_cache (expires_at);
 
 -- Comment for documentation
@@ -48,13 +48,13 @@ COMMENT ON COLUMN leaderboard_cache.compute_time_ms IS 'How long the leaderboard
 
 -- Composite index for daily leaderboard queries
 -- Query: SELECT ... FROM game_results WHERE game_key = X AND day_key = Y AND mode = 'daily' ORDER BY score DESC
-CREATE INDEX CONCURRENTLY IF NOT EXISTS game_results_daily_leaderboard_idx
+CREATE INDEX IF NOT EXISTS game_results_daily_leaderboard_idx
 ON game_results (game_key, day_key, score DESC)
 WHERE mode = 'daily' AND user_id IS NOT NULL;
 
 -- Composite index for monthly leaderboard aggregation
 -- Query: SELECT user_id, SUM(score), COUNT(*) FROM game_results WHERE game_key = X AND month_key = Y GROUP BY user_id
-CREATE INDEX CONCURRENTLY IF NOT EXISTS game_results_monthly_leaderboard_idx
+CREATE INDEX IF NOT EXISTS game_results_monthly_leaderboard_idx
 ON game_results (game_key, month_key, user_id, score)
 WHERE mode = 'daily' AND user_id IS NOT NULL;
 
@@ -64,15 +64,9 @@ WHERE mode = 'daily' AND user_id IS NOT NULL;
 
 -- Index for active user queries in admin dashboard
 -- Query: SELECT ... FROM presence_sessions WHERE last_heartbeat_at > cutoff ORDER BY last_heartbeat_at DESC
-CREATE INDEX CONCURRENTLY IF NOT EXISTS presence_sessions_active_idx
+CREATE INDEX IF NOT EXISTS presence_sessions_active_idx
 ON presence_sessions (last_heartbeat_at DESC)
 WHERE user_id IS NOT NULL;
 
 -- =============================================================================
--- RATE LIMITS CLEANUP INDEX
--- =============================================================================
-
--- Already exists from previous migration, but ensure it's there
-CREATE INDEX IF NOT EXISTS rate_limits_expires_cleanup_idx 
-ON rate_limits (expires_at)
-WHERE expires_at < now();
+-- Expiry cleanup uses rate_limits_expires_idx from migration 0003.

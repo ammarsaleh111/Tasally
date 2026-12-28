@@ -1,3 +1,4 @@
+import { checkPremiumAccess } from "@/lib/premium";
 /**
  * POST /api/groups          — Create a new group (limit 3 owned per identity)
  * GET  /api/groups/mine     — handled by separate route file
@@ -26,6 +27,8 @@ const createSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
+    const denial = await checkPremiumAccess();
+    if (denial) return denial;
     const identity = await requireIdentity();
 
     // Rate limit: 5/min per identity

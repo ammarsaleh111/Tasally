@@ -1,3 +1,4 @@
+import { checkPremiumAccess } from "@/lib/premium";
 /**
  * POST /api/groups/[groupId]/kick — Owner kicks a member
  *
@@ -31,6 +32,8 @@ export async function POST(
   { params }: { params: Promise<{ groupId: string }> }
 ) {
   try {
+    const denial = await checkPremiumAccess();
+    if (denial) return denial;
     const { groupId } = await params;
     const identity = await requireIdentity();
 

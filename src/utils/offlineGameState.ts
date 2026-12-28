@@ -1,3 +1,4 @@
+import { getCairoDateKey, shiftDateKey } from "@/data/all-data/utils/date";
 /**
  * Offline Game State Manager
  * ─────────────────────────────────────────────────────────
@@ -211,30 +212,13 @@ export async function reconstructStreak(gameKey: string): Promise<number> {
 
   if (winDates.size === 0) return 0;
 
-  // Walk backwards from today
   let streak = 0;
-  const d = new Date();
-  // Start from today in UTC
-  d.setUTCHours(0, 0, 0, 0);
-
-  // Check today first — if not played today, check if played yesterday
-  const todayKey = dateToKey(d);
-  if (!winDates.has(todayKey)) {
-    d.setUTCDate(d.getUTCDate() - 1);
-    const yesterdayKey = dateToKey(d);
-    if (!winDates.has(yesterdayKey)) return 0;
+  let dayKey = getCairoDateKey();
+  if (!winDates.has(dayKey)) dayKey = shiftDateKey(dayKey, -1);
+  while (winDates.has(dayKey)) {
+    streak++;
+    dayKey = shiftDateKey(dayKey, -1);
   }
-
-  while (true) {
-    const key = dateToKey(d);
-    if (winDates.has(key)) {
-      streak++;
-      d.setUTCDate(d.getUTCDate() - 1);
-    } else {
-      break;
-    }
-  }
-
   return streak;
 }
 
@@ -264,10 +248,6 @@ export async function setSyncMeta(key: string, value: string): Promise<void> {
 }
 
 // ── Helpers ───────────────────────────────────────────────
-
-function dateToKey(d: Date): string {
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
-}
 
 // ── IndexedDB primitives ──────────────────────────────────
 

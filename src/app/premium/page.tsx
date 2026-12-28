@@ -16,20 +16,31 @@ export default async function PremiumPage() {
   const session = await auth();
   const userId = session?.user?.id ?? null;
 
-  let overview = {
-    membership: { isPremium: false, premiumUntil: null as string | null },
-    activeOrder: null as any,
-    recentPayments: [] as any[],
-    phoneNumber: process.env.PHONE_NUMBER?.trim() || null,
-  };
+  let overview: Awaited<ReturnType<typeof getUserBillingOverview>> | null = null;
 
   if (userId) {
     try {
       overview = await getUserBillingOverview(userId);
     } catch (error) {
       console.error("[premium/page] Failed to load billing overview:", error);
+      return (
+        <div className="min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
+          <SiteHeader />
+          <main className="mx-auto max-w-3xl px-5 py-12">
+            <p role="alert">
+              Payment status is temporarily unavailable. Please try again later and do not transfer
+              until an active payment amount is shown.
+            </p>
+          </main>
+        </div>
+      );
     }
   }
+
+  const membership = overview?.membership ?? { isPremium: false, premiumUntil: null };
+  const activeOrder = overview?.activeOrder ?? null;
+  const recentPayments = overview?.recentPayments ?? [];
+  const phoneNumber = overview?.phoneNumber ?? process.env.PHONE_NUMBER?.trim() ?? null;
 
   return (
     <div className="min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
@@ -38,10 +49,10 @@ export default async function PremiumPage() {
         <PremiumCheckoutClient
           isAuthenticated={Boolean(userId)}
           userEmail={session?.user?.email ?? null}
-          initialMembership={overview.membership}
-          initialActiveOrder={overview.activeOrder}
-          initialRecentPayments={overview.recentPayments}
-          initialPhoneNumber={overview.phoneNumber}
+          initialMembership={membership}
+          initialActiveOrder={activeOrder}
+          initialRecentPayments={recentPayments}
+          initialPhoneNumber={phoneNumber}
         />
       </main>
     </div>

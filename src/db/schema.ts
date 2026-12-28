@@ -10,16 +10,18 @@ export const users = pgTable(
     displayName: text("display_name"),
     role: text("role").notNull().default("USER"),
     email: text("email").unique(),
+    premiumUntil: timestamp("premium_until", { withTimezone: true }),
     emailVerified: timestamp("email_verified", { withTimezone: false }),
     image: text("image"),
     passwordHash: text("password_hash"),
-    premiumUntil: timestamp("premium_until", { withTimezone: true }),
+    authVersion: integer("auth_version").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: false }).defaultNow().notNull(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: false }),
     updatedAt: timestamp("updated_at", { withTimezone: false }).defaultNow().notNull(),
   },
   (table) => ({
     emailIdx: uniqueIndex("users_email_idx").on(table.email),
+    emailLowerIdx: index("users_email_lower_idx").on(sql`lower(${table.email})`),
   })
 );
 
@@ -345,3 +347,40 @@ export const unmatchedPayments = pgTable(
     ),
   })
 );
+
+export const billingOrders = pgTable("billing_orders", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => users.id, {onDelete:"cascade"}),
+  providerOrder: text("provider_order").unique(),
+  subscriptionId: text("subscription_id").unique(),
+  checkoutUrl: text("checkout_url"),
+  expiresAt: timestamp("expires_at",{withTimezone:true}).notNull().default(sql`now() + interval '65 minutes'`),
+  state: text("state").notNull().default("pending"),
+  source: text("source").notNull().default("direct"),
+  createdAt: timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),
+}, table => [index("billing_orders_user_idx").on(table.userId,table.createdAt.desc())]);
+
+export const billingPayments = pgTable("billing_payments", {
+  transactionId: text("transaction_id").primaryKey(),
+  orderId: uuid("order_id").notNull().references(() => billingOrders.id, {onDelete:"cascade"}),
+  paidAt: timestamp("paid_at",{withTimezone:true}).notNull(),
+  paidUntil: timestamp("paid_until",{withTimezone:true}).notNull(),
+  refundedCents: integer("refunded_cents").notNull().default(0),
+  reversed: boolean("reversed").notNull().default(false),
+}, table => [index("billing_payments_order_idx").on(table.orderId)]);
+
+export const playerProfiles = pgTable("player_profiles", {
+  playerId: text("player_id").primaryKey(),
+  name: text("name").notNull(),
+  games: jsonb("games").notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const playerActivity = pgTable("player_activity", {
+  playerId: text("player_id").primaryKey(),
+  name: text("name").notNull(),
+  currentPage: text("current_page").notNull(),
+  currentGame: text("current_game"),
+  lastSeen: timestamp("last_seen", { withTimezone: true }).notNull().defaultNow(),
+}, table => [index("player_activity_last_seen_idx").on(table.lastSeen.desc())]);

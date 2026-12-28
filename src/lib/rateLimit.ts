@@ -143,7 +143,8 @@ export function rateLimitResponse(
  * Get client IP from request headers (works with Vercel)
  */
 export function getClientIP(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
+  const vercelIP = process.env.VERCEL === "1" ? request.headers.get("x-vercel-forwarded-for") : null;
+  const forwarded = vercelIP || request.headers.get("x-forwarded-for");
   if (forwarded) {
     return forwarded.split(",")[0].trim();
   }

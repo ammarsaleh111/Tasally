@@ -13,13 +13,14 @@ interface AuthModalProps {
   initialView?: View;
 }
 
-type View = "login" | "register" | "guest";
+type View = "login" | "register" | "forgot" | "guest";
 
 export default function AuthModal({ isOpen, onClose, onSuccess, initialView }: AuthModalProps) {
   const session = useAppSession();
   const [view, setView] = useState<View>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -31,6 +32,8 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialView }: A
   useEffect(() => {
     if (isOpen) {
       setView(initialView ?? "login");
+      setNotice("");
+      setError("");
     }
   }, [isOpen, initialView]);
 
@@ -46,20 +49,25 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialView }: A
   const handleCredentialsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setNotice("");
     setLoading(true);
 
     try {
-      if (view === "register") {
-        const res = await fetch("/api/auth/register", {
+      if (view === "register" || view === "forgot") {
+        const res = await fetch(view === "register" ? "/api/auth/register" : "/api/auth/forgot-password", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify({ email }),
         });
 
         if (!res.ok) {
           const data = await res.json();
-          throw new Error(data.error || "Registration failed");
+          throw new Error(data.error?.message || data.error || "Could not send the email.");
         }
+        setNotice(view === "register"
+          ? "Check your email for a link to verify your address and set a password."
+          : "If an account exists for that address, check your email for a password reset link.");
+        return;
       }
 
       const result = await signIn("credentials", {
@@ -69,7 +77,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialView }: A
       });
 
       if (result?.error) {
-        throw new Error("Invalid credentials");
+        throw new Error("Sign-in failed. Check your credentials or use the password reset link to verify your email.");
       }
 
       await linkGuestIfNeeded();
@@ -133,9 +141,10 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialView }: A
         </button>
 
         <h2 className="text-xl font-bold mb-4 text-[hsl(var(--foreground))]">
-          {view === "login" ? "Sign In" : view === "register" ? "Create Account" : "Continue as Guest"}
+          {view === "login" ? "Sign In" : view === "register" ? "Create Account" : view === "forgot" ? "Reset Password" : "Continue as Guest"}
         </h2>
 
+        {notice && <p role="status" className="mb-4 text-sm">{notice}</p>}
         {error && (
           <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded px-3 py-2 mb-4">
             {error}
@@ -152,21 +161,22 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialView }: A
               required
               className="w-full px-3 py-2 rounded bg-[hsl(var(--background))] border border-[hsl(var(--border))] text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))]"
             />
-            <input
+            {view === "login" && <input
               type="password"
+              autoComplete="current-password"
               placeholder="Password (min 8 chars)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
               minLength={8}
               className="w-full px-3 py-2 rounded bg-[hsl(var(--background))] border border-[hsl(var(--border))] text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))]"
-            />
+            />}
             <button
               type="submit"
               disabled={loading}
               className="w-full py-2 rounded bg-[hsl(var(--success))] text-white font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
             >
-              {loading ? "..." : view === "login" ? "Sign In" : "Register"}
+              {loading ? "..." : view === "login" ? "Sign In" : "Send email"}
             </button>
           </form>
         )}
@@ -210,14 +220,17 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialView }: A
           {view === "login" ? (
             <>
               No account?{" "}
-              <button onClick={() => setView("register")} className="text-[hsl(var(--foreground))] underline">
+              <button onClick={() => { setNotice(""); setError(""); setView("register"); }} className="text-[hsl(var(--foreground))] underline">
                 Register
               </button>
+              <button onClick={() => { setNotice(""); setError(""); setView("forgot"); }} className="mt-2 block w-full underline">
+                Forgot your password?
+              </button>
             </>
-          ) : view === "register" ? (
+          ) : view === "register" || view === "forgot" ? (
             <>
               Already have an account?{" "}
-              <button onClick={() => setView("login")} className="text-[hsl(var(--foreground))] underline">
+              <button onClick={() => { setNotice(""); setError(""); setView("login"); }} className="text-[hsl(var(--foreground))] underline">
                 Sign In
               </button>
             </>

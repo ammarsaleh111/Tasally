@@ -1,3 +1,4 @@
+import { checkPremiumAccess } from "@/lib/premium";
 /**
  * GET /api/invites/mine
  *
@@ -12,6 +13,8 @@ import { resolveIdentity } from "@/lib/groups/identity";
 
 export async function GET() {
   try {
+    const denial = await checkPremiumAccess();
+    if (denial) return denial;
     const identity = await resolveIdentity();
     if (!identity) {
       return ok({ invites: [] });

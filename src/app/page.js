@@ -12,7 +12,7 @@ import { homeFaqs } from "@/content/faqs";
 export const metadata = {
   title: "Tasally (تسالي) — Daily Wordle, Connections & Mini Crossword Games",
   description:
-    "Play Tasally daily puzzle games free: Wordle-style, Connections-style, Mini Crossword, Numbers Game, and Daily Trivia. Fresh challenges every day.",
+    "Find a new puzzle to play every day. Play six games free or join Tasally Premium for private groups, Mini Crossword, Strands and Spelling Bee.",
   alternates: {
     canonical: "/",
     languages: {
@@ -24,14 +24,14 @@ export const metadata = {
   openGraph: {
     title: "Tasally (تسالي) — Daily Wordle, Connections & Mini Crossword Games",
     description:
-      "Play free daily puzzle games on Tasally including Wordle, Connections, Mini Crossword, Numbers, and Trivia.",
+      "Play six free daily puzzles. Tasally Premium adds private groups, Mini Crossword, Strands and Spelling Bee.",
     url: absoluteUrl("/"),
   },
   twitter: {
     card: "summary_large_image",
     title: "Tasally (تسالي) — Daily Wordle, Connections & Mini Crossword Games",
     description:
-      "Play free daily puzzle games on Tasally including Wordle, Connections, Mini Crossword, Numbers, and Trivia.",
+      "Play six free daily puzzles. Tasally Premium adds private groups, Mini Crossword, Strands and Spelling Bee.",
   },
 };
 

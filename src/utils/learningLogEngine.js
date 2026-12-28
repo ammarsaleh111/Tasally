@@ -1,3 +1,4 @@
+import { getCairoDateKey } from "@/data/all-data/utils/date";
 /**
  * Learning Log Engine - Redesigned for Daily, Intentional Curation
  * 
@@ -46,7 +47,7 @@ export const WORD_GAMES = [
  * Get today's date as YYYY-MM-DD string
  */
 function getTodayDate() {
-  return new Date().toISOString().split('T')[0];
+  return getCairoDateKey();
 }
 
 /**

@@ -8,7 +8,7 @@ import { getGameTheme } from '@/utils/themeEngine';
 import { isWordInLocalDictionary } from '@/utils/localDictionary';
 import { getUserStorageKey } from '@/utils/storageKeys';
 import { loader as dailyData } from '@/data/all-data/games/combinations';
-import { getCairoDateKey, monthKeyFromDate } from '@/data/all-data/utils/date';
+import { getCairoDateKey, shiftDateKey, monthKeyFromDate } from '@/data/all-data/utils/date';
 
 // Scoring constants
 export const FRAGMENT_BASE_SCORE = 10;
@@ -54,8 +54,9 @@ export const getPuzzleByDate = (dateString) => {
  * Get a random puzzle for unlimited mode
  */
 export const getRandomPuzzle = () => {
-  const monthData = dailyData.getMonthGameData(monthKeyFromDate(getCairoDateKey()));
-  const entries = Object.entries(monthData);
+  const today = getCairoDateKey();
+  const monthData = dailyData.getMonthGameData(monthKeyFromDate(today));
+  const entries = Object.entries(monthData).filter(([date]) => date <= today);
   const [date, puzzle] = entries[Math.floor(Math.random() * entries.length)];
   return { date, ...puzzle };
 };
@@ -78,6 +79,7 @@ export const initializeGame = (puzzle) => {
     targetScore: puzzle.targetScore,
     bonusWords: puzzle.bonusWords || [],
     currentSelection: [], // Indices of selected fragments
+    selections: [],
     score: 0,
     wordsFound: [],
     bonusWordsFound: [],
@@ -241,6 +243,7 @@ export const submitWord = (gameState, puzzle) => {
     ...gameState,
     score: newScore,
     wordsFound: newWordsFound,
+    selections: [...(gameState.selections ?? []), [...currentSelection]],
     bonusWordsFound: newBonusWordsFound,
     maxComboLength: newMaxCombo,
     currentSelection: [],
@@ -366,10 +369,7 @@ export const updateStats = (stats, won, score, maxCombo, bonusWords) => {
     newStats.gamesWon++;
     
     // Update streak
-    const [year, month, day] = today.split('-').map(Number);
-    const yesterday = new Date(Date.UTC(year, month - 1, day));
-    yesterday.setUTCDate(yesterday.getUTCDate() - 1);
-    const yesterdayStr = yesterday.toISOString().split('T')[0];
+    const yesterdayStr = shiftDateKey(today, -1);
     
     if (newStats.lastPlayedDate === yesterdayStr) {
       newStats.currentStreak++;

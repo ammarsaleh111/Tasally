@@ -1,19 +1,19 @@
 {
   "2026-11-25": [
     {
-      "question": "What decimal number does the Roman numeral \"CCLII\" represent?",
+      "question": "Which grain commonly joins lentils and pasta in koshari?",
+      "answer": "Rice",
       "options": [
-        "257",
-        "262",
-        "248",
-        "252"
+        "Rice",
+        "Rye",
+        "Millet",
+        "Barley"
       ],
-      "answer": "252",
-      "correctIndex": 3,
-      "category": "Math & Logic",
+      "correctIndex": 0,
+      "category": "Egyptian culture",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Roman Numeral System"
+      "source": "Tasally Egypt editorial"
     },
     {
       "question": "What decimal number does the Roman numeral \"LI\" represent?",
@@ -153,19 +153,19 @@
   ],
   "2026-11-26": [
     {
-      "question": "What is 22 × 20?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Alexandria to Marsa Matruh?",
+      "answer": "West",
       "options": [
-        "450",
-        "420",
-        "440",
-        "462"
+        "North",
+        "East",
+        "South",
+        "West"
       ],
-      "answer": "440",
-      "correctIndex": 2,
-      "category": "Math & Logic",
+      "correctIndex": 3,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Arithmetic"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is the decimal value of the binary number 111110?",
@@ -305,19 +305,19 @@
   ],
   "2026-11-27": [
     {
-      "question": "What is 23 × 15?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Rosetta to Damietta?",
+      "answer": "East",
       "options": [
-        "330",
-        "355",
-        "368",
-        "345"
+        "East",
+        "South",
+        "West",
+        "North"
       ],
-      "answer": "345",
-      "correctIndex": 3,
-      "category": "Math & Logic",
+      "correctIndex": 0,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Arithmetic"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is the decimal value of the binary number 1110001?",
@@ -457,19 +457,19 @@
   ],
   "2026-11-28": [
     {
-      "question": "What HTTP status code indicates 'OK' (successful request)?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Arish to Tanta?",
+      "answer": "West",
       "options": [
-        "200",
-        "302",
-        "204",
-        "201"
+        "South",
+        "West",
+        "North",
+        "East"
       ],
-      "answer": "200",
-      "correctIndex": 0,
-      "category": "Computing",
+      "correctIndex": 1,
+      "category": "Egyptian geography",
       "type": "multiple",
-      "difficulty": "easy",
-      "source": "IETF RFC 9110"
+      "difficulty": "medium",
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is 22 × 31?",
@@ -609,19 +609,19 @@
   ],
   "2026-11-29": [
     {
-      "question": "What decimal number does the Roman numeral \"DCXXIX\" represent?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Abu Simbel to Kharga?",
+      "answer": "North",
       "options": [
-        "629",
-        "625",
-        "639",
-        "634"
+        "West",
+        "North",
+        "East",
+        "South"
       ],
-      "answer": "629",
-      "correctIndex": 0,
-      "category": "Math & Logic",
+      "correctIndex": 1,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Roman Numeral System"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is 19 × 25?",
@@ -761,19 +761,19 @@
   ],
   "2026-11-30": [
     {
-      "question": "What is 53 × 36?",
+      "question": "On a map of Egypt, which compass direction best describes the journey from Hurghada to Quseir?",
+      "answer": "South",
       "options": [
-        "1872",
-        "1918",
-        "1961",
-        "1908"
+        "North",
+        "East",
+        "South",
+        "West"
       ],
-      "answer": "1908",
-      "correctIndex": 3,
-      "category": "Math & Logic",
+      "correctIndex": 2,
+      "category": "Egyptian geography",
       "type": "multiple",
       "difficulty": "medium",
-      "source": "Arithmetic"
+      "source": "Approximate city-centre coordinates"
     },
     {
       "question": "What is 23 × 41?",

@@ -1,6 +1,7 @@
+import { checkPremiumAccess } from "@/lib/premium";
 import { NextRequest, NextResponse } from "next/server";
 import { DailyPuzzleUnavailableError, getDailyGameDataWithMeta, getMonthGameData } from "@/data/all-data";
-import { isDateKey, monthKeyFromDate } from "@/data/all-data/utils/date";
+import { getCairoDateKey, isDateKey, monthKeyFromDate } from "@/data/all-data/utils/date";
 
 /**
  * GET /api/crossword/daily?date=YYYY-MM-DD
@@ -13,6 +14,8 @@ import { isDateKey, monthKeyFromDate } from "@/data/all-data/utils/date";
  */
 export async function GET(request: NextRequest) {
   try {
+    const denial = await checkPremiumAccess();
+    if (denial) return denial;
     const dateParam = request.nextUrl.searchParams.get("date") ?? undefined;
 
     if (dateParam !== undefined && !isDateKey(dateParam)) {
@@ -22,12 +25,16 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    const today = getCairoDateKey();
+    if (dateParam && dateParam > today) {
+      return NextResponse.json({ error: "This crossword has not been released." }, { status: 404 });
+    }
     const payload = getDailyGameDataWithMeta<Record<string, unknown>>(
       "crossword",
-      dateParam
+      dateParam ?? today
     );
     const monthData = getMonthGameData("crossword", monthKeyFromDate(payload.requestedDate));
-    const latestAvailableDate = Object.keys(monthData).sort().at(-1) ?? null;
+    const latestAvailableDate = Object.keys(monthData).filter(date => date <= today).sort().at(-1) ?? null;
 
     const response = NextResponse.json({
       requestedDate: payload.requestedDate,
@@ -42,7 +49,7 @@ export async function GET(request: NextRequest) {
 
     response.headers.set(
       "Cache-Control",
-      "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
+      "private, no-store"
     );
 
     return response;

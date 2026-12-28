@@ -1383,7 +1383,8 @@
         "E"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "Annual event that once spread silt across the Nile Valley"
   },
   "2027-04-19": {
     "grid": [
@@ -1614,7 +1615,8 @@
         "E"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "Crisp topping for koshari"
   },
   "2027-04-22": {
     "grid": [
@@ -2307,6 +2309,7 @@
         "S"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "Sweet fruit grown on Siwa’s palms"
   }
 }

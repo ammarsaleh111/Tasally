@@ -1152,7 +1152,8 @@
         "E"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "Alexandria and Port Said, to a sailor"
   },
   "2027-08-16": {
     "grid": [
@@ -1922,7 +1923,8 @@
         "E"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "The Suez waterway is one"
   },
   "2027-08-26": {
     "grid": [

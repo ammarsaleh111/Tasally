@@ -145,18 +145,6 @@ export async function respondToInvite(inviteId: string, action: 'accept' | 'decl
   return res.json();
 }
 
-export async function submitGroupResult(
-  groupId: string,
-  data: { gameKey: string; won: boolean; moves?: number | null; timeMs: number }
-) {
-  const res = await fetch(`/api/groups/${groupId}/results`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  });
-  return res.json();
-}
-
 /**
  * Leave a group (for non-owners)
  */

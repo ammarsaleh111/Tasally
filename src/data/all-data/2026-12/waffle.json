@@ -1691,7 +1691,8 @@
         "S"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "Fan of fertile land north of Cairo"
   },
   "2026-12-23": {
     "grid": [

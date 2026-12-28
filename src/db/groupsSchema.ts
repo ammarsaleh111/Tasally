@@ -11,6 +11,8 @@
 
 import {
   boolean,
+  date,
+  jsonb,
   check,
   integer,
   bigint,
@@ -165,6 +167,8 @@ export const groupGameResults = pgTable(
       .defaultNow(),
   },
   (table) => ({
+    supportedGame: check("group_game_results_game_key_check",
+      sql`${table.gameKey} IN ('wordle', 'numbers', 'trivia', 'waffle', 'combinations', 'spelling', 'connections', 'strands')`),
     groupPlayedIdx: index("group_game_results_group_played_idx").on(
       table.groupId,
       table.playedAt
@@ -216,3 +220,19 @@ export const groupMemberTotals = pgTable(
     ),
   })
 );
+
+export const rankedRounds = pgTable("ranked_rounds", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  identityId: uuid("identity_id").notNull().references(() => identities.id, { onDelete: "cascade" }),
+  gameKey: text("game_key").notNull(),
+  scope: text("scope").notNull(),
+  dayKey: date("day_key").notNull(),
+  fixedDay: boolean("fixed_day").notNull(),
+  puzzle: jsonb("puzzle").notNull(),
+  answers: jsonb("answers").notNull().default([]),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().default(sql`clock_timestamp()`),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+}, table => [
+  uniqueIndex("ranked_rounds_daily_idx").on(table.identityId, table.scope, table.gameKey, table.dayKey).where(sql`${table.fixedDay}`),
+  index("ranked_rounds_expiry_idx").on(table.startedAt),
+]);

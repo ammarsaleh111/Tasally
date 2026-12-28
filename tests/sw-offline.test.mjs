@@ -83,3 +83,17 @@ test('a stalled navigation uses its own cached public page and keeps the refresh
   finishFetch(new Response(null, { status: 204 }));
   await background;
 });
+
+test('Waffle stays available offline while member pages and crossword data need fresh access checks', () => {
+  const context = vm.createContext({
+    URL,
+    self: { location: { href: 'https://example.test/sw.js' }, addEventListener() {} },
+  });
+  vm.runInContext(swSource, context);
+  const url = path => new URL(path, 'https://example.test');
+  assert.equal(context.isCacheablePage(url('/games/waffle')), true);
+  for (const path of ['/groups', '/games/spelling', '/games/strands', '/games/crossword']) {
+    assert.equal(context.isCacheablePage(url(path)), false, path);
+  }
+  assert.equal(context.isCacheableApiRequest(url('/api/crossword/daily')), false);
+});

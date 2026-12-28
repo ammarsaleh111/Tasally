@@ -1,3 +1,4 @@
+import { isAdminSession } from '@/server/auth';
 /**
  * Real-Time SSE Stream API Route
  * Server-Sent Events endpoint for live admin dashboard updates
@@ -17,6 +18,7 @@ const MAX_CONNECTIONS_PER_IP = 3;
 const KEEPALIVE_INTERVAL_MS = 30000;
 
 export async function GET(request) {
+  if (!(await isAdminSession())) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   metrics.totalConnections++;
   
   // Get client IP for connection limiting

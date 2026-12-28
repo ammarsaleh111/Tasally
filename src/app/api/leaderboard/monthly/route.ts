@@ -1,3 +1,4 @@
+import { getCairoDateKey } from "@/data/all-data/utils/date";
 import { db, gameResults, users } from "@/db";
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
@@ -71,8 +72,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Invalid game key" }, { status: 400 });
     }
 
-    const today = new Date();
-    const monthKey = monthParam ?? today.toISOString().slice(0, 7);
+    const monthKey = monthParam ?? getCairoDateKey().slice(0, 7);
 
     if (!/^\d{4}-\d{2}$/.test(monthKey)) {
       return NextResponse.json({ error: "Invalid month format (YYYY-MM)" }, { status: 400 });

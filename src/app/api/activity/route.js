@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getActivityStore, saveActivityStore } from '@/lib/serverData';
+import { currentPlayerId, getActivePlayers, saveActivity } from '@/lib/serverData';
+import { isAdminSession } from '@/server/auth';
 import { sanitizeName, sanitizeString, isRateLimited } from '@/utils/inputSanitizer';
 
 // Rate limiting
@@ -20,19 +21,8 @@ export async function GET(request) {
     return NextResponse.json({ ok: true, throttled: true, sessions: [] });
   }
 
-  const store = await getActivityStore();
-  
-  // Sanitize output before sending
-  const safeSessions = (store.sessions || []).map(session => ({
-    userId: sanitizeString(session.userId, 100),
-    name: sanitizeName(session.name) || 'Anonymous',
-    lastSeen: session.lastSeen,
-    currentPage: sanitizeString(session.currentPage, 100),
-    currentGame: session.currentGame ? sanitizeString(session.currentGame, 50) : null,
-    // Don't send full activity logs to reduce data leakage
-  }));
-
-  return NextResponse.json({ sessions: safeSessions });
+  if (!(await isAdminSession())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  return NextResponse.json({ sessions: await getActivePlayers() });
 }
 
 export async function POST(request) {
@@ -55,13 +45,9 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
     }
 
-    const { userId, name, event } = payload || {};
-
-    // Validate required fields
-    const sanitizedUserId = sanitizeString(userId, 100);
-    if (!sanitizedUserId) {
-      return NextResponse.json({ error: 'Missing userId' }, { status: 400 });
-    }
+    const { name, event } = payload || {};
+    const userId = await currentPlayerId();
+    if (!userId) return NextResponse.json({ error: 'Player identity required' }, { status: 403 });
 
     if (!event || typeof event !== 'object') {
       return NextResponse.json({ error: 'Missing or invalid event' }, { status: 400 });
@@ -71,64 +57,15 @@ export async function POST(request) {
     const sanitizedName = name ? sanitizeName(name) : 'Anonymous';
     const safeName = sanitizedName || 'Anonymous';
 
-    // Sanitize event fields
-    const sanitizedEvent = {
-      page: event.page ? sanitizeString(event.page, 100) : 'unknown',
-      game: event.game ? sanitizeString(event.game, 50) : null,
-      timestamp: event.timestamp || new Date().toISOString(),
-      // Add other event fields as needed, but sanitize everything
-    };
-
-    // Validate timestamp
-    try {
-      const date = new Date(sanitizedEvent.timestamp);
-      if (isNaN(date.getTime())) {
-        sanitizedEvent.timestamp = new Date().toISOString();
-      }
-    } catch (e) {
-      sanitizedEvent.timestamp = new Date().toISOString();
-    }
-
-    const store = await getActivityStore();
-    let sessions = store.sessions || [];
-
-    let userSession = sessions.find(session => session.userId === sanitizedUserId);
-    if (!userSession) {
-      userSession = {
-        userId: sanitizedUserId,
-        name: safeName,
-        lastSeen: new Date().toISOString(),
-        currentPage: sanitizedEvent.page,
-        currentGame: sanitizedEvent.game,
-        activities: [],
-      };
-      sessions.push(userSession);
-    }
-
-    userSession.name = safeName;
-    userSession.lastSeen = sanitizedEvent.timestamp;
-    userSession.currentPage = sanitizedEvent.page;
-    userSession.currentGame = sanitizedEvent.game;
-
-    userSession.activities = userSession.activities || [];
-    userSession.activities.push(sanitizedEvent);
-    
-    // Limit activities per user to prevent memory abuse
-    if (userSession.activities.length > 200) {
-      userSession.activities = userSession.activities.slice(-200);
-    }
-
-    // Limit total sessions to prevent memory abuse
-    sessions = sessions
-      .sort((a, b) => new Date(b.lastSeen) - new Date(a.lastSeen))
-      .slice(0, 500);
-
-    store.sessions = sessions;
-    await saveActivityStore(store);
+    const page = sanitizeString(event.page, 100) || 'unknown';
+    const game = event.game ? sanitizeString(event.game, 50) : null;
+    const timestamp = new Date(event.timestamp ?? Date.now()).getTime();
+    const seenAt = new Date(Number.isFinite(timestamp) ? Math.min(timestamp, Date.now()) : Date.now());
+    await saveActivity(userId, safeName, page, game, seenAt);
 
     return NextResponse.json({ ok: true });
   } catch (error) {
-    // Don't leak error details
+    console.error('[activity] Could not save player data', error?.code ?? error?.name);
     return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }

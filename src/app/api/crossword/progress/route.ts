@@ -1,3 +1,4 @@
+import { checkPremiumAccess } from "@/lib/premium";
 import { NextRequest, NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -81,6 +82,8 @@ function resolveDateKey(dateParam: string | null | undefined) {
 
 export async function GET(request: NextRequest) {
   try {
+    const denial = await checkPremiumAccess();
+    if (denial) return denial;
     const session = await auth();
     const userId = session?.user?.id;
 
@@ -123,6 +126,8 @@ export async function GET(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
+    const denial = await checkPremiumAccess();
+    if (denial) return denial;
     const session = await auth();
     const userId = session?.user?.id;
 

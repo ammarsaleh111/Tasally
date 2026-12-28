@@ -48,7 +48,7 @@ export default function OpenGraphImage() {
             lineHeight: 1.28,
           }}
         >
-          9 free daily puzzle games — Wordle, Connections, Mini Crossword, Numbers, Trivia, Strands, Waffle, Combinations, and Spelling Bee.
+          9 daily puzzle games — Wordle, Connections, Mini Crossword, Numbers, Trivia, Strands, Waffle, Combinations, and Spelling Bee.
         </div>
       </div>
     ),

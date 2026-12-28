@@ -134,12 +134,12 @@
   "2027-01-04": {
     "groups": [
       {
-        "category": "Pasta Shapes",
+        "category": "Oases of Egypt’s Western Desert",
         "words": [
-          "PENNE",
-          "FUSILLI",
-          "SPAGHETTI",
-          "RIGATONI"
+          "SIWA",
+          "BAHARIYA",
+          "FARAFRA",
+          "KHARGA"
         ],
         "difficulty": 1
       },
@@ -310,12 +310,12 @@
   "2027-01-08": {
     "groups": [
       {
-        "category": "Citrus Fruits",
+        "category": "Sites on Luxor’s west bank",
         "words": [
-          "LEMON",
-          "LIME",
-          "ORANGE",
-          "GRAPEFRUIT"
+          "RAMESSEUM",
+          "MEDINET HABU",
+          "VALLEY OF THE KINGS",
+          "DEIR EL-BAHARI"
         ],
         "difficulty": 1
       },
@@ -486,12 +486,12 @@
   "2027-01-12": {
     "groups": [
       {
-        "category": "Olympic Sports",
+        "category": "Egyptian drinks",
         "words": [
-          "SWIMMING",
-          "ARCHERY",
-          "FENCING",
-          "ROWING"
+          "KARKADEH",
+          "SAHLAB",
+          "TAMR HINDI",
+          "QAMAR EL DIN"
         ],
         "difficulty": 1
       },
@@ -662,12 +662,12 @@
   "2027-01-16": {
     "groups": [
       {
-        "category": "Shoes",
+        "category": "Nile towns between Luxor and Aswan",
         "words": [
-          "SNEAKER",
-          "LOAFER",
-          "SANDAL",
-          "BOOT"
+          "ESNA",
+          "EDFU",
+          "KOM OMBO",
+          "DARAW"
         ],
         "difficulty": 1
       },
@@ -838,12 +838,12 @@
   "2027-01-20": {
     "groups": [
       {
-        "category": "Dairy Products",
+        "category": "At an Egyptian bakery",
         "words": [
-          "MILK",
-          "BUTTER",
-          "CHEESE",
-          "YOGURT"
+          "BALADI BREAD",
+          "KAISER ROLLS",
+          "FETEER",
+          "BATAW"
         ],
         "difficulty": 1
       },
@@ -1014,12 +1014,12 @@
   "2027-01-24": {
     "groups": [
       {
-        "category": "Dog Breeds",
+        "category": "In a Cairo music shop",
         "words": [
-          "BEAGLE",
-          "POODLE",
-          "BULLDOG",
-          "HUSKY"
+          "OUD",
+          "QANUN",
+          "NEY",
+          "DARBUKA"
         ],
         "difficulty": 1
       },
@@ -1190,12 +1190,12 @@
   "2027-01-28": {
     "groups": [
       {
-        "category": "Coffee Drinks",
+        "category": "Cities on Egypt’s Mediterranean coast",
         "words": [
-          "ESPRESSO",
-          "LATTE",
-          "CAPPUCCINO",
-          "AMERICANO"
+          "ALEXANDRIA",
+          "ROSETTA",
+          "DAMIETTA",
+          "PORT SAID"
         ],
         "difficulty": 1
       },

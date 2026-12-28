@@ -134,12 +134,12 @@
   "2027-05-04": {
     "groups": [
       {
-        "category": "Currencies",
+        "category": "Cities on Egypt’s Mediterranean coast",
         "words": [
-          "DOLLAR",
-          "EURO",
-          "YEN",
-          "POUND"
+          "ALEXANDRIA",
+          "ROSETTA",
+          "DAMIETTA",
+          "PORT SAID"
         ],
         "difficulty": 1
       },
@@ -310,12 +310,12 @@
   "2027-05-08": {
     "groups": [
       {
-        "category": "Coffee Drinks",
+        "category": "Ingredients in a bowl of koshari",
         "words": [
-          "ESPRESSO",
-          "LATTE",
-          "CAPPUCCINO",
-          "AMERICANO"
+          "LENTILS",
+          "RICE",
+          "PASTA",
+          "CHICKPEAS"
         ],
         "difficulty": 1
       },
@@ -486,12 +486,12 @@
   "2027-05-12": {
     "groups": [
       {
-        "category": "Coffee Drinks",
+        "category": "Oases of Egypt’s Western Desert",
         "words": [
-          "ESPRESSO",
-          "LATTE",
-          "CAPPUCCINO",
-          "AMERICANO"
+          "SIWA",
+          "BAHARIYA",
+          "FARAFRA",
+          "KHARGA"
         ],
         "difficulty": 1
       },
@@ -662,12 +662,12 @@
   "2027-05-16": {
     "groups": [
       {
-        "category": "Olympic Sports",
+        "category": "Sites on Luxor’s west bank",
         "words": [
-          "SWIMMING",
-          "ARCHERY",
-          "FENCING",
-          "ROWING"
+          "RAMESSEUM",
+          "MEDINET HABU",
+          "VALLEY OF THE KINGS",
+          "DEIR EL-BAHARI"
         ],
         "difficulty": 1
       },
@@ -838,12 +838,12 @@
   "2027-05-20": {
     "groups": [
       {
-        "category": "Kitchen Utensils",
+        "category": "Egyptian drinks",
         "words": [
-          "SPOON",
-          "FORK",
-          "KNIFE",
-          "WHISK"
+          "KARKADEH",
+          "SAHLAB",
+          "TAMR HINDI",
+          "QAMAR EL DIN"
         ],
         "difficulty": 1
       },
@@ -1014,12 +1014,12 @@
   "2027-05-24": {
     "groups": [
       {
-        "category": "Coffee Drinks",
+        "category": "Nile towns between Luxor and Aswan",
         "words": [
-          "ESPRESSO",
-          "LATTE",
-          "CAPPUCCINO",
-          "AMERICANO"
+          "ESNA",
+          "EDFU",
+          "KOM OMBO",
+          "DARAW"
         ],
         "difficulty": 1
       },
@@ -1190,12 +1190,12 @@
   "2027-05-28": {
     "groups": [
       {
-        "category": "Dairy Products",
+        "category": "At an Egyptian bakery",
         "words": [
-          "MILK",
-          "BUTTER",
-          "CHEESE",
-          "YOGURT"
+          "BALADI BREAD",
+          "KAISER ROLLS",
+          "FETEER",
+          "BATAW"
         ],
         "difficulty": 1
       },

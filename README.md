@@ -2,6 +2,12 @@
 
 A premium daily puzzle games platform featuring **9 engaging games**, **7 seasonal themes**, **48 achievements**, a full **backend with auth/groups/leaderboards**, and a **PWA** install experience — inspired by the New York Times Games suite.
 
+## Tasally Premium
+
+Six games are free. Groups, Spelling Bee, Strands and Mini Crossword are included with Premium. The current checkout uses Vodafone Cash or InstaPay transfers, with 30-day access and automatic confirmation from payment notifications. Paymob integration code is retained but is not currently offered on the checkout page. The daily calendar features Egyptian geography, food, language and places.
+
+See the [commercial launch guide](docs/commercial-launch.md) for payment webhook setup, database migration, and the retained Paymob integration.
+
 ## Tasally Brand SEO
 
 Tasally (تسالي) is the official brand for this platform.

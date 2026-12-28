@@ -6,6 +6,7 @@ import { getHistoryForDateRange } from '@/utils/profileManager';
 import { calculateWinRate } from '@/utils/statsCalculator';
 
 const StatisticsModal = ({ isOpen, onClose, gameName, stats, customContent }) => {
+  if (isOpen === false) return null;
   const {
     gamesPlayed = 0,
     gamesWon = 0,

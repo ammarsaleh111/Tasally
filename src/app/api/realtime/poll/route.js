@@ -1,68 +1,34 @@
-/**
- * Real-Time Polling Fallback API Route
- * For browsers that don't support SSE
- */
+import { isAdminSession } from '@/server/auth';
+import { getActivePlayers, getAllPlayers } from '@/lib/serverData';
 
-export async function GET(request) {
-  // This is a fallback endpoint that returns current metrics
-  // The SSE stream is preferred but this works for older browsers
-  
+export async function GET() {
+  if (!(await isAdminSession())) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
   try {
-    // Fetch current state from the activity API
-    const activityRes = await fetch(new URL('/api/activity', request.url).toString());
-    const activityData = activityRes.ok ? await activityRes.json() : { sessions: [], events: [] };
-    
-    // Fetch player data
-    const playersRes = await fetch(new URL('/api/players', request.url).toString());
-    const playersData = playersRes.ok ? await playersRes.json() : { players: [] };
-    
-    // Calculate metrics
-    const now = Date.now();
-    const activeSessions = (activityData.sessions || [])
-      .filter(s => now - (s.lastSeen || s.timestamp) < 5 * 60 * 1000);
-    
-    const recentEvents = (activityData.events || [])
-      .filter(e => now - e.timestamp < 30 * 60 * 1000)
-      .slice(0, 50);
-    
-    // Game distribution
+    const [active, players] = await Promise.all([getActivePlayers(), getAllPlayers()]);
     const gameDistribution = {};
-    recentEvents.forEach(e => {
-      if (e.game) {
-        gameDistribution[e.game] = (gameDistribution[e.game] || 0) + 1;
-      }
-    });
-    
+    for (const player of active) {
+      if (player.currentGame) gameDistribution[player.currentGame] = (gameDistribution[player.currentGame] ?? 0) + 1;
+    }
+
     return Response.json({
       metrics: {
-        activePlayers: activeSessions.length,
+        activePlayers: active.length,
         activeGames: Object.keys(gameDistribution).length,
         gameDistribution,
-        sessions: activeSessions.map(s => ({
-          id: s.sessionId?.substring(0, 8) + '...',
-          name: s.playerName || 'Anonymous',
-          currentGame: s.currentGame,
-          lastSeen: s.lastSeen,
+        sessions: active.map(player => ({
+          id: player.userId.slice(0, 8) + '...',
+          name: player.name,
+          currentGame: player.currentGame,
+          lastSeen: new Date(player.lastSeen).getTime(),
         })),
-        liveGames: recentEvents
-          .filter(e => e.eventType === 'progress' || e.eventType === 'start')
-          .slice(0, 10)
-          .map(e => ({
-            player: e.playerName || 'Anonymous',
-            game: e.game,
-            progress: e.details?.progress || 0,
-            timestamp: e.timestamp,
-          })),
+        liveGames: [],
       },
-      players: playersData.players || [],
+      players,
       timestamp: Date.now(),
-    });
+    }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     console.error('[Poll] Error:', error);
-    return Response.json({ 
-      error: 'Failed to fetch data',
-      metrics: { activePlayers: 0, activeGames: 0 },
-      timestamp: Date.now(),
-    }, { status: 500 });
+    return Response.json({ error: 'Failed to fetch data' }, { status: 500 });
   }
 }

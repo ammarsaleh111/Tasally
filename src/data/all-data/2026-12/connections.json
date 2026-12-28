@@ -90,12 +90,12 @@
   "2026-12-03": {
     "groups": [
       {
-        "category": "Farm Animals",
+        "category": "Oases of Egypt’s Western Desert",
         "words": [
-          "COW",
-          "SHEEP",
-          "GOAT",
-          "HORSE"
+          "SIWA",
+          "BAHARIYA",
+          "FARAFRA",
+          "KHARGA"
         ],
         "difficulty": 1
       },
@@ -266,12 +266,12 @@
   "2026-12-07": {
     "groups": [
       {
-        "category": "Ocean Creatures",
+        "category": "Sites on Luxor’s west bank",
         "words": [
-          "WHALE",
-          "DOLPHIN",
-          "OCTOPUS",
-          "SHARK"
+          "RAMESSEUM",
+          "MEDINET HABU",
+          "VALLEY OF THE KINGS",
+          "DEIR EL-BAHARI"
         ],
         "difficulty": 1
       },
@@ -442,12 +442,12 @@
   "2026-12-11": {
     "groups": [
       {
-        "category": "Primary & Secondary Colors",
+        "category": "Egyptian drinks",
         "words": [
-          "RED",
-          "BLUE",
-          "GREEN",
-          "YELLOW"
+          "KARKADEH",
+          "SAHLAB",
+          "TAMR HINDI",
+          "QAMAR EL DIN"
         ],
         "difficulty": 1
       },
@@ -618,12 +618,12 @@
   "2026-12-15": {
     "groups": [
       {
-        "category": "Greek Letters",
+        "category": "Nile towns between Luxor and Aswan",
         "words": [
-          "ALPHA",
-          "BETA",
-          "GAMMA",
-          "OMEGA"
+          "ESNA",
+          "EDFU",
+          "KOM OMBO",
+          "DARAW"
         ],
         "difficulty": 1
       },
@@ -794,12 +794,12 @@
   "2026-12-19": {
     "groups": [
       {
-        "category": "Geometric Shapes",
+        "category": "At an Egyptian bakery",
         "words": [
-          "CIRCLE",
-          "SQUARE",
-          "TRIANGLE",
-          "HEXAGON"
+          "BALADI BREAD",
+          "KAISER ROLLS",
+          "FETEER",
+          "BATAW"
         ],
         "difficulty": 1
       },
@@ -970,12 +970,12 @@
   "2026-12-23": {
     "groups": [
       {
-        "category": "Flightless Birds",
+        "category": "In a Cairo music shop",
         "words": [
-          "PENGUIN",
-          "OSTRICH",
-          "EMU",
-          "KIWI"
+          "OUD",
+          "QANUN",
+          "NEY",
+          "DARBUKA"
         ],
         "difficulty": 1
       },
@@ -1146,12 +1146,12 @@
   "2026-12-27": {
     "groups": [
       {
-        "category": "Citrus Fruits",
+        "category": "Cities on Egypt’s Mediterranean coast",
         "words": [
-          "LEMON",
-          "LIME",
-          "ORANGE",
-          "GRAPEFRUIT"
+          "ALEXANDRIA",
+          "ROSETTA",
+          "DAMIETTA",
+          "PORT SAID"
         ],
         "difficulty": 1
       },
@@ -1322,12 +1322,12 @@
   "2026-12-31": {
     "groups": [
       {
-        "category": "Days of the Week",
+        "category": "Ingredients in a bowl of koshari",
         "words": [
-          "MONDAY",
-          "TUESDAY",
-          "FRIDAY",
-          "SUNDAY"
+          "LENTILS",
+          "RICE",
+          "PASTA",
+          "CHICKPEAS"
         ],
         "difficulty": 1
       },

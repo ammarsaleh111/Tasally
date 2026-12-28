@@ -191,6 +191,11 @@ const GameHeader = ({
           </div>
         </div>
       </header>
+      {gameComplete && returnUrl === "/games" && !["spelling","strands","crossword"].includes(resolvedFaqKey) && (
+        <div className="mx-auto my-3 max-w-4xl px-4 text-center">
+          <Link href="/premium?from=groups" className="underline">Challenge friends in a private group · 33 EGP/month</Link>
+        </div>
+      )}
 
       {hasFaqs && (
         <GameFaqDrawer

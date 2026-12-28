@@ -82,8 +82,43 @@
     {
       "idx": 11,
       "version": "7",
-      "when": 1798416000000,
-      "tag": "0011_vodafone_instapay_payments",
+      "when": 1795608000001,
+      "tag": "0011_premium_until",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795608000002,
+      "tag": "0012_paymob_billing",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795608000003,
+      "tag": "0013_auth_and_legacy_storage",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795608000004,
+      "tag": "0014_ranked_rounds",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795608000005,
+      "tag": "0015_group_result_games",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798417615865,
+      "tag": "0016_vodafone_instapay_payments",
       "breakpoints": true
     }
   ]

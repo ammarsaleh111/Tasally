@@ -1,3 +1,4 @@
+import { getCairoDateKey } from "@/data/all-data/utils/date";
 import { NextResponse } from 'next/server';
 import { db } from '@/db';
 import { themeSettings } from '@/db/schema';
@@ -40,7 +41,7 @@ export async function GET() {
 
     // If using schedule, check date ranges
     if (settings.useSchedule) {
-      const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+      const today = getCairoDateKey(); // YYYY-MM-DD
 
       // Check Ramadan range
       if (settings.ramadanStart && settings.ramadanEnd) {

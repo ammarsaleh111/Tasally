@@ -1,529 +1,529 @@
 {
   "2026-12-01": {
+    "story": "In an Egyptian bakery",
     "fragments": [
-      "ings",
-      "risms",
-      "ocu",
-      "list",
-      "smok",
-      "meteo"
+      "ter",
+      "tea",
+      "namon",
+      "but",
+      "cake",
+      "cin"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "meteorisms",
-      "listings",
-      "smokings",
-      "oculist"
+      "teacake",
+      "butter",
+      "cinnamon"
     ]
   },
   "2026-12-02": {
+    "story": "A walk through a Siwa grove",
     "fragments": [
-      "ocu",
-      "ges",
-      "list",
-      "smok",
-      "ings",
-      "mad"
+      "ling",
+      "or",
+      "let",
+      "seed",
+      "chard",
+      "leaf"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "listings",
-      "smokings",
-      "oculist",
-      "madges"
+      "orchard",
+      "seedling",
+      "leaflet"
     ]
   },
   "2026-12-03": {
+    "story": "At a dig in Saqqara",
     "fragments": [
-      "ely",
-      "dens",
-      "tures",
-      "tam",
-      "enrap",
-      "far"
+      "ing",
+      "brush",
+      "el",
+      "carv",
+      "work",
+      "chis"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "enraptures",
-      "fardens",
-      "densely",
-      "tamely"
+      "brushwork",
+      "carving",
+      "chisel"
     ]
   },
   "2026-12-04": {
+    "story": "Sailing a felucca at Aswan",
     "fragments": [
-      "res",
-      "lea",
-      "ched",
-      "rras",
-      "gobu",
-      "ca"
+      "belt",
+      "boat",
+      "ward",
+      "life",
+      "man",
+      "wind"
     ],
-    "targetScore": 110,
+    "targetScore": 150,
     "bonusWords": [
-      "goburras",
-      "leached",
-      "leares",
-      "cached"
+      "boatman",
+      "lifebelt",
+      "windward"
     ]
   },
   "2026-12-05": {
+    "story": "A stall at a Cairo market",
     "fragments": [
-      "ched",
-      "ores",
-      "depl",
-      "ca",
-      "res",
-      "lea"
+      "meg",
+      "cum",
+      "lic",
+      "nut",
+      "in",
+      "gar"
     ],
-    "targetScore": 110,
+    "targetScore": 150,
     "bonusWords": [
-      "deplores",
-      "leached",
-      "leares",
-      "cached"
+      "cumin",
+      "nutmeg",
+      "garlic"
     ]
   },
   "2026-12-06": {
+    "story": "Along the coast at Alexandria",
     "fragments": [
-      "mes",
-      "ult",
-      "cams",
-      "hafts",
-      "fa",
-      "rhe"
+      "bour",
+      "sand",
+      "weed",
+      "har",
+      "bank",
+      "sea"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "camshafts",
-      "rhemes",
-      "fames",
-      "fault"
+      "sandbank",
+      "harbour",
+      "seaweed"
     ]
   },
   "2026-12-07": {
+    "story": "At a textile workshop in the Delta",
     "fragments": [
-      "survi",
-      "keys",
-      "ewing",
-      "lded",
-      "unge",
-      "lac"
+      "tern",
+      "weav",
+      "ble",
+      "pat",
+      "ing",
+      "thim"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "surviewing",
-      "ungelded",
-      "lacewing",
-      "lackeys"
+      "weaving",
+      "pattern",
+      "thimble"
     ]
   },
   "2026-12-08": {
+    "story": "Watching birds near Lake Qarun",
     "fragments": [
-      "lac",
-      "ulsed",
-      "keys",
-      "survi",
-      "comp",
-      "ewing"
+      "ican",
+      "king",
+      "ail",
+      "pel",
+      "fisher",
+      "wagt"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "surviewing",
-      "compulsed",
-      "lacewing",
-      "lackeys"
+      "kingfisher",
+      "pelican",
+      "wagtail"
     ]
   },
   "2026-12-09": {
+    "story": "In an Egyptian bakery",
     "fragments": [
-      "ings",
-      "pink",
-      "lant",
-      "water",
-      "sider",
-      "petu"
+      "ter",
+      "tea",
+      "nut",
+      "but",
+      "cake",
+      "wal"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "watersider",
-      "waterings",
-      "petulant",
-      "pinkings"
+      "teacake",
+      "butter",
+      "walnut"
     ]
   },
   "2026-12-10": {
+    "story": "A walk through a Siwa grove",
     "fragments": [
-      "ings",
-      "hely",
-      "water",
-      "sider",
-      "blit",
-      "pink"
+      "ling",
+      "or",
+      "shine",
+      "seed",
+      "chard",
+      "sun"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "watersider",
-      "waterings",
-      "pinkings",
-      "blithely"
+      "orchard",
+      "seedling",
+      "sunshine"
     ]
   },
   "2026-12-11": {
+    "story": "At a dig in Saqqara",
     "fragments": [
-      "tic",
-      "pice",
-      "opied",
-      "misc",
-      "alls",
-      "lo"
+      "ing",
+      "brush",
+      "ab",
+      "carv",
+      "work",
+      "scar"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "miscopied",
-      "miscalls",
-      "allspice",
-      "lotic"
+      "brushwork",
+      "carving",
+      "scarab"
     ]
   },
   "2026-12-12": {
+    "story": "Sailing a felucca at Aswan",
     "fragments": [
-      "sses",
-      "dre",
-      "unfre",
-      "ezing",
-      "iter",
-      "stra"
+      "bour",
+      "boat",
+      "chor",
+      "har",
+      "man",
+      "an"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "unfreezing",
-      "straiter",
-      "strasses",
-      "dresses"
+      "boatman",
+      "harbour",
+      "anchor"
     ]
   },
   "2026-12-13": {
+    "story": "A stall at a Cairo market",
     "fragments": [
-      "bit",
-      "obile",
-      "snowm",
-      "aker",
-      "part",
-      "ser"
+      "meg",
+      "cum",
+      "ons",
+      "nut",
+      "in",
+      "lem"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "snowmobile",
-      "snowmaker",
-      "partaker",
-      "bitser"
+      "cumin",
+      "nutmeg",
+      "lemons"
     ]
   },
   "2026-12-14": {
+    "story": "Along the coast at Alexandria",
     "fragments": [
-      "osis",
-      "al",
-      "oin",
-      "fr",
-      "ken",
-      "ost"
+      "bour",
+      "sand",
+      "water",
+      "har",
+      "bank",
+      "salt"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "kenosis",
-      "ostosis",
-      "aloin",
-      "frost"
+      "sandbank",
+      "harbour",
+      "saltwater"
     ]
   },
   "2026-12-15": {
+    "story": "At a textile workshop in the Delta",
     "fragments": [
-      "oin",
-      "fr",
-      "al",
-      "line",
-      "cote",
-      "ost"
+      "tern",
+      "weav",
+      "le",
+      "pat",
+      "ing",
+      "need"
     ],
-    "targetScore": 110,
+    "targetScore": 150,
     "bonusWords": [
-      "frostline",
-      "coteline",
-      "lineal",
-      "aloin"
+      "weaving",
+      "pattern",
+      "needle"
     ]
   },
   "2026-12-16": {
+    "story": "Watching birds near Lake Qarun",
     "fragments": [
-      "wie",
-      "ost",
-      "do",
-      "fr",
-      "cote",
-      "line"
+      "ican",
+      "king",
+      "piper",
+      "pel",
+      "fisher",
+      "sand"
     ],
-    "targetScore": 110,
+    "targetScore": 150,
     "bonusWords": [
-      "frostline",
-      "coteline",
-      "doline",
-      "frost"
+      "kingfisher",
+      "pelican",
+      "sandpiper"
     ]
   },
   "2026-12-17": {
+    "story": "In an Egyptian bakery",
     "fragments": [
-      "moton",
-      "euron",
-      "wie",
-      "do",
-      "cote",
-      "line"
+      "ter",
+      "tea",
+      "mond",
+      "but",
+      "cake",
+      "al"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "motoneuron",
-      "coteline",
-      "doline",
-      "dowie"
+      "teacake",
+      "butter",
+      "almond"
     ]
   },
   "2026-12-18": {
+    "story": "A walk through a Siwa grove",
     "fragments": [
-      "wie",
-      "do",
-      "ting",
-      "moton",
-      "euron",
-      "fau"
+      "ling",
+      "or",
+      "fall",
+      "seed",
+      "chard",
+      "rain"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "motoneuron",
-      "fauting",
-      "doting",
-      "dowie"
+      "orchard",
+      "seedling",
+      "rainfall"
     ]
   },
   "2026-12-19": {
+    "story": "At a dig in Saqqara",
     "fragments": [
-      "laid",
-      "way",
-      "cho",
-      "ndre",
-      "out",
-      "reds"
+      "ing",
+      "brush",
+      "tory",
+      "carv",
+      "work",
+      "his"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "outreds",
-      "outlaid",
-      "chondre",
-      "waylaid"
+      "brushwork",
+      "carving",
+      "history"
     ]
   },
   "2026-12-20": {
+    "story": "Sailing a felucca at Aswan",
     "fragments": [
-      "ding",
-      "ising",
-      "han",
-      "ongs",
-      "bar",
-      "telev"
+      "bour",
+      "boat",
+      "der",
+      "har",
+      "man",
+      "rud"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "televising",
-      "barongs",
-      "barding",
-      "handing"
+      "boatman",
+      "harbour",
+      "rudder"
     ]
   },
   "2026-12-21": {
+    "story": "A stall at a Cairo market",
     "fragments": [
-      "ongs",
-      "han",
-      "ding",
-      "bar",
-      "weed",
-      "rock"
+      "meg",
+      "cum",
+      "ion",
+      "nut",
+      "in",
+      "on"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "rockweed",
-      "barongs",
-      "barding",
-      "handing"
+      "cumin",
+      "nutmeg",
+      "onion"
     ]
   },
   "2026-12-22": {
+    "story": "Along the coast at Alexandria",
     "fragments": [
-      "tars",
-      "weed",
-      "iers",
-      "tabl",
-      "ature",
-      "rock"
+      "bour",
+      "sand",
+      "shell",
+      "har",
+      "bank",
+      "sea"
     ],
-    "targetScore": 110,
+    "targetScore": 150,
     "bonusWords": [
-      "tablature",
-      "rockweed",
-      "rockiers",
-      "tabliers"
+      "sandbank",
+      "harbour",
+      "seashell"
     ]
   },
   "2026-12-23": {
+    "story": "At a textile workshop in the Delta",
     "fragments": [
-      "tars",
-      "tabl",
-      "ature",
-      "frau",
-      "dster",
-      "iers"
+      "tern",
+      "weav",
+      "tle",
+      "pat",
+      "ing",
+      "shut"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "tablature",
-      "fraudster",
-      "tabliers",
-      "tarsiers"
+      "weaving",
+      "pattern",
+      "shuttle"
     ]
   },
   "2026-12-24": {
+    "story": "Watching birds near Lake Qarun",
     "fragments": [
-      "drin",
-      "misl",
-      "ering",
-      "silv",
-      "etoe",
-      "bre"
+      "ican",
+      "king",
+      "rey",
+      "pel",
+      "fisher",
+      "osp"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "silvering",
-      "misletoe",
-      "breering",
-      "bredrin"
+      "kingfisher",
+      "pelican",
+      "osprey"
     ]
   },
   "2026-12-25": {
+    "story": "In an Egyptian bakery",
     "fragments": [
-      "ering",
-      "drin",
-      "entr",
-      "bre",
-      "silv",
-      "ammel"
+      "ter",
+      "tea",
+      "en",
+      "but",
+      "cake",
+      "ov"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "silvering",
-      "entrammel",
-      "breering",
-      "bredrin"
+      "teacake",
+      "butter",
+      "oven"
     ]
   },
   "2026-12-26": {
+    "story": "A walk through a Siwa grove",
     "fragments": [
-      "mpion",
-      "ken",
-      "doc",
-      "quan",
-      "nets",
-      "cocha"
+      "ling",
+      "or",
+      "ted",
+      "seed",
+      "chard",
+      "roo"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "cochampion",
-      "quannets",
-      "kennets",
-      "docken"
+      "orchard",
+      "seedling",
+      "rooted"
     ]
   },
   "2026-12-27": {
+    "story": "At a dig in Saqqara",
     "fragments": [
-      "ken",
-      "doc",
-      "globa",
-      "nets",
-      "quan",
-      "lized"
+      "let",
+      "brush",
+      "ple",
+      "tab",
+      "work",
+      "tem"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "globalized",
-      "quannets",
-      "kennets",
-      "docken"
+      "brushwork",
+      "tablet",
+      "temple"
     ]
   },
   "2026-12-28": {
+    "story": "Sailing a felucca at Aswan",
     "fragments": [
-      "wind",
-      "maks",
-      "iest",
-      "toka",
-      "seam",
-      "bound"
+      "bour",
+      "boat",
+      "hand",
+      "har",
+      "man",
+      "deck"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "windbound",
-      "tokamaks",
-      "windiest",
-      "seamiest"
+      "boatman",
+      "harbour",
+      "deckhand"
     ]
   },
   "2026-12-29": {
+    "story": "A stall at a Cairo market",
     "fragments": [
-      "ang",
-      "seam",
-      "iest",
-      "kl",
-      "wind",
-      "bound"
+      "meg",
+      "cum",
+      "ils",
+      "nut",
+      "in",
+      "lent"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "windbound",
-      "windiest",
-      "seamiest",
-      "klang"
+      "cumin",
+      "nutmeg",
+      "lentils"
     ]
   },
   "2026-12-30": {
+    "story": "Along the coast at Alexandria",
     "fragments": [
-      "cran",
-      "arca",
-      "igs",
-      "kest",
-      "ren",
-      "dian"
+      "bour",
+      "sand",
+      "water",
+      "har",
+      "bank",
+      "break"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "arcadian",
-      "crankest",
-      "renkest",
-      "renigs"
+      "sandbank",
+      "harbour",
+      "breakwater"
     ]
   },
   "2026-12-31": {
+    "story": "At a textile workshop in the Delta",
     "fragments": [
-      "hie",
-      "lubf",
-      "land",
-      "out",
-      "ishes",
-      "sit"
+      "tern",
+      "weav",
+      "bon",
+      "pat",
+      "ing",
+      "rib"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "lubfishes",
-      "hieland",
-      "outland",
-      "outsit"
+      "weaving",
+      "pattern",
+      "ribbon"
     ]
   }
 }

@@ -1,104 +1,104 @@
 {
   "2026-11-25": {
+    "story": "At a dig in Saqqara",
     "fragments": [
-      "tings",
-      "char",
-      "repu",
-      "broil",
-      "sely",
-      "loo"
+      "ing",
+      "brush",
+      "el",
+      "carv",
+      "work",
+      "trow"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "reputings",
-      "charbroil",
-      "lootings",
-      "loosely"
+      "brushwork",
+      "carving",
+      "trowel"
     ]
   },
   "2026-11-26": {
+    "story": "Sailing a felucca at Aswan",
     "fragments": [
-      "sen",
-      "loo",
-      "char",
-      "try",
-      "sely",
-      "broil"
+      "belt",
+      "boat",
+      "hand",
+      "life",
+      "man",
+      "deck"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "charbroil",
-      "loosely",
-      "loosen",
-      "sentry"
+      "boatman",
+      "lifebelt",
+      "deckhand"
     ]
   },
   "2026-11-27": {
+    "story": "A stall at a Cairo market",
     "fragments": [
-      "ange",
-      "sely",
-      "sen",
-      "try",
-      "loo",
-      "der"
+      "amon",
+      "cum",
+      "mond",
+      "cinn",
+      "in",
+      "al"
     ],
-    "targetScore": 110,
+    "targetScore": 150,
     "bonusWords": [
-      "loosely",
-      "derange",
-      "loosen",
-      "sentry"
+      "cumin",
+      "cinnamon",
+      "almond"
     ]
   },
   "2026-11-28": {
+    "story": "Along the coast at Alexandria",
     "fragments": [
-      "sen",
-      "ange",
-      "hest",
-      "try",
-      "plus",
-      "der"
+      "bird",
+      "sand",
+      "water",
+      "sea",
+      "bank",
+      "break"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "plushest",
-      "derange",
-      "sentry",
-      "sender"
+      "sandbank",
+      "seabird",
+      "breakwater"
     ]
   },
   "2026-11-29": {
+    "story": "At a textile workshop in the Delta",
     "fragments": [
-      "alter",
-      "tey",
-      "cu",
-      "iques",
-      "domin",
-      "ative"
+      "tern",
+      "weav",
+      "ric",
+      "pat",
+      "ing",
+      "fab"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "dominiques",
-      "dominative",
-      "alterative",
-      "cutey"
+      "weaving",
+      "pattern",
+      "fabric"
     ]
   },
   "2026-11-30": {
+    "story": "Watching birds near Lake Qarun",
     "fragments": [
-      "fying",
-      "iques",
-      "alter",
-      "vitri",
-      "domin",
-      "ative"
+      "ican",
+      "king",
+      "low",
+      "pel",
+      "fisher",
+      "swal"
     ],
-    "targetScore": 99,
+    "targetScore": 150,
     "bonusWords": [
-      "dominiques",
-      "dominative",
-      "alterative",
-      "vitrifying"
+      "kingfisher",
+      "pelican",
+      "swallow"
     ]
   }
 }

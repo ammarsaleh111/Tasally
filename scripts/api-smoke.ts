@@ -177,11 +177,11 @@ async function testResults_Unauthorized() {
     }),
   });
   
-  // Should fail with 400 (missing guestId) or 401 (no session)
-  if (response.status === 400 || response.status === 401) {
+  // An online player identity is required for ranked submissions.
+  if (response.status === 403) {
     pass('Submit Result (Unauthorized)', 'POST', '/api/results', response.status);
   } else {
-    fail('Submit Result (Unauthorized)', 'POST', '/api/results', `Expected 400 or 401, got ${response.status}`, response.status, 401);
+    fail('Submit Result (Unauthorized)', 'POST', '/api/results', `Expected 403, got ${response.status}`, response.status, 403);
   }
 }
 

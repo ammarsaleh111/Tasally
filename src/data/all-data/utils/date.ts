@@ -13,13 +13,33 @@ function parseDateKey(dateKey: string): RegExpMatchArray {
   return match;
 }
 
+const cairoDateFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: CAIRO_TIMEZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
 export function getCairoDateKey(date: Date = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: CAIRO_TIMEZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(date);
+  return cairoDateFormatter.format(date);
+}
+
+export function shiftDateKey(dateKey: string, days: number): string {
+  const date = new Date(dateKey + "T00:00:00Z");
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+export function getMillisecondsUntilCairoReset(now: Date = new Date()): number {
+  const today = getCairoDateKey(now);
+  let low = now.getTime();
+  let high = low + 26 * 3600000;
+  while (high - low > 1) {
+    const mid = Math.floor((low + high) / 2);
+    if (getCairoDateKey(new Date(mid)) === today) low = mid;
+    else high = mid;
+  }
+  return high - now.getTime();
 }
 
 export function monthKeyFromDate(dateKey: string): string {
@@ -37,7 +57,7 @@ export function getYearMonthPrefix(dateKey: string): string {
 }
 
 export function isDateKey(value: string): boolean {
-  if (!DATE_KEY_RE.test(value)) return false;
+  if (typeof value !== "string" || !DATE_KEY_RE.test(value)) return false;
   const parsed = new Date(value + "T00:00:00.000Z");
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }

@@ -36,7 +36,7 @@ export const homeFaqs: FaqItem[] = [
   {
     question: "Is Tasally free to play?",
     answer:
-      "Yes. Core gameplay is free in your browser, with no app download required.",
+      "Six browser games are free, including Waffle. Groups, Spelling Bee, Strands and Mini Crossword are included in Tasally Premium for 33 EGP per month.",
   },
   {
     question: "Does Tasally support Arabic and English players?",

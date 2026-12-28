@@ -1,3 +1,4 @@
+import { checkPremiumAccess } from "@/lib/premium";
 /**
  * GET    /api/groups/[groupId]  — Group details + members
  * DELETE /api/groups/[groupId]  — Owner deletes group
@@ -14,6 +15,8 @@ export async function GET(
   { params }: { params: Promise<{ groupId: string }> }
 ) {
   try {
+    const denial = await checkPremiumAccess();
+    if (denial) return denial;
     const { groupId } = await params;
     const identity = await resolveIdentity();
 
@@ -95,6 +98,8 @@ export async function DELETE(
   { params }: { params: Promise<{ groupId: string }> }
 ) {
   try {
+    const denial = await checkPremiumAccess();
+    if (denial) return denial;
     const { groupId } = await params;
     const identity = await requireIdentity();
 

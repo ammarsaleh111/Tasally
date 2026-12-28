@@ -9,7 +9,8 @@
       4,
       100
     ],
-    "solution": "(100 × 3 + 50) + 6"
+    "solution": "(100 × 3 + 50) + 6",
+    "story": "Balance a fictional Cairo bookshop order worth 356 EGP."
   },
   "2027-05-02": {
     "target": 110,
@@ -21,7 +22,8 @@
       6,
       100
     ],
-    "solution": "(4 + 6) + 100"
+    "solution": "(4 + 6) + 100",
+    "story": "Pack 110 dates for a stall in Siwa."
   },
   "2027-05-03": {
     "target": 138,
@@ -33,7 +35,8 @@
       75,
       9
     ],
-    "solution": "((5 + 3) × 8 - 1) + 75"
+    "solution": "((5 + 3) × 8 - 1) + 75",
+    "story": "Plan a 138-minute rail itinerary through the Nile Valley."
   },
   "2027-05-04": {
     "target": 152,
@@ -45,7 +48,8 @@
       5,
       7
     ],
-    "solution": "(2 × 7 × 5 + 7) + 75"
+    "solution": "(2 × 7 × 5 + 7) + 75",
+    "story": "Sort 152 pottery fragments at a dig in Upper Egypt."
   },
   "2027-05-05": {
     "target": 455,
@@ -57,7 +61,8 @@
       5,
       50
     ],
-    "solution": "25 × 9 × 2 + 5"
+    "solution": "25 × 9 × 2 + 5",
+    "story": "Allocate 455 metres of cloth to an Alexandrian workshop."
   },
   "2027-05-06": {
     "target": 149,
@@ -69,7 +74,8 @@
       7,
       4
     ],
-    "solution": "(50 × 3 + 3) - 4"
+    "solution": "(50 × 3 + 3) - 4",
+    "story": "Load the felucca in Aswan with exactly 149 kilograms of cargo."
   },
   "2027-05-07": {
     "target": 320,
@@ -81,7 +87,8 @@
       5,
       2
     ],
-    "solution": "(6 × 3 - 2) × 5 × 4"
+    "solution": "(6 × 3 - 2) × 5 × 4",
+    "story": "Balance a fictional Cairo bookshop order worth 320 EGP."
   },
   "2027-05-08": {
     "target": 250,
@@ -93,7 +100,8 @@
       5,
       1
     ],
-    "solution": "25 × 10 × 1"
+    "solution": "25 × 10 × 1",
+    "story": "Pack 250 dates for a stall in Siwa."
   },
   "2027-05-09": {
     "target": 211,
@@ -105,7 +113,8 @@
       9,
       4
     ],
-    "solution": "(5 × 1 + 50) × 4 - 9"
+    "solution": "(5 × 1 + 50) × 4 - 9",
+    "story": "Plan a 211-minute rail itinerary through the Nile Valley."
   },
   "2027-05-10": {
     "target": 200,
@@ -117,7 +126,8 @@
       6,
       4
     ],
-    "solution": "4 × 2 × 25"
+    "solution": "4 × 2 × 25",
+    "story": "Sort 200 pottery fragments at a dig in Upper Egypt."
   },
   "2027-05-11": {
     "target": 124,
@@ -129,7 +139,8 @@
       6,
       8
     ],
-    "solution": "(4 × 8 + 100) - 8"
+    "solution": "(4 × 8 + 100) - 8",
+    "story": "Allocate 124 metres of cloth to an Alexandrian workshop."
   },
   "2027-05-12": {
     "target": 341,
@@ -141,7 +152,8 @@
       4,
       75
     ],
-    "solution": "((3 + 1) + 75) × 4 + 25"
+    "solution": "((3 + 1) + 75) × 4 + 25",
+    "story": "Load the felucca in Aswan with exactly 341 kilograms of cargo."
   },
   "2027-05-13": {
     "target": 606,
@@ -153,7 +165,8 @@
       100,
       6
     ],
-    "solution": "8 × 75 + 6"
+    "solution": "8 × 75 + 6",
+    "story": "Balance a fictional Cairo bookshop order worth 606 EGP."
   },
   "2027-05-14": {
     "target": 689,
@@ -165,7 +178,8 @@
       50,
       10
     ],
-    "solution": "(6 × 3 + 50) × 10 + 9"
+    "solution": "(6 × 3 + 50) × 10 + 9",
+    "story": "Pack 689 dates for a stall in Siwa."
   },
   "2027-05-15": {
     "target": 145,
@@ -177,7 +191,8 @@
       25,
       75
     ],
-    "solution": "(25 × 3 - 5) + 75"
+    "solution": "(25 × 3 - 5) + 75",
+    "story": "Plan a 145-minute rail itinerary through the Nile Valley."
   },
   "2027-05-16": {
     "target": 162,
@@ -189,7 +204,8 @@
       10,
       6
     ],
-    "solution": "((10 - 4) + 75) × 2"
+    "solution": "((10 - 4) + 75) × 2",
+    "story": "Sort 162 pottery fragments at a dig in Upper Egypt."
   },
   "2027-05-17": {
     "target": 250,
@@ -201,7 +217,8 @@
       25,
       3
     ],
-    "solution": "2 × 5 × 75 ÷ 3"
+    "solution": "2 × 5 × 75 ÷ 3",
+    "story": "Allocate 250 metres of cloth to an Alexandrian workshop."
   },
   "2027-05-18": {
     "target": 115,
@@ -213,7 +230,8 @@
       75,
       10
     ],
-    "solution": "(((9 + 25) - 2) + 75) + 8"
+    "solution": "(((9 + 25) - 2) + 75) + 8",
+    "story": "Load the felucca in Aswan with exactly 115 kilograms of cargo."
   },
   "2027-05-19": {
     "target": 253,
@@ -225,7 +243,8 @@
       5,
       1
     ],
-    "solution": "(10 × 25 + 8) - 5"
+    "solution": "(10 × 25 + 8) - 5",
+    "story": "Balance a fictional Cairo bookshop order worth 253 EGP."
   },
   "2027-05-20": {
     "target": 249,
@@ -237,7 +256,8 @@
       1,
       3
     ],
-    "solution": "(5 + 75) × 3 + 9"
+    "solution": "(5 + 75) × 3 + 9",
+    "story": "Pack 249 dates for a stall in Siwa."
   },
   "2027-05-21": {
     "target": 275,
@@ -249,7 +269,8 @@
       50,
       5
     ],
-    "solution": "(1 + 3) × 50 + 75"
+    "solution": "(1 + 3) × 50 + 75",
+    "story": "Plan a 275-minute rail itinerary through the Nile Valley."
   },
   "2027-05-22": {
     "target": 354,
@@ -261,7 +282,8 @@
       2,
       1
     ],
-    "solution": "((25 × 10 + 100) + 4) × 1"
+    "solution": "((25 × 10 + 100) + 4) × 1",
+    "story": "Sort 354 pottery fragments at a dig in Upper Egypt."
   },
   "2027-05-23": {
     "target": 707,
@@ -273,7 +295,8 @@
       75,
       50
     ],
-    "solution": "((9 + 75) ÷ 6) × 50 + 7"
+    "solution": "((9 + 75) ÷ 6) × 50 + 7",
+    "story": "Allocate 707 metres of cloth to an Alexandrian workshop."
   },
   "2027-05-24": {
     "target": 514,
@@ -285,7 +308,8 @@
       7,
       50
     ],
-    "solution": "(50 × 10 + 9) + 5"
+    "solution": "(50 × 10 + 9) + 5",
+    "story": "Load the felucca in Aswan with exactly 514 kilograms of cargo."
   },
   "2027-05-25": {
     "target": 390,
@@ -297,7 +321,8 @@
       8,
       2
     ],
-    "solution": "(75 × 5 + 8) + 7"
+    "solution": "(75 × 5 + 8) + 7",
+    "story": "Balance a fictional Cairo bookshop order worth 390 EGP."
   },
   "2027-05-26": {
     "target": 444,
@@ -309,7 +334,8 @@
       100,
       1
     ],
-    "solution": "((4 + 75) - 5) × 6"
+    "solution": "((4 + 75) - 5) × 6",
+    "story": "Pack 444 dates for a stall in Siwa."
   },
   "2027-05-27": {
     "target": 560,
@@ -321,7 +347,8 @@
       75,
       2
     ],
-    "solution": "((5 × 75 - 100) + 5) × 2"
+    "solution": "((5 × 75 - 100) + 5) × 2",
+    "story": "Plan a 560-minute rail itinerary through the Nile Valley."
   },
   "2027-05-28": {
     "target": 112,
@@ -333,7 +360,8 @@
       100,
       10
     ],
-    "solution": "((8 + 10) + 100) - 6"
+    "solution": "((8 + 10) + 100) - 6",
+    "story": "Sort 112 pottery fragments at a dig in Upper Egypt."
   },
   "2027-05-29": {
     "target": 525,
@@ -345,7 +373,8 @@
       100,
       1
     ],
-    "solution": "(5 + 2) × 75"
+    "solution": "(5 + 2) × 75",
+    "story": "Allocate 525 metres of cloth to an Alexandrian workshop."
   },
   "2027-05-30": {
     "target": 199,
@@ -357,7 +386,8 @@
       4,
       9
     ],
-    "solution": "(25 × 8 + 3) - 4"
+    "solution": "(25 × 8 + 3) - 4",
+    "story": "Load the felucca in Aswan with exactly 199 kilograms of cargo."
   },
   "2027-05-31": {
     "target": 119,
@@ -369,6 +399,7 @@
       2,
       9
     ],
-    "solution": "(100 + 10) + 9"
+    "solution": "(100 + 10) + 9",
+    "story": "Balance a fictional Cairo bookshop order worth 119 EGP."
   }
 }

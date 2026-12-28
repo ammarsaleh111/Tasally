@@ -2,10 +2,10 @@
  * useGameContext Hook
  *
  * Provides game context management for game components.
- * Handles context detection, result submission, and navigation.
+ * Handles context detection and navigation.
  *
  * Usage:
- *   const { context, submitResult, returnToHub } = useGameContext();
+ *   const { context, returnToHub } = useGameContext();
  */
 
 'use client';
@@ -19,7 +19,6 @@ import {
   saveGameContext,
   clearGameContext,
   getReturnURL,
-  submitGameResult,
 } from '@/lib/gameContext';
 
 export interface UseGameContextResult {
@@ -27,13 +26,6 @@ export interface UseGameContextResult {
   context: GameContext;
   /** Whether context has been determined */
   ready: boolean;
-  /** Submit game result to the correct endpoint */
-  submitResult: (result: {
-    gameKey: string;
-    won: boolean;
-    moves?: number | null;
-    timeMs: number;
-  }) => Promise<{ ok: boolean; data?: any; error?: string }>;
   /** Navigate back to the correct hub (games or group page) */
   returnToHub: () => void;
   /** Whether this is a group game */
@@ -90,19 +82,6 @@ export function useGameContext(): UseGameContextResult {
     }
   }, [context]);
 
-  // Submit result to the correct endpoint
-  const submitResult = useCallback(
-    async (result: {
-      gameKey: string;
-      won: boolean;
-      moves?: number | null;
-      timeMs: number;
-    }) => {
-      return submitGameResult(context, result);
-    },
-    [context]
-  );
-
   // Navigate back to the correct hub
   const returnToHub = useCallback(() => {
     const url = getReturnURL(context);
@@ -121,7 +100,6 @@ export function useGameContext(): UseGameContextResult {
     () => ({
       context,
       ready: true, // Always ready since we compute synchronously
-      submitResult,
       returnToHub,
       isGroupGame,
       groupId,
@@ -129,6 +107,6 @@ export function useGameContext(): UseGameContextResult {
       returnUrl,
       returnLabel,
     }),
-    [context, submitResult, returnToHub, isGroupGame, groupId, groupName, returnUrl, returnLabel]
+    [context, returnToHub, isGroupGame, groupId, groupName, returnUrl, returnLabel]
   );
 }

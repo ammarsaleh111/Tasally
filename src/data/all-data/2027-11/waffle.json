@@ -151,7 +151,8 @@
         "Y"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "Sweet fruit grown on Siwa’s palms"
   },
   "2027-11-03": {
     "grid": [
@@ -536,7 +537,8 @@
         "Y"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "Fabric woven from flax by ancient Egyptian weavers"
   },
   "2027-11-08": {
     "grid": [
@@ -1537,7 +1539,8 @@
         "T"
       ]
     ],
-    "maxMoves": 15
+    "maxMoves": 15,
+    "egyptClue": "Fruit pressed for oil in Siwa"
   },
   "2027-11-21": {
     "grid": [

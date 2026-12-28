@@ -48,7 +48,7 @@ export default function TwitterImage() {
             lineHeight: 1.28,
           }}
         >
-          Play 9 free daily puzzle & word games online — no download needed.
+          Play 9 daily puzzle & word games online — no download needed.
         </div>
       </div>
     ),
