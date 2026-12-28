@@ -39,17 +39,17 @@ async function main() {
       ['/', 200],
       ['/games', 200],
       ['/games/wordle', 200],
-      ['/games/crossword', 200],
+      ['/games/crossword', 307],
       ['/games/numbers', 200],
       ['/games/trivia', 200],
       ['/games/waffle', 200],
       ['/games/combinations', 200],
-      ['/games/spelling', 200],
+      ['/games/spelling', 307],
       ['/games/connections', 200],
-      ['/games/strands', 200],
+      ['/games/strands', 307],
       ['/login', 200],
       ['/admin/login', 200],
-      ['/groups', 200],
+      ['/groups', 307],
       ['/leaderboard', 200],
       ['/profile', 200],
       ['/this-route-does-not-exist-404', 404],
@@ -70,6 +70,17 @@ async function main() {
         expectedStatus,
         `Expected ${route} to return ${expectedStatus}, got ${res.status}`
       );
+      const premiumEntry = {
+        '/games/crossword': 'crossword',
+        '/games/spelling': 'spelling',
+        '/games/strands': 'strands',
+        '/groups': 'groups',
+      }[route];
+      if (premiumEntry) {
+        const destination = new URL(res.headers.get('location'), BASE_URL);
+        assert.equal(destination.pathname, '/premium', `Unexpected redirect for ${route}`);
+        assert.equal(destination.searchParams.get('from'), premiumEntry, `Unexpected Premium entry for ${route}`);
+      }
       if (route === '/' || route === '/games') {
         const target = route === '/' ? '/games' : '/games/wordle';
         assert.ok((await res.text()).includes(`href="${target}"`), `Missing server-rendered play link on ${route}`);
@@ -88,11 +99,13 @@ async function main() {
       }
     }
 
-    // Check /api/crossword/daily for 2026-11-25 (valid) and 2026-08-15 (unavailable 404)
-    const cwValid = await fetch(`${BASE_URL}/api/crossword/daily?date=2026-11-25`);
-    assert.equal(cwValid.status, 200, `Expected /api/crossword/daily?date=2026-11-25 -> 200, got ${cwValid.status}`);
-    const cwMissing = await fetch(`${BASE_URL}/api/crossword/daily?date=2026-08-15`);
-    assert.equal(cwMissing.status, 404, `Expected /api/crossword/daily?date=2026-08-15 -> 404, got ${cwMissing.status}`);
+    // Crossword data is Premium-only; anonymous smoke requests must be denied.
+    for (const date of ['2026-11-25', '2026-08-15']) {
+      const response = await fetch(`${BASE_URL}/api/crossword/daily?date=${date}`);
+      assert.equal(response.status, 401, `Expected unauthorized crossword response for ${date}, got ${response.status}`);
+      const payload = await response.json();
+      assert.equal(payload.error.code, 'PREMIUM_REQUIRED');
+    }
 
     // Check /api/health returns 200 or 503 JSON (never 500 HTML crash)
     const healthRes = await fetch(`${BASE_URL}/api/health`);
