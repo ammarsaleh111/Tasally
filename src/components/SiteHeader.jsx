@@ -28,6 +28,7 @@ export default function SiteHeader() {
 
   const navLinks = [
     { href: '/games', label: 'Games', icon: '🎮' },
+    { href: '/premium', label: 'Premium', icon: '✨' },
     { href: '/profile', label: 'Profile', icon: '👤' },
     { href: '/themes', label: 'Themes', icon: '🎭' },
     { href: '/leaderboard', label: 'Leaderboard', icon: '🏆' },

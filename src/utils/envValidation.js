@@ -16,6 +16,8 @@ const REQUIRED_ENV_VARS = {
 
 const OPTIONAL_ENV_VARS = [
   'WORDNIK_API_KEY', // Word validation
+  'PAYMENT_WEBHOOK_SECRET', // Vodafone Cash / InstaPay webhook auth
+  'PHONE_NUMBER', // Recipient phone number for wallet transfers
 ];
 
 /**
@@ -103,5 +105,7 @@ export function getSafeEnvironmentInfo() {
     hasAdminPassword: !!process.env.ADMIN_PASSWORD,
     hasAdminSecret: !!process.env.ADMIN_SECRET,
     hasWordnikKey: !!process.env.WORDNIK_API_KEY,
+    hasPaymentWebhookSecret: !!process.env.PAYMENT_WEBHOOK_SECRET,
+    hasPhoneNumber: !!process.env.PHONE_NUMBER,
   };
 }

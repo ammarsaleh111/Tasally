@@ -6,6 +6,7 @@ import {
   gameEvents,
   gameResults,
   guestProfiles,
+  paymentOrders,
   presenceSessions,
   sessions,
   themeSettings,
@@ -118,7 +119,8 @@ export async function DELETE(
       await tx.delete(globalGameResults).where(eq(globalGameResults.identityId, identityId));
       await tx.delete(globalPlayerTotals).where(eq(globalPlayerTotals.identityId, identityId));
 
-      // 3. Legacy game data (userId-based)
+      // 3. Payment & legacy game data (userId-based)
+      await tx.delete(paymentOrders).where(eq(paymentOrders.userId, userId));
       await tx.delete(gameResults).where(eq(gameResults.userId, userId));
       await tx.delete(gameEvents).where(eq(gameEvents.userId, userId));
       await tx.delete(presenceSessions).where(eq(presenceSessions.userId, userId));

@@ -1,4 +1,4 @@
-import { bigint, boolean, date, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, date, integer, jsonb, numeric, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { index, uniqueIndex } from "drizzle-orm/pg-core/indexes";
 import { sql } from "drizzle-orm";
 
@@ -13,6 +13,7 @@ export const users = pgTable(
     emailVerified: timestamp("email_verified", { withTimezone: false }),
     image: text("image"),
     passwordHash: text("password_hash"),
+    premiumUntil: timestamp("premium_until", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: false }).defaultNow().notNull(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: false }),
     updatedAt: timestamp("updated_at", { withTimezone: false }).defaultNow().notNull(),
@@ -285,6 +286,62 @@ export const globalPlayerTotals = pgTable(
       table.totalPoints,
       table.totalTimeMs,
       table.wins
+    ),
+  })
+);
+
+/* ------------------------------------------------------------------ */
+/*  Vodafone Cash & InstaPay Payment Tables                           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Payment Orders — tracks 30-minute unique-piaster reservations (32.01–32.99 EGP)
+ */
+export const paymentOrders = pgTable(
+  "payment_orders",
+  {
+    id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    baseAmount: numeric("base_amount", { precision: 10, scale: 2 }).notNull(),
+    expectedAmount: numeric("expected_amount", { precision: 10, scale: 2 }).notNull(),
+    status: text("status").notNull().default("PENDING"), // PENDING | PAID | EXPIRED
+    provider: text("provider"), // VF_CASH | INSTAPAY | null
+    externalTxId: text("external_tx_id").unique(),
+    rawMessage: text("raw_message"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => ({
+    pendingAmountUniqueIdx: uniqueIndex("payment_orders_pending_amount_unique_idx")
+      .on(table.expectedAmount)
+      .where(sql`status = 'PENDING'`),
+    userStatusIdx: index("payment_orders_user_status_idx").on(table.userId, table.status),
+    statusExpiresIdx: index("payment_orders_status_expires_idx").on(table.status, table.expiresAt),
+  })
+);
+
+/**
+ * Unmatched Payments — audit queue for valid-sender alerts that fail parsing or order matching
+ */
+export const unmatchedPayments = pgTable(
+  "unmatched_payments",
+  {
+    id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+    sender: text("sender").notNull(),
+    amount: numeric("amount", { precision: 10, scale: 2 }),
+    externalTxId: text("external_tx_id").unique(),
+    rawMessage: text("raw_message").notNull(),
+    receivedAt: timestamp("received_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    resolved: boolean("resolved").notNull().default(false),
+  },
+  (table) => ({
+    resolvedCreatedIdx: index("unmatched_payments_resolved_created_idx").on(
+      table.resolved,
+      table.createdAt
     ),
   })
 );

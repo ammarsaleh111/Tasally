@@ -7,6 +7,7 @@ import {
   gameResults,
   globalGameResults,
   globalPlayerTotals,
+  paymentOrders,
   presenceSessions,
   sessions,
   themeSettings,
@@ -98,6 +99,7 @@ export async function DELETE(request: Request) {
           await tx.delete(globalPlayerTotals).where(eq(globalPlayerTotals.identityId, identityId));
         }
 
+        await tx.delete(paymentOrders).where(eq(paymentOrders.userId, userId));
         await tx.delete(gameResults).where(eq(gameResults.userId, userId));
         await tx.delete(gameEvents).where(eq(gameEvents.userId, userId));
         await tx.delete(presenceSessions).where(eq(presenceSessions.userId, userId));

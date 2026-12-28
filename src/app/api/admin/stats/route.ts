@@ -1,18 +1,18 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { validateAdminSession } from "@/lib/adminAuth";
-import { db } from "@/db";
+import { db, users } from "@/db";
 import { identities } from "@/db/groupsSchema";
 import { sql } from "drizzle-orm";
 
 /**
  * GET /api/admin/stats
  *
- * Returns real-time counts queried directly from the identities table.
+ * Returns real-time counts queried directly from the identities and users tables.
  * No caching — every call hits the database.
  *
  * Response:
- *   { totalUsers: number, totalGuests: number, totalRegistered: number }
+ *   { totalUsers: number, totalGuests: number, totalRegistered: number, activePremium: number }
  */
 export async function GET() {
   const cookieStore = await cookies();
@@ -23,18 +23,26 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const [counts] = await db
-    .select({
-      totalUsers: sql<number>`count(*)::int`,
-      totalGuests: sql<number>`count(*) filter (where ${identities.userId} is null)::int`,
-      totalRegistered: sql<number>`count(*) filter (where ${identities.userId} is not null)::int`,
-    })
-    .from(identities);
+  const [[counts], [premiumCounts]] = await Promise.all([
+    db
+      .select({
+        totalUsers: sql<number>`count(*)::int`,
+        totalGuests: sql<number>`count(*) filter (where ${identities.userId} is null)::int`,
+        totalRegistered: sql<number>`count(*) filter (where ${identities.userId} is not null)::int`,
+      })
+      .from(identities),
+    db
+      .select({
+        activePremium: sql<number>`count(*) filter (where ${users.premiumUntil} > now())::int`,
+      })
+      .from(users),
+  ]);
 
   const response = NextResponse.json({
     totalUsers: counts.totalUsers,
     totalGuests: counts.totalGuests,
     totalRegistered: counts.totalRegistered,
+    activePremium: premiumCounts.activePremium,
   });
   response.headers.set("Cache-Control", "no-store, max-age=0");
   return response;
