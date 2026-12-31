@@ -1,8 +1,8 @@
 import { getCairoDateKey } from "@/data/all-data/utils/date";
-import { db, gameResults, users } from "@/db";
-import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { db, gameResults, users, guestProfiles, identities } from "@/db";
+import { and, desc, eq, isNotNull, or, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdminOrUser } from "@/server/auth";
+
 import { 
   buildLeaderboardCacheKey, 
   getOrComputeLeaderboard, 
@@ -34,15 +34,8 @@ export async function GET(request: NextRequest) {
   const timer = createRequestTimer();
   
   try {
-    // Allow admin OR authenticated user
-    let authResult;
-    try {
-      authResult = await requireAdminOrUser();
-    } catch {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const rateLimitId = authResult.userId ?? getClientIP(request);
+    // These rankings are public and contain only display names and aggregate scores.
+    const rateLimitId = getClientIP(request);
 
     // Rate limiting for leaderboard endpoint
     const rateLimitKey = buildRateLimitKey("leaderboard:monthly", rateLimitId);
@@ -74,7 +67,7 @@ export async function GET(request: NextRequest) {
 
     const monthKey = monthParam ?? getCairoDateKey().slice(0, 7);
 
-    if (!/^\d{4}-\d{2}$/.test(monthKey)) {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey)) {
       return NextResponse.json({ error: "Invalid month format (YYYY-MM)" }, { status: 400 });
     }
 
@@ -91,20 +84,22 @@ export async function GET(request: NextRequest) {
             userId: gameResults.userId,
             totalScore: sql<number>`SUM(${gameResults.score})`,
             gamesPlayed: sql<number>`COUNT(*)`,
-            userDisplayName: users.displayName,
+            userDisplayName: sql<string | null>`COALESCE(${identities.displayName}, ${users.displayName}, ${guestProfiles.displayName})`,
             userName: users.name,
           })
           .from(gameResults)
           .leftJoin(users, eq(gameResults.userId, users.id))
+          .leftJoin(guestProfiles, eq(gameResults.guestId, guestProfiles.id))
+          .leftJoin(identities, eq(identities.userId, gameResults.userId))
           .where(
             and(
               eq(gameResults.gameKey, game),
               eq(gameResults.monthKey, monthKey),
-              isNotNull(gameResults.userId),
+              or(isNotNull(gameResults.userId), isNotNull(gameResults.guestId)),
               eq(gameResults.mode, "daily")
             )
           )
-          .groupBy(gameResults.userId, users.displayName, users.name)
+          .groupBy(gameResults.userId, gameResults.guestId, identities.displayName, guestProfiles.displayName, users.displayName, users.name)
           .orderBy(desc(sql`SUM(${gameResults.score})`))
           .limit(50);
         trackDbQuery();

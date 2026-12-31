@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getClientIP } from '@/lib/rateLimit';
 import { currentPlayerId, deletePlayer, getAllPlayers, isPlayerNameAvailable, savePlayer } from '@/lib/serverData';
 import { sanitizeName, sanitizeString, isRateLimited, MAX_INPUT_LENGTHS } from '@/utils/inputSanitizer';
 import { isAdminSession } from '@/server/auth';
@@ -11,9 +12,7 @@ const RATE_LIMIT_WINDOW = 60000;
 const MAX_PAYLOAD_SIZE = 10000;
 
 function getClientIdentifier(request) {
-  const forwarded = request.headers.get('x-forwarded-for');
-  const ip = forwarded ? forwarded.split(',')[0].trim() : 
-             request.headers.get('x-real-ip') || 'unknown';
+  const ip = getClientIP(request);
   return `players:${ip}`;
 }
 
@@ -46,7 +45,7 @@ export async function POST(request) {
   // Rate limit check
   const clientId = getClientIdentifier(request);
   if (isRateLimited(clientId, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW)) {
-    return NextResponse.json({ ok: true, throttled: true, dropped: true });
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
   }
 
   try {
@@ -58,7 +57,9 @@ export async function POST(request) {
 
     let payload;
     try {
-      payload = await request.json();
+      const raw = await request.text();
+      if (new TextEncoder().encode(raw).length > MAX_PAYLOAD_SIZE) return NextResponse.json({ error: "Payload too large" }, { status: 413 });
+      payload = JSON.parse(raw);
     } catch (error) {
       return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
     }
@@ -81,7 +82,7 @@ export async function POST(request) {
       try {
         const date = new Date(createdAt);
         if (!isNaN(date.getTime())) {
-          safeCreatedAt = date.toISOString();
+          safeCreatedAt = new Date(Math.min(Date.now(), date.getTime())).toISOString();
         }
       } catch (e) {
         // Use default
@@ -103,11 +104,11 @@ export async function POST(request) {
     let safeGames = {};
     if (games && typeof games === 'object' && !Array.isArray(games)) {
       // Only allow specific game keys and validate structure
-      const allowedGames = ['wordle', 'connections', 'crossword', 'numbers', 'trivia', 'spelling', 'strands'];
+      const allowedGames = ['wordle', 'connections', 'crossword', 'numbers', 'trivia', 'spelling', 'strands', 'waffle', 'combinations'];
       for (const gameKey of allowedGames) {
         if (games[gameKey]) {
           // Basic validation - games data should be objects
-          if (typeof games[gameKey] === 'object') {
+          if (games[gameKey] && typeof games[gameKey] === 'object' && !Array.isArray(games[gameKey])) {
             safeGames[gameKey] = games[gameKey];
           }
         }

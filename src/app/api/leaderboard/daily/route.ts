@@ -1,8 +1,8 @@
 import { getCairoDateKey, isDateKey } from "@/data/all-data/utils/date";
-import { db, gameResults, users } from "@/db";
-import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { db, gameResults, users, guestProfiles, identities } from "@/db";
+import { and, desc, eq, isNotNull, or, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdminOrUser } from "@/server/auth";
+
 import { 
   buildLeaderboardCacheKey, 
   getOrComputeLeaderboard, 
@@ -37,16 +37,8 @@ export async function GET(request: NextRequest) {
   const timer = createRequestTimer();
   
   try {
-    // Allow admin OR authenticated user
-    let authResult;
-    try {
-      authResult = await requireAdminOrUser();
-    } catch {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    // Rate limiting: use userId for users, IP for admins
-    const rateLimitId = authResult.userId ?? getClientIP(request);
+    // These rankings are public and contain only display names and aggregate scores.
+    const rateLimitId = getClientIP(request);
 
     // Rate limiting for leaderboard endpoint
     const rateLimitKey = buildRateLimitKey("leaderboard:daily", rateLimitId);
@@ -97,17 +89,19 @@ export async function GET(request: NextRequest) {
             success: gameResults.success,
             attempts: gameResults.attempts,
             durationMs: gameResults.durationMs,
-            userDisplayName: users.displayName,
+            userDisplayName: sql<string | null>`COALESCE(${identities.displayName}, ${users.displayName}, ${guestProfiles.displayName})`,
             userName: users.name,
             playedAt: gameResults.playedAt,
           })
           .from(gameResults)
           .leftJoin(users, eq(gameResults.userId, users.id))
+          .leftJoin(guestProfiles, eq(gameResults.guestId, guestProfiles.id))
+          .leftJoin(identities, eq(identities.userId, gameResults.userId))
           .where(
             and(
               eq(gameResults.gameKey, game),
               eq(gameResults.dayKey, sql`${dayKey}::date`),
-              isNotNull(gameResults.userId),
+              or(isNotNull(gameResults.userId), isNotNull(gameResults.guestId)),
               eq(gameResults.mode, "daily")
             )
           )

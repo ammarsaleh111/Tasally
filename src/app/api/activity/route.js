@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getClientIP } from '@/lib/rateLimit';
 import { currentPlayerId, getActivePlayers, saveActivity } from '@/lib/serverData';
 import { isAdminSession } from '@/server/auth';
 import { sanitizeName, sanitizeString, isRateLimited } from '@/utils/inputSanitizer';
@@ -9,9 +10,7 @@ const RATE_LIMIT_WINDOW = 60000;
 const MAX_PAYLOAD_SIZE = 5000;
 
 function getClientIdentifier(request) {
-  const forwarded = request.headers.get('x-forwarded-for');
-  const ip = forwarded ? forwarded.split(',')[0].trim() : 
-             request.headers.get('x-real-ip') || 'unknown';
+  const ip = getClientIP(request);
   return `activity:${ip}`;
 }
 
@@ -28,7 +27,7 @@ export async function GET(request) {
 export async function POST(request) {
   const clientId = getClientIdentifier(request);
   if (isRateLimited(clientId, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW)) {
-    return NextResponse.json({ ok: true, throttled: true, dropped: true });
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
   }
 
   try {
@@ -40,7 +39,9 @@ export async function POST(request) {
 
     let payload;
     try {
-      payload = await request.json();
+      const raw = await request.text();
+      if (new TextEncoder().encode(raw).length > MAX_PAYLOAD_SIZE) return NextResponse.json({ error: "Payload too large" }, { status: 413 });
+      payload = JSON.parse(raw);
     } catch (error) {
       return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
     }
