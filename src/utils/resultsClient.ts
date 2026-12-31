@@ -1,4 +1,6 @@
 import { getResultsEndpoint } from "@/lib/gameContext";
+import { fetchOrQueue } from "./fetchOrQueue";
+import { getResultIdentity } from "./resultIdentity";
 
 type RoundOptions = {
   gameKey: string;
@@ -8,10 +10,11 @@ type RoundOptions = {
   puzzleDate?: string | null;
 };
 
-export type RankedRound<Puzzle = unknown> = { roundId: string; puzzle?: Puzzle; endpoint: string };
+export type RankedRound<Puzzle = unknown> = { roundId: string; puzzle?: Puzzle; endpoint: string; ownerId?: string | null };
 
 export async function startRankedRound<Puzzle = unknown>(options: RoundOptions): Promise<RankedRound<Puzzle> | null> {
   try {
+    const ownerId = getResultIdentity();
     const { groupId, puzzleDate, ...input } = options;
     const response = await fetch("/api/games/ranked/start", {
       method: "POST",
@@ -22,7 +25,7 @@ export async function startRankedRound<Puzzle = unknown>(options: RoundOptions):
     const { data } = await response.json();
     const endpoint = groupId ? getResultsEndpoint({ type: "group", groupId })
       : options.mode === "daily" ? "/api/results" : getResultsEndpoint({ type: "global" });
-    return { ...data, endpoint };
+    return { ...data, endpoint, ownerId };
   } catch {
     return null;
   }
@@ -34,15 +37,13 @@ export async function submitResult(
   evidence: unknown,
 ): Promise<boolean> {
   if (!round) return false;
-  const response = await fetch(round.endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ gameKey, roundId: round.roundId, evidence }),
-  });
-  if (!response.ok) {
-    const data = await response.json().catch(() => null);
-    throw new Error(data?.error?.message ?? data?.error ?? "Could not submit this result.");
+  const ownerId = getResultIdentity();
+  if (!ownerId || (round.ownerId !== undefined && round.ownerId !== ownerId)) {
+    throw new Error("Player identity changed or is unavailable.");
   }
+  const result = await fetchOrQueue(round.endpoint, "POST", { gameKey, roundId: round.roundId, evidence });
+  if (result.queued) return false; // Durable pending result, not a confirmed score.
+  if (!result.ok) throw new Error(result.error ?? "Could not submit this result.");
   return true;
 }
 

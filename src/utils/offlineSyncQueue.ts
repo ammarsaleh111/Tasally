@@ -107,11 +107,7 @@ function lsRead(): QueueEntry[] {
 }
 
 function lsWrite(entries: QueueEntry[]): void {
-  try {
-    localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(entries));
-  } catch {
-    // Storage full — nothing we can do
-  }
+  localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(entries));
 }
 
 // ── Public API ────────────────────────────────────────────
@@ -247,12 +243,9 @@ export async function processQueue(): Promise<number> {
         body: entry.body,
       });
 
-      if (res.ok || res.status === 409 /* duplicate */) {
+      if ((res.ok && res.status !== 202) || (res.status === 409 && entry.endpoint === "/api/results" && (await res.clone().json().catch(() => null))?.error === "Already submitted for this puzzle day")) {
         await updateEntry(entry.id, { status: "synced" });
         synced++;
-      } else if (res.status === 403 && isResultEndpoint(entry.endpoint)) {
-        // The server may already see a different identity than this tab.
-        await updateEntry(entry.id, { status: "pending" });
       } else if (res.status >= 400 && res.status < 500 && res.status !== 429) {
         // Client error (except rate-limit) — will never succeed, mark failed
         await updateEntry(entry.id, { status: "failed" });

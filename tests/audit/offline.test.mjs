@@ -33,3 +33,18 @@ test('PWA-006c control: offline helper queues one request',async t=>{
   assert.equal(result.queued,true);assert.equal(globalThis.__tasally.queue.length,1);
   assert.equal(new Headers(globalThis.__tasally.queue[0].headers).get('x-tasally-identity'),identity);
 });
+
+test('PWA-005: permanent validation failure is not queued',async t=>{
+  await setup(t,true);
+  t.mock.method(globalThis,'fetch',async()=>Response.json({error:'invalid'},{status:422}));
+  const client=await loadRepoModule('src/utils/resultsClient.ts');
+  await assert.rejects(client.submitResult('wordle',round,{}));
+  assert.equal(globalThis.__tasally.queue.length,0);
+});
+test('PWA-006: account switch refuses submission',async t=>{
+  await setup(t,true);
+  const send=t.mock.method(globalThis,'fetch',async()=>Response.json({ok:true}));
+  const client=await loadRepoModule('src/utils/resultsClient.ts');
+  await assert.rejects(client.submitResult('wordle',{...round,ownerId:'another-player'},{}));
+  assert.equal(send.mock.callCount(),0);
+});

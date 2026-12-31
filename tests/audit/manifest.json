@@ -31,8 +31,8 @@
       "ids": [
         "PWA-006"
       ],
-      "cases": 3,
-      "required": false
+      "cases": 5,
+      "required": true
     },
     {
       "file": "email.test.mjs",

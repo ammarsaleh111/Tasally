@@ -43,6 +43,7 @@ export async function fetchOrQueue<T = unknown>(
   headers: Record<string, string> = { "Content-Type": "application/json" }
 ): Promise<FetchOrQueueResult<T>> {
   const identityId = isResultEndpoint(endpoint) ? getResultIdentity() : null;
+  if (isResultEndpoint(endpoint) && !identityId) return { ok: false, status: 403, data: null, queued: false, error: "Player identity required" };
   if (identityId) headers = { ...headers, [RESULT_IDENTITY_HEADER]: identityId };
   // ── Fast-path: obviously offline ──
   if (typeof navigator !== "undefined" && !navigator.onLine) {
@@ -51,18 +52,24 @@ export async function fetchOrQueue<T = unknown>(
   }
 
   // ── Try the request with a timeout ──
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  let res: Response;
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
-    const res = await fetch(endpoint, {
+    res = await fetch(endpoint, {
       method,
       headers,
       body: JSON.stringify(body),
       signal: controller.signal,
     });
 
+  } catch {
+    await enqueue(endpoint, method, body, headers);
+    return { ok: false, status: 0, data: null, queued: true };
+  } finally {
     clearTimeout(timer);
+  }
 
     // Success
     if (res.ok) {
@@ -73,8 +80,8 @@ export async function fetchOrQueue<T = unknown>(
       return { ok: true, status: res.status, data, queued: false };
     }
 
-    // Duplicate / conflict — treat as success (idempotent)
-    if (res.status === 409) {
+    // Only the daily results API defines this specific conflict as a duplicate.
+    if (res.status === 409 && endpoint === "/api/results" && (await res.clone().json().catch(() => null))?.error === "Already submitted for this puzzle day") {
       const data = (await res.json().catch(() => null)) as T;
       return { ok: true, status: res.status, data, queued: false };
     }
@@ -99,9 +106,4 @@ export async function fetchOrQueue<T = unknown>(
     // 5xx — server error, queue for retry
     await enqueue(endpoint, method, body, headers);
     return { ok: false, status: res.status, data: null, queued: true };
-  } catch {
-    // Network error / timeout / abort — queue
-    await enqueue(endpoint, method, body, headers);
-    return { ok: false, status: 0, data: null, queued: true };
-  }
 }
