@@ -9,7 +9,8 @@ on:
 jobs:
   verify:
     name: Typecheck, Lint, Validate Puzzles, Test & Build
-    runs-on: ubuntu-latest
+    # Playwright 1.56 supports Ubuntu 24.04 for Chromium, Firefox, and WebKit.
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
