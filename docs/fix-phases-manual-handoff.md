@@ -5,3 +5,5 @@
 - Existing unsigned guest cookies cannot safely establish ownership: retain their database rows; do not silently claim or merge them. Before release, approve the legacy guest recovery policy and communicate the session transition. Existing registered users can sign in to recover their account identity.
 - Approve isolated staging database, migration rehearsal, preview configuration and final production deployment after all phases.
 - No real payment tests until a sandbox or dedicated approved test flow exists.
+
+- Confirm ADMIN_SECRET and PAYMENT_WEBHOOK_SECRET are at least 32 random characters; update the SMS relay secret in lockstep if needed. Verify Vercel trusted IP headers; non-Vercel production may opt into TRUST_PROXY_HEADERS only behind an ingress that overwrites those headers.

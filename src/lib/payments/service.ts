@@ -48,18 +48,12 @@ function toOrderDTO(row: typeof paymentOrders.$inferSelect): PaymentOrderDTO {
  */
 export function verifyWebhookApiKey(providedKey: string | null): boolean {
   const expectedSecret = process.env.PAYMENT_WEBHOOK_SECRET?.trim();
-  if (!expectedSecret || !providedKey) {
+  if (!expectedSecret || expectedSecret.length < 32 || !providedKey || providedKey.length > 512) {
     return false;
   }
 
-  const expectedBuf = Buffer.from(expectedSecret, "utf8");
-  const providedBuf = Buffer.from(providedKey.trim(), "utf8");
-
-  if (expectedBuf.length !== providedBuf.length) {
-    return false;
-  }
-
-  return crypto.timingSafeEqual(expectedBuf, providedBuf);
+  const digest = (value: string) => crypto.createHash("sha256").update(value).digest();
+  return crypto.timingSafeEqual(digest(expectedSecret), digest(providedKey));
 }
 
 /**

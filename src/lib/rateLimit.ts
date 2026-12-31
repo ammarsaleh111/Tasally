@@ -9,6 +9,7 @@
 
 import { db } from "@/db";
 import { sql } from "drizzle-orm";
+import { isIP } from "node:net";
 import { logRateLimitHit } from "./observability";
 import { fail } from "@/server/http";
 
@@ -143,16 +144,13 @@ export function rateLimitResponse(
  * Get client IP from request headers (works with Vercel)
  */
 export function getClientIP(request: Request): string {
-  const vercelIP = process.env.VERCEL === "1" ? request.headers.get("x-vercel-forwarded-for") : null;
-  const forwarded = vercelIP || request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    return forwarded.split(",")[0].trim();
-  }
-  const realIP = request.headers.get("x-real-ip");
-  if (realIP) {
-    return realIP;
-  }
-  return "unknown";
+  const raw = process.env.VERCEL === "1"
+    ? request.headers.get("x-vercel-forwarded-for")
+    : process.env.NODE_ENV !== "production" || process.env.TRUST_PROXY_HEADERS === "true"
+      ? request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")
+      : null;
+  const ip = raw?.split(",")[0].trim();
+  return ip && isIP(ip) ? ip : "unknown";
 }
 
 /**

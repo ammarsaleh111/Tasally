@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { sql_client as db } from '@/db';
 
 // Environment-based credentials - MUST be set in production (no fallback defaults)
 const DEFAULT_ADMIN_USERNAME = process.env.ADMIN_USERNAME;
@@ -13,7 +14,7 @@ const SESSION_DURATION_MS = 1000 * 60 * 60 * 6; // 6 hours
 // Brute force protection
 const loginAttempts = new Map(); // IP -> { count, firstAttempt, blockedUntil }
 // Server-side token blocklist for session revocation (BUG-011)
-const revokedTokens = new Set();
+const tokenKey = token => 'admin:revoked:' + crypto.createHash('sha256').update(token).digest('hex');
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
 const ATTEMPT_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
@@ -139,7 +140,7 @@ export async function ensureAdminAccount() {
  */
 export async function verifyAdminCredentials(username, password) {
   // Reject if env vars not configured
-  if (!DEFAULT_ADMIN_USERNAME || !DEFAULT_ADMIN_PASSWORD) {
+  if (!DEFAULT_ADMIN_USERNAME || !DEFAULT_ADMIN_PASSWORD || !ADMIN_SECRET || ADMIN_SECRET.length < 32) {
     return false;
   }
 
@@ -154,7 +155,7 @@ export async function verifyAdminCredentials(username, password) {
 
   // Only trim whitespace — never sanitize/escape passwords before comparison
   const cleanUsername = username.trim();
-  const cleanPassword = password.trim();
+  const cleanPassword = password;
 
   // Use HMAC-based constant-time comparison to prevent timing attacks
   // This avoids leaking credential length via the early length check
@@ -176,6 +177,7 @@ export async function createAdminSession() {
     user: DEFAULT_ADMIN_USERNAME,
     exp: Date.now() + SESSION_DURATION_MS,
     iat: Date.now(),
+    nonce: crypto.randomUUID(),
   });
   
   const payloadB64 = Buffer.from(payload).toString('base64');
@@ -192,7 +194,7 @@ export async function validateAdminSession(token) {
   if (!ADMIN_SECRET) return false;
   
   // Check if token has been revoked (BUG-011)
-  if (revokedTokens.has(token)) return false;
+  if (token.length > 4096) return false;
   
   const parts = token.split('.');
   if (parts.length !== 2) return false;
@@ -208,7 +210,7 @@ export async function validateAdminSession(token) {
     const payload = JSON.parse(Buffer.from(payloadB64, 'base64').toString());
     
     // Check expiration
-    if (Date.now() > payload.exp) return false;
+    if (!Number.isFinite(payload.exp) || !Number.isFinite(payload.iat) || payload.iat > Date.now() || Date.now() >= payload.exp || payload.exp - payload.iat > SESSION_DURATION_MS) return false;
     
     // Check issued at time (prevent token reuse from far past)
     if (payload.iat && Date.now() - payload.iat > SESSION_DURATION_MS * 2) {
@@ -218,7 +220,8 @@ export async function validateAdminSession(token) {
     // Verify username still matches
     if (payload.user !== DEFAULT_ADMIN_USERNAME) return false;
     
-    return true;
+    const [revoked] = await db`SELECT 1 FROM rate_limits WHERE key = ${tokenKey(token)} AND expires_at > now()`;
+    return !revoked;
   } catch (e) {
     return false;
   }
@@ -229,53 +232,17 @@ export async function validateAdminSession(token) {
  * Token remains blocked until the cleanup interval removes expired entries.
  */
 export async function invalidateAdminSession(token) {
-  if (token && typeof token === 'string') {
-    revokedTokens.add(token);
-  }
+  if (typeof token !== 'string' || token.length > 4096 || !ADMIN_SECRET) return true;
+  const [payload, signature, extra] = token.split('.');
+  if (extra !== undefined || !payload || !signature || !hmacEqual(signature, sign(payload))) return true;
+  const { exp } = JSON.parse(Buffer.from(payload, 'base64').toString());
+  if (!Number.isFinite(exp) || exp <= Date.now()) return true;
+  await db`INSERT INTO rate_limits (key, window_start, count, expires_at)
+    VALUES (${tokenKey(token)}, now(), 1, ${new Date(exp).toISOString()}::timestamptz)
+    ON CONFLICT (key) DO UPDATE SET expires_at = excluded.expires_at`;
   return true;
 }
 
 export function getDefaultAdminCredentials() {
-  // Only return this in development
-  if (process.env.NODE_ENV === 'production') {
-    return {
-      username: '***',
-      password: '***',
-    };
-  }
-  
-  return {
-    username: DEFAULT_ADMIN_USERNAME,
-    password: DEFAULT_ADMIN_PASSWORD,
-  };
+  return { username: '***', password: '***' };
 }
-
-// Cleanup old login attempts and revoked tokens every 10 minutes
-setInterval(() => {
-  const now = Date.now();
-  for (const [ip, record] of loginAttempts.entries()) {
-    // Remove if lockout expired and no recent attempts
-    if (record.blockedUntil && now > record.blockedUntil + ATTEMPT_WINDOW_MS) {
-      loginAttempts.delete(ip);
-    }
-    // Remove if attempt window expired
-    else if (now - record.firstAttempt > ATTEMPT_WINDOW_MS * 2) {
-      loginAttempts.delete(ip);
-    }
-  }
-  
-  // Cleanup expired revoked tokens (older than session duration)
-  for (const token of revokedTokens) {
-    try {
-      const parts = token.split('.');
-      if (parts.length === 2) {
-        const payload = JSON.parse(Buffer.from(parts[0], 'base64').toString());
-        if (payload.exp && now > payload.exp) {
-          revokedTokens.delete(token);
-        }
-      }
-    } catch {
-      revokedTokens.delete(token); // Remove unparseable tokens
-    }
-  }
-}, 10 * 60 * 1000);
