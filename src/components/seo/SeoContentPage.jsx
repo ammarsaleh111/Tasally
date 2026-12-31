@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { buildBreadcrumbJsonLd, buildWebPageJsonLd } from "@/lib/seo";
 
+function ArabicCopy({ text }) {
+  return text.split(/([A-Za-z][A-Za-z0-9]*(?:[ -][A-Za-z][A-Za-z0-9]*)*)/g).map((part, index) =>
+    index % 2 ? <bdi lang="en" dir="ltr" key={index}>{part}</bdi> : part
+  );
+}
+
 export default function SeoContentPage(props) {
   const {
     title,
@@ -23,7 +29,7 @@ export default function SeoContentPage(props) {
   });
 
   return (
-    <main className="mx-auto min-h-screen max-w-4xl px-4 py-10">
+    <div className="mx-auto min-h-screen max-w-4xl px-4 py-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -35,9 +41,9 @@ export default function SeoContentPage(props) {
 
       <article className="space-y-6">
         <header className="space-y-4">
-          <h1 className="text-4xl font-bold text-foreground">{title}</h1>
-          <p className="text-lg text-muted-foreground">{description}</p>
-          <p className="text-base leading-8 text-foreground/90">{intro}</p>
+          <h1 className="text-4xl font-bold text-foreground">{language === "ar" ? <ArabicCopy text={title} /> : title}</h1>
+          <p className="text-lg text-muted-foreground">{language === "ar" ? <ArabicCopy text={description} /> : description}</p>
+          <p className="text-base leading-8 text-foreground/90">{language === "ar" ? <ArabicCopy text={intro} /> : intro}</p>
         </header>
 
         <section className="rounded-2xl border border-border bg-card p-5">
@@ -58,6 +64,6 @@ export default function SeoContentPage(props) {
         </section>
 
       </article>
-    </main>
+    </div>
   );
 }

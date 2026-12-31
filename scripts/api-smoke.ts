@@ -185,13 +185,13 @@ async function testResults_Unauthorized() {
   }
 }
 
-async function testLeaderboard_Unauthorized() {
-  const { response } = await apiCall('GET', '/api/leaderboard/daily?game=wordle');
+async function testLeaderboard_Public() {
+  const { response, data } = await apiCall('GET', '/api/leaderboard/daily?game=wordle');
   
-  if (response.status === 401) {
-    pass('Leaderboard (Unauthorized)', 'GET', '/api/leaderboard/daily', response.status);
+  if (response.status === 200 && data.game === 'wordle' && Array.isArray(data.leaderboard)) {
+    pass('Daily Leaderboard (Guest)', 'GET', '/api/leaderboard/daily', response.status);
   } else {
-    fail('Leaderboard (Unauthorized)', 'GET', '/api/leaderboard/daily', `Expected 401, got ${response.status}`, response.status, 401);
+    fail('Daily Leaderboard (Guest)', 'GET', '/api/leaderboard/daily', `Expected public Wordle rankings, got ${response.status}`, response.status, 200);
   }
 }
 
@@ -245,7 +245,7 @@ async function runTests() {
     { name: 'Online Count', fn: testOnlineCount, path: '/api/presence/online-count' },
     { name: 'Register (Missing Email)', fn: testRegister_MissingEmail, path: '/api/auth/register' },
     { name: 'Results (Unauthorized)', fn: testResults_Unauthorized, path: '/api/results' },
-    { name: 'Leaderboard (Unauthorized)', fn: testLeaderboard_Unauthorized, path: '/api/leaderboard/daily' },
+    { name: 'Daily Leaderboard (Guest)', fn: testLeaderboard_Public, path: '/api/leaderboard/daily' },
     { name: 'Admin Login (Invalid)', fn: testAdminLogin_InvalidCredentials, path: '/api/admin/login' },
     { name: 'Admin Metrics (Unauthorized)', fn: testAdminMetrics_Unauthorized, path: '/api/admin/metrics' },
     { name: 'Legacy Player Delete (Unauthorized)', fn: testLegacyPlayerDelete_Unauthorized, path: '/api/players' },

@@ -1,5 +1,6 @@
 import { CONNECTIONS_PUZZLES_JAN_2026 } from './puzzles/connections-2026-01';
 import { CONNECTIONS_PUZZLES_FEB_2026 } from './puzzles/connections-2026-02';
+import { DailyPuzzleUnavailableError } from '@/data/all-data/loader';
 import { loader as dailyData } from '@/data/all-data/games/connections';
 import { getUserStorageKey } from '@/utils/storageKeys';
 import { getCairoDateKey, shiftDateKey } from '@/data/all-data/utils/date';

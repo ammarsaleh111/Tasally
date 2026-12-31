@@ -49,10 +49,10 @@ export default function CreateGroupModal({ onClose, onCreate }) {
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-sm font-medium text-[hsl(var(--foreground))] mb-1 block">
+            <label htmlFor="new-group-name" className="text-sm font-medium text-[hsl(var(--foreground))] mb-1 block">
               Group Name
             </label>
-            <input
+            <input id="new-group-name" name="name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}

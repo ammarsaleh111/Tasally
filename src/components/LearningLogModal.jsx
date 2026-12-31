@@ -192,7 +192,7 @@ const LearningLogModal = ({ isOpen, onClose, gameName }) => {
         {/* Search and Game Filter */}
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="flex-1 relative">
-            <input
+            <input aria-label="Search learning log"
               type="text"
               placeholder="Search words..."
               value={searchQuery}
@@ -204,7 +204,7 @@ const LearningLogModal = ({ isOpen, onClose, gameName }) => {
             </span>
           </div>
 
-          <select
+          <select aria-label="Filter words by game"
             value={gameFilter}
             onChange={(e) => setGameFilter(e.target.value)}
             className="px-4 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-wordle-correct/50 bg-card text-foreground"

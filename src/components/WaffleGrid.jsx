@@ -1,5 +1,7 @@
 'use client';
 
+import useGridNavigation from '@/hooks/useGridNavigation';
+
 import React from 'react';
 
 /**
@@ -14,25 +16,21 @@ const WaffleGrid = ({
   onCellClick,
   disabled = false,
 }) => {
-  const getCellClass = (row, col, state, isSelected) => {
-    // Empty cell
-    if (!pattern[row][col]) {
-      return 'bg-transparent cursor-default';
-    }
-
+  const navigation = useGridNavigation(disabled ? [] : pattern.flatMap((row, r) => row.flatMap((active, c) => active ? [r * 5 + c] : [])), 5);
+  const getCellClass = (state, isSelected) => {
     let baseClasses = 'w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center text-xl sm:text-2xl font-bold rounded-lg transition-all duration-200 select-none';
     
     // State-based colors
     let stateClasses = '';
     switch (state) {
       case 'correct':
-        stateClasses = 'bg-wordle-correct text-white';
+        stateClasses = 'bg-button-primary text-button-text';
         break;
       case 'present':
-        stateClasses = 'bg-wordle-present text-white';
+        stateClasses = 'bg-wordle-present text-slate-950';
         break;
       case 'absent':
-        stateClasses = 'bg-wordle-absent text-white';
+        stateClasses = 'bg-wordle-absent text-slate-950';
         break;
       default:
         stateClasses = 'bg-surface-secondary text-foreground';
@@ -44,7 +42,7 @@ const WaffleGrid = ({
     }
     
     // Interactive states
-    if (!disabled && pattern[row][col]) {
+    if (!disabled) {
       baseClasses += ' cursor-pointer hover:scale-105 active:scale-95';
     } else if (disabled) {
       baseClasses += ' cursor-not-allowed';
@@ -60,18 +58,22 @@ const WaffleGrid = ({
 
   return (
     <div className="inline-block p-4 bg-card rounded-2xl shadow-lg">
-      <div className="grid gap-1" style={{ gridTemplateColumns: 'repeat(5, minmax(0, 1fr))' }}>
+      <div role="group" aria-label="Waffle tiles" onKeyDown={navigation.onKeyDown} className="grid gap-1" style={{ gridTemplateColumns: 'repeat(5, minmax(0, 1fr))' }}>
         {grid.map((row, rowIdx) =>
           row.map((letter, colIdx) => {
             const isSelected = selectedCell?.row === rowIdx && selectedCell?.col === colIdx;
             const state = cellStates[rowIdx][colIdx];
             
+            if (!pattern[rowIdx][colIdx]) return <span key={`${rowIdx}-${colIdx}`} aria-hidden="true" />;
             return (
-              <div
+              <button
+                type="button"
+                disabled={disabled}
+                aria-pressed={isSelected}
+                {...navigation.tileProps(rowIdx * 5 + colIdx)}
                 key={`${rowIdx}-${colIdx}`}
-                className={getCellClass(rowIdx, colIdx, state, isSelected)}
+                className={getCellClass(state, isSelected)}
                 onClick={() => handleClick(rowIdx, colIdx)}
-                role={pattern[rowIdx][colIdx] ? 'button' : 'presentation'}
                 aria-label={
                   pattern[rowIdx][colIdx]
                     ? `Letter ${letter} at row ${rowIdx + 1}, column ${colIdx + 1}. ${
@@ -83,16 +85,9 @@ const WaffleGrid = ({
                       }${isSelected ? '. Selected.' : ''}`
                     : ''
                 }
-                tabIndex={pattern[rowIdx][colIdx] && !disabled ? 0 : -1}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleClick(rowIdx, colIdx);
-                  }
-                }}
               >
-                {pattern[rowIdx][colIdx] ? letter : ''}
-              </div>
+                {letter}
+              </button>
             );
           })
         )}

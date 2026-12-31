@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 
 export default function BlogPage() {
   return (
-    <main className="mx-auto min-h-screen max-w-4xl px-4 py-10">
+    <div className="mx-auto min-h-screen max-w-4xl px-4 py-10">
       <h1 className="text-4xl font-bold text-foreground">Tasally Blog</h1>
       <p className="mt-4 leading-8 text-foreground/90">
         Tasally posts puzzle strategy insights and player improvement notes here. Use the links below
@@ -61,6 +61,6 @@ export default function BlogPage() {
           ))}
         </ul>
       </section>
-    </main>
+    </div>
   );
 }

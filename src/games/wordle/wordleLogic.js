@@ -187,11 +187,13 @@ export const loadGameState = (mode = 'daily', length = 5) => {
 /**
  * Save game state to localStorage
  */
-export const saveGameState = (guesses, status, solution, mode = 'daily', length = 5) => {
+export const saveGameState = (guesses, status, solution, mode = 'daily', length = 5, elapsedMs = null, startedAt = null, date = getCairoDateKey()) => {
   if (typeof window === 'undefined') return;
   
   const state = {
-    date: getCairoDateKey(),
+    date,
+    elapsedMs,
+    startedAt,
     guesses,
     status, // 'playing', 'won', 'lost'
     solution: mode === 'unlimited' ? solution : undefined // Persist solution for unlimited

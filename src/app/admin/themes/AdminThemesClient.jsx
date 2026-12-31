@@ -150,11 +150,11 @@ export default function AdminThemesClient() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <main className="max-w-4xl mx-auto p-6">
+        <div className="max-w-4xl mx-auto p-6">
           <div className="flex items-center justify-center h-64">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-foreground"></div>
           </div>
-        </main>
+        </div>
       </div>
     );
   }
@@ -163,7 +163,7 @@ export default function AdminThemesClient() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
       
-      <main className="max-w-4xl mx-auto p-6">
+      <div className="max-w-4xl mx-auto p-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
@@ -279,18 +279,20 @@ export default function AdminThemesClient() {
                 {/* Date Range Inputs */}
                 <div className="mt-4 space-y-3">
                   <div className="flex items-center gap-3">
-                    <label className="text-sm text-muted-foreground w-16">Start:</label>
+                    <label htmlFor={`theme-${theme.id}-start`} className="text-sm text-muted-foreground w-16">Start:</label>
                     <input
                       type="date"
+                      id={`theme-${theme.id}-start`}
                       value={formData[`${theme.id}Start`]}
                       onChange={(e) => handleInputChange(`${theme.id}Start`, e.target.value)}
                       className="flex-1 px-3 py-2 rounded-lg bg-background border border-input text-foreground text-sm"
                     />
                   </div>
                   <div className="flex items-center gap-3">
-                    <label className="text-sm text-muted-foreground w-16">End:</label>
+                    <label htmlFor={`theme-${theme.id}-end`} className="text-sm text-muted-foreground w-16">End:</label>
                     <input
                       type="date"
+                      id={`theme-${theme.id}-end`}
                       value={formData[`${theme.id}End`]}
                       onChange={(e) => handleInputChange(`${theme.id}End`, e.target.value)}
                       className="flex-1 px-3 py-2 rounded-lg bg-background border border-input text-foreground text-sm"
@@ -363,11 +365,12 @@ export default function AdminThemesClient() {
               <h3 className="font-medium">Custom Banner Text (Optional)</h3>
               
               <div>
-                <label className="block text-sm text-muted-foreground mb-2">
+                <label htmlFor="theme-banner-title" className="block text-sm text-muted-foreground mb-2">
                   Banner Title
                 </label>
                 <input
                   type="text"
+                  id="theme-banner-title"
                   value={formData.bannerTitle}
                   onChange={(e) => handleInputChange('bannerTitle', e.target.value)}
                   placeholder="Leave empty to use default theme title"
@@ -377,10 +380,11 @@ export default function AdminThemesClient() {
               </div>
               
               <div>
-                <label className="block text-sm text-muted-foreground mb-2">
+                <label htmlFor="theme-banner-subtitle" className="block text-sm text-muted-foreground mb-2">
                   Banner Subtitle
                 </label>
                 <textarea
+                  id="theme-banner-subtitle"
                   value={formData.bannerSubtitle}
                   onChange={(e) => handleInputChange('bannerSubtitle', e.target.value)}
                   placeholder="Leave empty to use default theme subtitle"
@@ -427,7 +431,7 @@ export default function AdminThemesClient() {
             <span className="text-xs">↗</span>
           </Link>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import useHydrated from '@/hooks/useHydrated';
 import {
   getTodaysPuzzle,
   loadGameState,
@@ -17,7 +18,7 @@ import {
 } from './connectionsLogic';
 import ConnectionsGrid from '@/components/ConnectionsGrid';
 import GroupBar from '@/components/GroupBar';
-import Modal from '@/components/Modal';
+import GameCompletion from '@/components/GameCompletion';
 import Toast from '@/components/Toast';
 import GameHeader from '@/components/GameHeader';
 import StatisticsModal from '@/components/StatisticsModal';
@@ -42,6 +43,7 @@ import { useGameContext } from '@/hooks/useGameContext';
 import WinConfettiOverlay from '@/components/WinConfettiOverlay';
 
 export default function ConnectionsGame() {
+  const hydrated = useHydrated();
   const { returnUrl, returnLabel, isGroupGame, groupName, groupId } = useGameContext();
   const [puzzle, setPuzzle] = useState(() => getTodaysPuzzle());
   const [gameState, setGameState] = useState(() => {
@@ -235,7 +237,7 @@ export default function ConnectionsGame() {
     setTimeout(() => setIsSubmitting(false), 500);
   }, [gameState, puzzle, selectedWords, isSubmitting, showToast]);
 
-  if (!puzzle || !gameState) {
+  if (!hydrated || !puzzle || !gameState) {
     return (
       <div className="h-screen flex items-center justify-center">
         <div className="text-2xl text-text-muted">Loading puzzle...</div>
@@ -252,7 +254,10 @@ export default function ConnectionsGame() {
 
   return (
     <div className="h-screen flex flex-col overflow-hidden animate-fade-in-up">
-      <GameHeader 
+      <GameHeader
+        puzzleDate={puzzle.date}
+        status={`${gameState.solvedGroups.length} of 4 groups found. ${4 - gameState.mistakes} mistakes remaining.`}
+        outcome={gameComplete ? (gameState.gameStatus === 'won' ? 'All groups solved.' : 'Puzzle ended. No mistakes remaining.') : ''}
         title="Connections" 
         onHowToPlay={openHowToPlay}
         onStats={() => setShowStats(true)}
@@ -365,24 +370,16 @@ export default function ConnectionsGame() {
       />
 
       {/* Result Modal */}
-      <Modal isOpen={showResultModal} title={gameState.gameStatus === 'won' ? 'Puzzle Complete!' : 'Next Time!'}>
+      <GameCompletion isOpen={showResultModal} onClose={() => setShowResultModal(false)} title={gameState.gameStatus === 'won' ? 'Puzzle Complete!' : 'Next Time!'}>
         <div className="flex flex-col items-center gap-4">
-          {gameState.gameStatus === 'won' ? (
-            <p className="text-lg text-center">
-              You solved all groups with {gameState.mistakes} mistake{gameState.mistakes !== 1 ? 's' : ''}!
-            </p>
-          ) : (
-            <div className="text-center">
-              <p className="text-lg mb-4">
-                You ran out of attempts. Here were the groups:
-              </p>
-              <div className="space-y-2">
-                {puzzle.groups.map((group, idx) => (
-                  <GroupBar key={idx} group={group} />
-                ))}
-              </div>
-            </div>
-          )}
+          <p className="text-center text-lg">
+            {gameState.gameStatus === 'won'
+              ? `You solved all groups with ${gameState.mistakes} mistake${gameState.mistakes !== 1 ? 's' : ''}!`
+              : 'You ran out of attempts. Here were the groups:'}
+          </p>
+          <div className="w-full space-y-2">
+            {puzzle.groups.map((group, index) => <GroupBar key={index} group={group} />)}
+          </div>
 
           {/* Share Results */}
           {gameState.gameStatus === 'won' && (
@@ -413,7 +410,7 @@ export default function ConnectionsGame() {
             Close
           </button>
         </div>
-      </Modal>
+      </GameCompletion>
       
       <TutorialPanel
         isOpen={isTutorialOpen}

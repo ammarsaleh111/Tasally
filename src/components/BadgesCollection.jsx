@@ -78,7 +78,7 @@ const BadgesCollection = ({ variant = 'page', className = '' }) => {
 
         <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
           <div className="relative">
-            <input
+            <input aria-label="Search badges"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search badges"
@@ -86,7 +86,7 @@ const BadgesCollection = ({ variant = 'page', className = '' }) => {
             />
           </div>
 
-          <select
+          <select aria-label="Sort badges"
             value={sortMode}
             onChange={(event) => setSortMode(event.target.value)}
             className="px-3 py-2 rounded-xl border border-border bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-[hsl(var(--badge-new))]/40"

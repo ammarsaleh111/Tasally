@@ -15,21 +15,20 @@ export default function NotFound() {
   const router = useRouter();
 
   return (
-    <main 
+    <div
       className="min-h-[80vh] flex items-center justify-center p-4"
-      role="main"
       aria-labelledby="error-heading"
     >
       <Card variant="elevated" padding="lg" className="max-w-md w-full text-center">
         {/* Decorative 404 illustration */}
-        <div 
+        <div
           className="mb-6 select-none"
           aria-hidden="true"
         >
           <div className="text-8xl font-bold" style={{ color: 'hsl(var(--accent))' }}>
             404
           </div>
-          <div 
+          <div
             className="text-6xl mt-2"
             role="img" 
             aria-label="Confused face"
@@ -99,6 +98,6 @@ export default function NotFound() {
           Tasally — Daily Puzzle & Brain Games
         </p>
       </Card>
-    </main>
+    </div>
   );
 }

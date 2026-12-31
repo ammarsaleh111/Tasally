@@ -59,7 +59,7 @@ export default function DailyPuzzleArchivePage() {
   };
 
   return (
-    <main className="mx-auto min-h-screen max-w-5xl px-4 py-10">
+    <div className="mx-auto min-h-screen max-w-5xl px-4 py-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -86,6 +86,6 @@ export default function DailyPuzzleArchivePage() {
           </Link>
         ))}
       </div>
-    </main>
+    </div>
   );
 }

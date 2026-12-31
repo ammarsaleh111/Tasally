@@ -1,5 +1,7 @@
 'use client';
 
+import Modal from './Modal';
+
 /**
  * IOSInstallModal — shared modal explaining how to install on iOS.
  * Used by InstallAppHeaderButton, InstallAppHeroButton, and OnboardingFlow.
@@ -9,24 +11,7 @@ export default function IOSInstallModal({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-2xl p-6 max-w-sm w-full shadow-xl animate-in fade-in zoom-in duration-200">
-        <div className="flex justify-between items-start mb-4">
-          <h3 className="text-lg font-bold text-[hsl(var(--foreground))]">
-            Install on iOS
-          </h3>
-          <button
-            onClick={onClose}
-            className="text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] p-1 rounded-full hover:bg-[hsl(var(--surface-hover))] transition-colors"
-            aria-label="Close"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-        </div>
-
+    <Modal isOpen={isOpen} onClose={onClose} title="Install on iOS">
         <div className="space-y-4 text-[hsl(var(--muted-foreground))]">
           <p>To install Tasally on your device:</p>
           <ol className="space-y-3 ml-1">
@@ -61,7 +46,6 @@ export default function IOSInstallModal({ isOpen, onClose }) {
         >
           Got it
         </button>
-      </div>
-    </div>
+    </Modal>
   );
 }

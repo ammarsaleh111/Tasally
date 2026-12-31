@@ -26,12 +26,12 @@ export default async function PremiumPage() {
       return (
         <div className="min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
           <SiteHeader />
-          <main className="mx-auto max-w-3xl px-5 py-12">
+          <div className="mx-auto max-w-3xl px-5 py-12">
             <p role="alert">
               Payment status is temporarily unavailable. Please try again later and do not transfer
               until an active payment amount is shown.
             </p>
-          </main>
+          </div>
         </div>
       );
     }
@@ -45,7 +45,7 @@ export default async function PremiumPage() {
   return (
     <div className="min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
       <SiteHeader />
-      <main>
+      <div>
         <PremiumCheckoutClient
           isAuthenticated={Boolean(userId)}
           userEmail={session?.user?.email ?? null}
@@ -54,7 +54,7 @@ export default async function PremiumPage() {
           initialRecentPayments={recentPayments}
           initialPhoneNumber={phoneNumber}
         />
-      </main>
+      </div>
     </div>
   );
 }

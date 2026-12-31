@@ -20,6 +20,7 @@ import { useRankedRound } from "@/hooks/useRankedRound";
 import { submitResult } from "@/utils/resultsClient";
 import { getSession } from "@/utils/sessionManager";
 import { addWordsToLog } from "@/utils/learningLogEngine";
+import GameCompletion from "@/components/GameCompletion";
 import { getGameStats, recordGameResult } from "@/utils/profileManager";
 import {
   DIRECTIONS,
@@ -33,13 +34,13 @@ import {
   findNextEditableCellInSegment,
   findPrevEditableCellInSegment,
   getActiveCellNumber,
+  getTabNavigationTarget,
   getHintLevel1,
   getHintLevel2,
   getHintLevel3,
   getIncorrectSegments,
   getNewlySolvedSegments,
   getSegmentForCell,
-  getTabNavigationTarget,
   getCairoDateKey,
   isPlayableAt,
   isPuzzleSolved,
@@ -485,6 +486,7 @@ export default function CrosswordPage() {
       win: true,
       time: elapsedSecondsRef.current,
       puzzleId: `crossword-${requestedDate}`,
+      mode: "daily",
       perfect: hintsUsed.revealsUsed === 0,
     };
     const achievements = recordGameResult("crossword", result);
@@ -731,22 +733,19 @@ export default function CrosswordPage() {
     if (!puzzle || !model || !letters.length) return;
 
     function handleKeyDown(event) {
+      if (!event.target?.closest?.('[data-tutorial="crossword-grid"]')) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const tag = event.target?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
 
       const key = event.key;
-      if (isComplete) {
-        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Tab"].includes(key)) {
-          event.preventDefault();
-        }
-        return;
-      }
+      if (isComplete) return;
 
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(key)) {
         event.preventDefault();
         const next = findNextArrowCell(puzzle, activeCell.r, activeCell.c, key);
         setActiveCell(next);
+        event.target.closest('[data-tutorial="crossword-grid"]').querySelector(`[data-crossword-cell="${next.r}-${next.c}"]`)?.focus();
         if (key === "ArrowLeft" || key === "ArrowRight") {
           setDirection(DIRECTIONS.ACROSS);
           setActiveTab(DIRECTIONS.ACROSS);
@@ -760,18 +759,16 @@ export default function CrosswordPage() {
         return;
       }
 
-      if (key === "Tab") {
+      if (key === "PageDown" || key === "PageUp") {
         event.preventDefault();
         if (!activeSegment) return;
-        const target = getTabNavigationTarget(model, activeSegment.id, effectiveDirection, event.shiftKey);
-        if (!target?.cells?.length) return;
-
+        const target = getTabNavigationTarget(model, activeSegment.id, effectiveDirection, key === "PageUp");
+        if (!target?.cells.length) return;
+        const next = target.cells[0];
         setDirection(target.direction);
         setActiveTab(target.direction);
-        setActiveCell({ ...target.cells[0] });
-        setHintIncorrectCells(new Set());
-        setHintFocusCells(new Set());
-        setHintCycle({ segmentId: null, level: 0 });
+        setActiveCell(next);
+        event.target.closest('[data-tutorial="crossword-grid"]').querySelector(`[data-crossword-cell="${next.r}-${next.c}"]`)?.focus();
         return;
       }
 
@@ -800,6 +797,7 @@ export default function CrosswordPage() {
         next[prev.r][prev.c] = "";
         setLetters(next);
         setActiveCell(prev);
+        event.target.closest('[data-tutorial="crossword-grid"]').querySelector(`[data-crossword-cell="${prev.r}-${prev.c}"]`)?.focus();
         setCheckedIncorrectIds(new Set());
         setHintIncorrectCells(new Set());
         setHintFocusCells(new Set());
@@ -835,6 +833,7 @@ export default function CrosswordPage() {
 
         const forward = findNextEditableCellInSegment(segment, target.r, target.c, lockedCells);
         setActiveCell(forward);
+        event.target.closest('[data-tutorial="crossword-grid"]').querySelector(`[data-crossword-cell="${forward.r}-${forward.c}"]`)?.focus();
 
         setCheckedIncorrectIds(new Set());
         setHintIncorrectCells(new Set());
@@ -850,7 +849,7 @@ export default function CrosswordPage() {
   if (isLoading) {
     return (
       <div className="min-h-[100dvh] bg-background pb-20 overflow-x-hidden">
-        <GameHeader 
+        <GameHeader
           title="Mini Crossword" 
           onHowToPlay={openHowToPlay}
           onStats={() => setShowStats(true)}
@@ -859,12 +858,12 @@ export default function CrosswordPage() {
           returnUrl={returnUrl} 
           returnLabel={returnLabel} 
         />
-        <main className="mx-auto flex w-full max-w-6xl items-center justify-center px-4 pt-6">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-center px-4 pt-6">
           <div className="flex items-center gap-3 rounded-xl border border-border-default bg-card px-4 py-3 shadow-sm">
             <div className="h-5 w-5 animate-spin rounded-full border-2 border-border-default border-t-foreground" />
             <div className="text-sm font-medium text-foreground">Loading daily crossword...</div>
           </div>
-        </main>
+        </div>
       </div>
     );
   }
@@ -872,7 +871,7 @@ export default function CrosswordPage() {
   if (loadError || !puzzle || !model) {
     return (
       <div className="min-h-[100dvh] bg-background pb-20 overflow-x-hidden">
-        <GameHeader 
+        <GameHeader
           title="Mini Crossword" 
           onHowToPlay={openHowToPlay}
           onStats={() => setShowStats(true)}
@@ -881,7 +880,7 @@ export default function CrosswordPage() {
           returnUrl={returnUrl} 
           returnLabel={returnLabel} 
         />
-        <main className="mx-auto flex w-full max-w-6xl items-center justify-center px-4 pt-6">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-center px-4 pt-6">
           <div className="max-w-md rounded-2xl border border-destructive/35 bg-card p-6 shadow-sm">
             <h1 className="text-lg font-bold text-destructive">Crossword unavailable</h1>
             <p className="mt-2 text-sm text-text-muted">{loadError || "Failed to initialize crossword."}</p>
@@ -889,7 +888,7 @@ export default function CrosswordPage() {
               Reload
             </Button>
           </div>
-        </main>
+        </div>
       </div>
     );
   }
@@ -904,7 +903,9 @@ export default function CrosswordPage() {
 
   return (
     <div className="min-h-[100dvh] bg-background pb-16 text-foreground overflow-x-hidden lg:pb-8">
-      <GameHeader 
+      <GameHeader
+        puzzleDate={servedDate}
+        outcome={isComplete ? "Crossword solved." : ""}
         title="Mini Crossword" 
         onHowToPlay={openHowToPlay}
         onStats={() => setShowStats(true)}
@@ -914,7 +915,7 @@ export default function CrosswordPage() {
         returnLabel={returnLabel} 
       />
 
-      <main className="mx-auto w-full max-w-6xl px-4 pt-4">
+      <div className="mx-auto w-full max-w-6xl px-4 pt-4">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-default bg-card px-4 py-3 shadow-sm">
           <div>
             <h1 className="text-xl font-bold tracking-tight text-foreground">Mini Crossword</h1>
@@ -943,7 +944,7 @@ export default function CrosswordPage() {
           </div>
         ) : null}
 
-        {statusMessage ? <div className={`mb-4 rounded-xl border px-4 py-2 text-sm font-medium ${statusToneClass}`}>{statusMessage.text}</div> : null}
+        <div role="status" aria-atomic="true">{statusMessage && <p className={`mb-4 rounded-xl border px-4 py-2 text-sm font-medium ${statusToneClass}`}>{statusMessage.text}</p>}</div>
 
         <WinConfettiOverlay
           active={showWinConfetti}
@@ -952,12 +953,15 @@ export default function CrosswordPage() {
         />
 
         {isComplete ? (
-          <div className="mb-4 rounded-xl border border-success/35 bg-success/10 px-4 py-3 text-sm text-success">
+          <GameCompletion title="Crossword solved!" share={{
+            gameName: 'crossword', puzzleNumber: servedDate,
+            result: { time: elapsedSeconds }
+          }}>
             <div className="font-bold">Puzzle complete in {formatDuration(elapsedSeconds)}.</div>
             <div className="mt-1 text-xs text-success/90">
               Result submission: {submitState === "submitting" ? "sending..." : submitState === "submitted" ? "saved" : submitState === "error" ? "failed" : "pending"}
             </div>
-          </div>
+          </GameCompletion>
         ) : null}
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -989,7 +993,8 @@ export default function CrosswordPage() {
            <div data-tutorial="crossword-grid" className="w-full max-w-2xl mx-auto overflow-hidden rounded-xl border border-border-default bg-card shadow-lg">
   {/* Grid wrapper with proper containment */}
   <div className="w-full p-3 sm:p-4">
-    <div 
+    <p className="sr-only" id="crossword-keys">Use arrows to move, type letters to fill cells, and use Page Up or Page Down to switch clues. Tab leaves the board.</p>
+    <div role="group" aria-label="Crossword tiles" aria-describedby="crossword-keys"
       className="grid gap-0 bg-border-default/40 p-[1.5px] rounded-md shadow-inner w-full mx-auto" 
       style={{ 
         gridTemplateColumns: `repeat(${puzzle.size.cols}, minmax(0, 1fr))`,
@@ -1046,6 +1051,8 @@ export default function CrosswordPage() {
             <button
               key={key}
               type="button"
+              data-crossword-cell={`${r}-${c}`}
+              tabIndex={isActive ? 0 : -1}
               onClick={() => handleCellClick(r, c)}
               className={`
                 relative flex aspect-square select-none items-center justify-center overflow-hidden
@@ -1068,7 +1075,7 @@ export default function CrosswordPage() {
                 ${isJustSolved ? "state-correct-animate" : ""}
                 ${wallRight} ${wallDown}
               `}
-              aria-label={`Row ${r + 1} column ${c + 1}`}
+              aria-label={`Row ${r + 1}, column ${c + 1}, ${letters[r]?.[c] || "empty"}${isLocked ? ", locked" : ""}`}
             >
               {/* Clue number */}
               {clueNumber ? (
@@ -1105,7 +1112,7 @@ export default function CrosswordPage() {
             <ClueList clues={activeClues} model={model} activeSegmentId={activeSegment?.id || null} solvedSegmentIds={solvedSegmentIds} onSelect={selectSegment} />
           </aside>
         </div>
-      </main>
+      </div>
 
       <MobileCluesPanel
         activeTab={activeTab}

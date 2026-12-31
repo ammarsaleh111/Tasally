@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import useHydrated from '@/hooks/useHydrated';
 import Link from 'next/link';
 import {
   getTodaysPuzzle,
@@ -16,7 +17,7 @@ import {
   calculateMinimumMoves,
 } from './waffleLogic';
 import WaffleGrid from '@/components/WaffleGrid';
-import Modal from '@/components/Modal';
+import GameCompletion from '@/components/GameCompletion';
 import Toast from '@/components/Toast';
 import GameHeader from '@/components/GameHeader';
 import LearningLogModal from '@/components/LearningLogModal';
@@ -40,6 +41,7 @@ import { useGameContext } from '@/hooks/useGameContext';
 import WinConfettiOverlay from '@/components/WinConfettiOverlay';
 
 export default function WafflePage() {
+  const hydrated = useHydrated();
   const { returnUrl, returnLabel, isGroupGame, groupName, groupId } = useGameContext();
   const [mode, setMode] = useState('daily'); // 'daily' | 'unlimited'
   const [puzzle, setPuzzle] = useState(() => getTodaysPuzzle());
@@ -117,6 +119,7 @@ export default function WafflePage() {
 
       if (mode === 'daily') {
         const result = {
+          mode,
           date: puzzle.date,
           win: won,
           attempts: gameState.movesUsed,
@@ -229,11 +232,16 @@ export default function WafflePage() {
   }, [mode]);
 
   const minMoves = calculateMinimumMoves(puzzle);
+  if (!hydrated) return <p role="status" className="p-6 text-center">Loading puzzle…</p>;
+
   const gameComplete = gameState.gameStatus !== 'playing';
 
   return (
     <div className="min-h-screen flex flex-col">
       <GameHeader
+        puzzleDate={mode === 'daily' ? puzzle.date : undefined}
+        status={`${gameState.maxMoves - gameState.movesUsed} moves remaining.`}
+        outcome={gameState.gameStatus === 'won' ? 'Waffle solved.' : gameState.gameStatus === 'lost' ? 'No moves remaining.' : ''}
         title="Waffle"
         onHowToPlay={openHowToPlay}
         onStats={() => setShowStats(true)}
@@ -244,7 +252,7 @@ export default function WafflePage() {
         returnLabel={returnLabel}
       />
 
-      <main className="flex-1 flex flex-col items-center px-4 py-6">
+      <div className="flex-1 flex flex-col items-center px-4 py-6">
         {puzzle.egyptClue && <p className="mb-4 text-center">Egypt clue for one word on this board · {puzzle.egyptClue}</p>}
         {/* Mode selector */}
         <div className="flex gap-2 mb-6">
@@ -322,7 +330,7 @@ export default function WafflePage() {
             New Puzzle
           </button>
         )}
-      </main>
+      </div>
 
       <WinConfettiOverlay
         active={showWinConfetti}
@@ -333,7 +341,7 @@ export default function WafflePage() {
 
       {/* Result Modal */}
       {showResultModal && (
-        <Modal onClose={() => setShowResultModal(false)}>
+        <GameCompletion isOpen={showResultModal} title={gameState.gameStatus === "won" ? "Puzzle complete" : "Puzzle ended"} onClose={() => setShowResultModal(false)}>
           <div className="text-center p-6">
             <h2 className="text-3xl font-bold mb-4">
               {gameState.gameStatus === 'won' ? '🎉 You Won!' : '😔 Game Over'}
@@ -387,7 +395,7 @@ export default function WafflePage() {
               </button>
             </div>
           </div>
-        </Modal>
+        </GameCompletion>
       )}
 
       <TutorialPanel

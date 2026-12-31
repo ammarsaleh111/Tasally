@@ -35,7 +35,7 @@ export default function GroupsPage() {
         />
       )}
 
-      <main className="max-w-4xl mx-auto px-4 py-8 animate-fade-in-up">
+      <div className="max-w-4xl mx-auto px-4 py-8 animate-fade-in-up">
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl md:text-4xl font-bold mb-2">👥 Groups</h1>
@@ -164,7 +164,7 @@ export default function GroupsPage() {
             Back to Games
           </Link>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

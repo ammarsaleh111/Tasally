@@ -229,10 +229,10 @@ export default function AdminDashboardClient() {
                 )}
 
                 <div className="mb-6">
-                  <label className="block text-sm text-text-muted mb-2">
+                  <label htmlFor="admin-delete-confirmation" className="block text-sm text-text-muted mb-2">
                     Type <span className="font-bold text-wordle-absent">DELETE</span> to confirm
                   </label>
-                  <input
+                  <input id="admin-delete-confirmation"
                     type="text"
                     value={deleteInput}
                     onChange={(e) => setDeleteInput(e.target.value)}
@@ -326,7 +326,7 @@ export default function AdminDashboardClient() {
               <p className="text-sm text-text-muted">Search by displayed name only</p>
             </div>
             <div className="w-full md:w-80">
-              <input
+              <input aria-label="Search users by display name"
                 type="text"
                 value={usersQuery}
                 onChange={(e) => setUsersQuery(e.target.value)}
@@ -427,9 +427,9 @@ export default function AdminDashboardClient() {
                 >
                   ← Prev
                 </button>
-                {generatePageNumbers(pagination.page, pagination.totalPages).map((p) =>
+                {generatePageNumbers(pagination.page, pagination.totalPages).map((p, index) =>
                   p === '...' ? (
-                    <span key={`ellipsis-${Math.random()}`} className="px-2 py-1 text-text-muted text-sm">
+                    <span key={`ellipsis-${index}`} className="px-2 py-1 text-text-muted text-sm">
                       ...
                     </span>
                   ) : (

@@ -64,7 +64,7 @@ export default function PuzzleGamesPage() {
   };
 
   return (
-    <main className="mx-auto min-h-screen max-w-6xl px-4 py-10">
+    <div className="mx-auto min-h-screen max-w-6xl px-4 py-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -97,6 +97,6 @@ export default function PuzzleGamesPage() {
           </section>
         ))}
       </div>
-    </main>
+    </div>
   );
 }

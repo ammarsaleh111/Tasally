@@ -102,13 +102,12 @@ jobs:
           curl -fsS --max-time 15 http://127.0.0.1:3000/api/health -o /dev/null
           API_BASE_URL=http://127.0.0.1:3000 npm run test:api
 
-      - name: Browser and accessibility baseline (non-blocking while audited defects remain)
-        continue-on-error: true
+      - name: Phase 3 browser checks and accessibility baseline
         timeout-minutes: 12
         env:
           DATABASE_URL: postgresql://tasally@127.0.0.1:55432/tasally
-          NEXTAUTH_URL: http://127.0.0.1:3001
-          API_BASE_URL: http://127.0.0.1:3001
+          NEXTAUTH_URL: http://localhost:3001
+          API_BASE_URL: http://localhost:3001
         run: |
           set -euo pipefail
           export TASALLY_BROWSER_TOOLS="${RUNNER_TEMP}/tasally-browser-tools"
@@ -116,7 +115,20 @@ jobs:
           "$TASALLY_BROWSER_TOOLS/node_modules/.bin/playwright" install --with-deps chromium
           export NEXTAUTH_SECRET="$(openssl rand -hex 32)"
           export TASALLY_SERVER_DATA_DIR="${RUNNER_TEMP}/tasally-browser-data"
-          npm run dev -- --hostname 127.0.0.1 --port 3001 > "${RUNNER_TEMP}/tasally-browser-server.log" 2>&1 &
+          docker exec -u postgres "${{ job.services.postgres.id }}" sh -ec '
+            umask 077
+            openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost \
+              -keyout "$PGDATA/server.key" -out "$PGDATA/server.crt" >/dev/null 2>&1
+            psql -X -U tasally -d postgres -v ON_ERROR_STOP=1 \
+              -c "ALTER SYSTEM SET ssl = on" -c "SELECT pg_reload_conf()"
+          '
+          export ADMIN_USERNAME=phase3-admin
+          export ADMIN_PASSWORD="$(openssl rand -hex 16)"
+          export ADMIN_SECRET="$(openssl rand -hex 32)"
+          export TASALLY_BROWSER_EMAIL=phase3@example.test
+          export TASALLY_BROWSER_PASSWORD="$(openssl rand -hex 16)"
+          node tests/browser/create-premium-fixture.mjs
+          npm run start -- --hostname 127.0.0.1 --port 3001 > "${RUNNER_TEMP}/tasally-browser-server.log" 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for attempt in {1..60}; do
@@ -124,7 +136,13 @@ jobs:
             sleep 1
           done
           curl -fsS --max-time 15 "$API_BASE_URL/api/health" -o /dev/null
-          npm run test:browser:baseline
+          mkdir -p artifacts/browser-baseline
+          status=0
+          npm run test:browser:phase3 2>&1 | tee artifacts/browser-baseline/phase3.log || status=$?
+          baseline_status=0
+          npm run test:browser:baseline || baseline_status=$?
+          echo "Browser accessibility baseline exit status: $baseline_status" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
 
       - name: Upload browser baseline evidence
         if: always()

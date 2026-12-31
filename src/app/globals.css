@@ -34,7 +34,7 @@
     /* Semantic Colors */
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --success: 142 53% 48%;
+    --success: 142 55% 29%;
     --success-foreground: 0 0% 100%;
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 100%;
@@ -68,8 +68,8 @@
     --badge-new: 48 90% 55%;
 
     /* Button & Interactive States */
-    --button-primary: 142 43% 54%;
-    --button-primary-hover: 142 43% 46%;
+    --button-primary: 142 50% 30%;
+    --button-primary-hover: 142 50% 25%;
     --button-text: 0 0% 100%;
 
     /* Toast & Feedback */
@@ -151,8 +151,8 @@
     /* Semantic Colors */
     --destructive: 0 62% 45%;
     --destructive-foreground: 210 40% 98%;
-    --success: 142 50% 42%;
-    --success-foreground: 0 0% 100%;
+    --success: 142 52% 66%;
+    --success-foreground: 142 55% 12%;
     --warning: 38 85% 48%;
     --warning-foreground: 0 0% 100%;
     --info: 217 80% 55%;
@@ -185,8 +185,8 @@
     --badge-new: 45 85% 55%;
 
     /* Button & Interactive States */
-    --button-primary: 142 43% 42%;
-    --button-primary-hover: 142 43% 36%;
+    --button-primary: 142 50% 30%;
+    --button-primary-hover: 142 50% 25%;
     --button-text: 0 0% 100%;
 
     /* Toast & Feedback */
@@ -2091,4 +2091,28 @@ body {
   .badge-sparkle::after {
     animation: none !important;
   }
+}
+
+.game-toast {
+  position: fixed;
+  inset-block-start: calc(4rem + 0.75rem);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  z-index: 80;
+  max-inline-size: calc(100vw - 2rem);
+}
+
+[dir="rtl"] .game-toast {
+  translate: 50% 0;
+}
+
+@media (max-height: 640px) {
+  .game-toast {
+    inset-block-start: auto;
+    inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  }
+}
+
+body:has(dialog[open]) {
+  overflow: hidden;
 }

@@ -84,7 +84,7 @@ export default function InvitePlayerModal({ groupId, onClose, onInvited }) {
 
         <form onSubmit={handleSearch} className="space-y-3 mb-4">
           <div className="flex gap-2">
-            <input
+            <input aria-label="Exact display name" name="displayName"
               type="text"
               value={searchName}
               onChange={(e) => setSearchName(e.target.value)}

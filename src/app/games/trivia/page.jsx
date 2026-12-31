@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import GameHeader from '@/components/GameHeader';
 // NOTE: Learning Log removed - Trivia is not a word-based game
 import StatisticsModal from '@/components/StatisticsModal';
+import GameCompletion from '@/components/GameCompletion';
 import ShareResults from '@/components/ShareResults';
 import BadgeToastQueue from '@/components/BadgeToastQueue';
 import BadgeDetailsSheet from '@/components/BadgeDetailsSheet';
@@ -218,6 +219,7 @@ export default function TriviaGame() {
     
     // Update stats using profileManager
     const result = {
+      mode,
       date: mode === 'daily' ? triviaSet.date : getTodayString(),
       win: percentage >= 70,
       score,
@@ -263,6 +265,9 @@ export default function TriviaGame() {
   return (
   <div className="h-screen flex flex-col overflow-hidden animate-fade-in-up">
       <GameHeader
+        puzzleDate={mode === 'daily' ? triviaSet.date : undefined}
+        status={`Question ${currentQuestionIndex + 1} of ${triviaSet.questions.length}. ${selectedAnswer === null ? '' : `${correctCount} correct so far.`}`}
+        outcome={gameComplete ? `Quiz complete. ${correctCount} correct out of ${triviaSet.questions.length}.` : ''}
         title="Trivia"
         onHowToPlay={openHowToPlay}
         onStats={() => setShowStats(true)}
@@ -344,11 +349,11 @@ export default function TriviaGame() {
                   
                   if (showResult) {
                     if (isCorrect) {
-                      bgColor = 'bg-wordle-correct border-wordle-correct';
+                      bgColor = 'bg-button-primary border-button-primary';
                       textColor = 'text-[hsl(var(--button-text))]';
                     } else if (isSelected && !isCorrect) {
                       bgColor = 'bg-wordle-absent border-wordle-absent';
-                      textColor = 'text-[hsl(var(--button-text))]';
+                      textColor = 'text-slate-950';
                     }
                   }
                   
@@ -366,7 +371,7 @@ export default function TriviaGame() {
                       `}
                     >
                       <div className="flex items-center gap-3">
-                        <span className="flex-shrink-0 w-8 h-8 rounded-full bg-surface flex items-center justify-center font-bold">
+                        <span aria-hidden="true" className="flex-shrink-0 w-8 h-8 rounded-full bg-surface text-foreground flex items-center justify-center font-bold">
                           {String.fromCharCode(65 + index)}
                         </span>
                         <span className="flex-1">{option}</span>
@@ -397,15 +402,10 @@ export default function TriviaGame() {
             </>
           ) : (
             /* Results Screen */
-            <div className="space-y-6">
-              <div className="text-center">
-                <h2 className="text-4xl font-bold text-foreground mb-2">
-                  Quiz Complete!
-                </h2>
-                <p className="text-xl text-text-muted">
-                  {getPerformanceMessage(correctCount, triviaSet.questions.length)}
-                </p>
-              </div>
+            <GameCompletion title="Quiz complete!">
+              <p className="text-center text-muted-foreground">
+                {getPerformanceMessage(correctCount, triviaSet.questions.length)}
+              </p>
 
               {/* Score Card */}
               <div className="bg-card border-2 border-card-border rounded-2xl p-8 space-y-4">
@@ -439,9 +439,11 @@ export default function TriviaGame() {
                 gameName="trivia"
                 result={{
                   score: calculateScore(correctCount, triviaSet.questions.length, timeElapsed),
+                  correct: correctCount,
+                  total: triviaSet.questions.length,
                   win: (correctCount / triviaSet.questions.length) * 100 >= 70
                 }}
-                puzzleNumber={mode === 'daily' ? `#${getTodayString()}` : ''}
+                puzzleNumber={mode === 'daily' ? `#${triviaSet.date}` : ''}
               />
 
               {/* Daily Reminder */}
@@ -467,7 +469,7 @@ export default function TriviaGame() {
                   View Stats
                 </button>
               </div>
-            </div>
+            </GameCompletion>
           )}
 
           {/* Mode Toggle */}

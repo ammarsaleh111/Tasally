@@ -347,9 +347,18 @@ const TutorialPanel = ({
 
   useEffect(() => {
     if (!isOpen) return;
-    if (panelRef.current) {
-      panelRef.current.focus({ preventScroll: true });
-    }
+    const trigger = document.activeElement;
+    const app = document.getElementById('main-content');
+    if (app) app.inert = true;
+    panelRef.current?.focus({ preventScroll: true });
+    return () => {
+      if (app) app.inert = false;
+      if (trigger instanceof HTMLElement && trigger.isConnected && trigger !== document.body) {
+        trigger.focus({ preventScroll: true });
+      } else {
+        app?.focus({ preventScroll: true });
+      }
+    };
   }, [isOpen]);
 
   useEffect(() => {
@@ -415,7 +424,15 @@ const TutorialPanel = ({
   };
 
   const handlePanelKeyDown = (event) => {
-    if (event.key === 'Escape') {
+    if (event.key === 'Tab') {
+      const buttons = Array.from(event.currentTarget.querySelectorAll('button:not(:disabled), a[href]'))
+        .filter(button => button.getClientRects().length);
+      if (buttons.length && (event.shiftKey && [event.currentTarget, buttons[0]].includes(document.activeElement) ||
+          !event.shiftKey && document.activeElement === buttons.at(-1))) {
+        event.preventDefault();
+        (event.shiftKey ? buttons.at(-1) : buttons[0]).focus();
+      }
+    } else if (event.key === 'Escape') {
       event.preventDefault();
       onClose?.();
     } else if (event.key === 'ArrowRight') {
@@ -501,7 +518,7 @@ const TutorialPanel = ({
           width: 'calc(100vw - 32px)',
           maxWidth: viewportWidth >= 768 ? '480px' : '90vw',
           // Ensure popup never causes overflow
-          maxHeight: 'calc(100vh - 32px)',
+          maxHeight: 'calc(100dvh - 32px)',
           overflowY: 'auto',
           ...(isCenteredStep ? {} : tooltipStyle),
         }}

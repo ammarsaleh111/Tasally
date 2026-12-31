@@ -192,7 +192,7 @@ export default async function SearchPage({ searchParams }) {
   ]);
 
   return (
-    <main className="mx-auto min-h-screen max-w-4xl px-4 py-10">
+    <div className="mx-auto min-h-screen max-w-4xl px-4 py-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -273,6 +273,6 @@ export default async function SearchPage({ searchParams }) {
           </p>
         )}
       </div>
-    </main>
+    </div>
   );
 }

@@ -11,7 +11,7 @@ export default function BadgesPage() {
     <div className="min-h-screen bg-background text-foreground">
       <SiteHeader />
 
-      <main className="max-w-6xl mx-auto px-4 py-8">
+      <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="text-center">
           <SeasonPageHeader
             title="Badges"
@@ -32,7 +32,7 @@ export default function BadgesPage() {
             </div>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

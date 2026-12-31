@@ -16,7 +16,7 @@ import WordleGrid from '@/components/WordleGrid';
 import Keyboard from '@/components/Keyboard';
 import GameHeader from '@/components/GameHeader';
 import Toast from '@/components/Toast';
-import Modal from '@/components/Modal';
+import GameCompletion from '@/components/GameCompletion';
 import ModeSelection from './ModeSelection';
 import StatisticsModal from '@/components/StatisticsModal';
 import LearningLogModal from '@/components/LearningLogModal';
@@ -40,7 +40,7 @@ import { useTutorial } from '@/hooks/useTutorial';
 import { useGameContext } from '@/hooks/useGameContext';
 
 
-export default function WordleGame() {
+export default function WordleGame({ dailyDate }) {
   // --- Game Context (for group/global routing) ---
   const { returnUrl, returnLabel, isGroupGame, groupName, groupId } = useGameContext();
 
@@ -70,7 +70,7 @@ export default function WordleGame() {
   const [badgeUnlocks, setBadgeUnlocks] = useState([]);
   const [selectedBadge, setSelectedBadge] = useState(null);
   const [showBadgesDrawer, setShowBadgesDrawer] = useState(false);
-  const [solveTime, setSolveTime] = useState(null);
+  const [elapsedMs, setElapsedMs] = useState(null);
   const [showWinConfetti, setShowWinConfetti] = useState(false);
   const [hasCelebratedWin, setHasCelebratedWin] = useState(false);
   const [revealSolution, setRevealSolution] = useState(false);
@@ -142,17 +142,20 @@ export default function WordleGame() {
   }, [winStorageKey]);
 
   // Update stats when game ends using profileManager
-  const updateStats = useCallback((won, guessCount, latestGuesses, revealedSolution = solution) => {
+  const updateStats = useCallback((won, guessCount, latestGuesses, revealedSolution = solution, duration = null) => {
     if (gameEndHandledRef.current) return;
     gameEndHandledRef.current = true;
 
     const sourceGuesses = latestGuesses || guessesRef.current;
     const confirmedGuesses = sourceGuesses.filter(guess => !guess.pending);
     const result = {
+      mode,
       date: mode === 'daily' ? gameDate : getTodayString(),
       win: won,
       attempts: guessCount,
-      puzzleId: mode === 'daily' ? `daily-${getTodayString()}` : `unlimited-${Date.now()}`,
+      elapsedMs: duration,
+      ...(duration === null ? {} : { time: duration / 1000 }),
+      puzzleId: mode === 'daily' ? `daily-${gameDate}` : `unlimited-${Date.now()}`,
       guesses: confirmedGuesses.map(g => ({ word: g.word, evaluation: g.evaluation })),
     };
     
@@ -212,15 +215,20 @@ export default function WordleGame() {
     gameEndHandledRef.current = false;
     prevWinRef.current = false;
     
+    setShowResultModal(false);
     // Track game start
     trackGameStart('wordle');
     startTimeRef.current = Date.now();
-    setSolveTime(null);
+    setElapsedMs(null);
 
     const savedState = targetMode === "daily" ? loadGameState(targetMode, targetLength) : null;
     
     // Check if we have an active game in storage matching this config, OR if it's daily and already completed
     if (savedState && (savedState.status === 'playing' || (targetMode === 'daily'))) {
+      setElapsedMs(Number.isFinite(savedState.elapsedMs) && savedState.elapsedMs >= 0 ? savedState.elapsedMs : null);
+      if (savedState.status === 'playing' && Number.isFinite(savedState.startedAt) && savedState.startedAt <= Date.now()) {
+        startTimeRef.current = savedState.startedAt;
+      }
       let restoredSolution = savedState.solution || (targetMode === 'daily' ? getDailyWord() : getRandomWord(targetLength));
       // CRITICAL: Validate word length matches
       restoredSolution = validateAndGetWord(restoredSolution, targetLength, targetMode);
@@ -285,22 +293,22 @@ export default function WordleGame() {
         const confirmedGuesses = guesses
           .filter(guess => !guess.pending)
           .map(({ word, evaluation }) => ({ word, evaluation }));
-        saveGameState(confirmedGuesses, gameStatus, solution, mode, wordLength);
+        saveGameState(confirmedGuesses, gameStatus, solution, mode, wordLength, elapsedMs, startTimeRef.current, gameDate ?? getTodayString());
     }
     
-    if (gameStatus !== 'playing') {
-        setTimeout(() => setShowResultModal(true), 1500);
-    } else {
-        setShowResultModal(false);
-    }
-  }, [guesses, gameStatus, solution, mode, wordLength, view]);
+  }, [guesses, gameStatus, solution, mode, wordLength, view, elapsedMs, gameDate]);
 
+  useEffect(() => {
+    if (view !== 'GAME' || gameStatus === 'playing') return;
+    const timer = setTimeout(() => setShowResultModal(true), 1500);
+    return () => clearTimeout(timer);
+  }, [gameStatus, view]);
 
   // --- Game Actions ---
   const handlePlayAgain = () => {
     setShowResultModal(false);
     setIsChecking(false);
-    setSolveTime(null);
+    setElapsedMs(null);
     setShowWinConfetti(false);
     setRevealSolution(false);
     gameEndHandledRef.current = false;
@@ -343,20 +351,20 @@ export default function WordleGame() {
       return;
     }
 
+    const duration = startTimeRef.current ? Date.now() - startTimeRef.current : null;
     if (feedback ? feedback.won : guessEntry.word === solution) {
-      // Calculate solve time
-      const timeInSeconds = startTimeRef.current ? Math.floor((Date.now() - startTimeRef.current) / 1000) : 0;
-      setSolveTime(timeInSeconds);
+      setElapsedMs(duration);
       
       setGameStatus('won');
       showToast(getWinMessage(confirmedCount), 'success');
-      updateStats(true, confirmedCount, nextGuesses, feedback?.solution);
+      updateStats(true, confirmedCount, nextGuesses, feedback?.solution, duration);
       return;
     }
 
     if (confirmedCount >= MAX_GUESSES) {
+      setElapsedMs(duration);
       setGameStatus('lost');
-      updateStats(false, confirmedCount, nextGuesses, feedback?.solution);
+      updateStats(false, confirmedCount, nextGuesses, feedback?.solution, duration);
     }
   }, [gameStatus, solution, showToast, updateStats, getWinMessage]);
 
@@ -436,6 +444,10 @@ export default function WordleGame() {
   // Keyboard Event Listener
   useEffect(() => {
     const handleKeyDown = (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey ||
+          document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]') ||
+          e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest('input, textarea, select, button, a[href]') && ['Enter', ' '].includes(e.key))) return;
+      if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return;
       const key = e.key.toUpperCase();
       if (key === 'ENTER' || key === 'BACKSPACE') {
         onKey(key);
@@ -466,15 +478,15 @@ export default function WordleGame() {
   }, [gameStatus, hasCelebratedWin, winStorageKey]);
 
   // --- Render ---
+  const solveTime = elapsedMs === null ? null : Math.floor(elapsedMs / 1000);
 
   if (view === 'MENU') {
-      return (
-        <ModeSelection 
-          onSelectMode={startGame} 
-          isGroupGame={isGroupGame}
-          groupName={groupName}
-        />
-      );
+    return (
+      <>
+        <GameHeader title="Wordle" returnUrl={returnUrl} returnLabel={returnLabel} />
+        <ModeSelection dailyDate={dailyDate} onSelectMode={startGame} isGroupGame={isGroupGame} groupName={groupName} />
+      </>
+    );
   }
 
   return (
@@ -494,7 +506,7 @@ export default function WordleGame() {
       />
 
       {/* Result Modal */}
-      <Modal
+      <GameCompletion
         isOpen={showResultModal}
         title={gameStatus === 'won' ? 'Solved!' : 'So close!'}
         onClose={() => setShowResultModal(false)}
@@ -536,7 +548,7 @@ export default function WordleGame() {
             <div className="rounded-xl border border-border-default bg-card px-3 py-2 text-center">
               <div className="text-xs uppercase tracking-wide text-text-muted">Time</div>
               <div className="text-lg font-bold text-foreground">
-                {solveTime !== null ? `${Math.floor(solveTime / 60)}:${(solveTime % 60).toString().padStart(2, '0')}` : '?'}
+                {solveTime !== null ? `${Math.floor(solveTime / 60)}:${(solveTime % 60).toString().padStart(2, '0')}` : '—'}
               </div>
             </div>
           </div>
@@ -548,7 +560,7 @@ export default function WordleGame() {
                 guesses: confirmedGuesses,
                 win: true
               }}
-              puzzleNumber={mode === 'daily' ? `#${getTodayString()}` : ''}
+              puzzleNumber={mode === 'daily' ? `#${gameDate}` : ''}
             />
           )}
 
@@ -587,11 +599,12 @@ export default function WordleGame() {
             </button>
           </div>
         </div>
-      </Modal>
+      </GameCompletion>
 
       {/* Unified GameHeader - consistent with all other games */}
       <GameHeader
         title={mode === 'unlimited' ? `Wordle ${wordLength}` : 'Wordle'}
+        puzzleDate={mode === 'daily' ? gameDate : undefined}
         onHowToPlay={openHowToPlay}
         onStats={() => setShowStats(true)}
         onBadges={() => setShowBadgesDrawer(true)}

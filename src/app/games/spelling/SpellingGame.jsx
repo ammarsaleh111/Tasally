@@ -1,12 +1,13 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import useHydrated from '@/hooks/useHydrated';
 import GameHeader from '@/components/GameHeader';
 import HoneycombGridEnhanced from '@/components/HoneycombGridEnhanced';
 import Toast from '@/components/Toast';
 import Modal from '@/components/Modal';
 import WinConfettiOverlay from '@/components/WinConfettiOverlay';
-import ShareResults from '@/components/ShareResults';
+import GameCompletion from '@/components/GameCompletion';
 import BadgeToastQueue from '@/components/BadgeToastQueue';
 import BadgeDetailsSheet from '@/components/BadgeDetailsSheet';
 import BadgeEarnedRecap from '@/components/BadgeEarnedRecap';
@@ -38,6 +39,7 @@ import { useRankedRound } from "@/hooks/useRankedRound";
 import { submitResult } from '@/utils/resultsClient';
 
 export default function SpellingBeePage({ puzzle }) {
+  const hydrated = useHydrated();
   const { returnUrl, returnLabel, isGroupGame, groupName, groupId } = useGameContext();
   const rankedRound = useRankedRound("spelling", puzzle?.date, groupId);
 
@@ -344,7 +346,10 @@ export default function SpellingBeePage({ puzzle }) {
   useEffect(() => {
     const handleKeyPress = (e) => {
       if (isTutorialOpen) return;
-      if (showStats) return;
+      if (showStats || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey ||
+          document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]') ||
+          e.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      if (e.key === 'Enter' && e.target?.closest?.('button, a[href], summary')) return;
 
       const key = e.key.toLowerCase();
 
@@ -389,7 +394,7 @@ export default function SpellingBeePage({ puzzle }) {
     }
   };
 
-  if (!puzzle) {
+  if (!hydrated || !puzzle) {
     return (
       <div className="min-h-[100dvh] bg-background flex items-center justify-center overflow-x-hidden">
         <div className="text-xl text-text-muted">Loading puzzle...</div>
@@ -403,6 +408,9 @@ export default function SpellingBeePage({ puzzle }) {
   return (
     <div className="min-h-[100dvh] bg-background pb-20 overflow-x-hidden">
       <GameHeader
+        puzzleDate={puzzle.date}
+        status={`${foundWords.length} words found. ${score} points. ${rank.name}.`}
+        outcome={isComplete ? 'Spelling Bee complete.' : ''}
         title="Spelling Bee"
         onHowToPlay={openHowToPlay}
         onStats={() => setShowStats(true)}
@@ -413,7 +421,7 @@ export default function SpellingBeePage({ puzzle }) {
         returnLabel={returnLabel}
       />
 
-      <main className="relative max-w-5xl mx-auto px-4 pt-4">
+      <div className="relative max-w-5xl mx-auto px-4 pt-4">
         {puzzle.story && <p className="mb-4 text-center">{puzzle.story}</p>}
         <WinConfettiOverlay
           active={showWinConfetti}
@@ -575,21 +583,16 @@ export default function SpellingBeePage({ puzzle }) {
 
             {/* Complete Message */}
             {isComplete && (
-              <div className="mt-6 bg-wordle-correct rounded-lg shadow-lg p-6 text-center text-button-text">
-                <div className="text-3xl mb-2">🎉</div>
-                <div className="text-2xl font-bold mb-2">Congratulations!</div>
-                <div className="text-lg mb-4">You found all {foundWords.length} words!</div>
-                <ShareResults text={generateShareText(currentGameStats, puzzle.date)} />
+              <GameCompletion title="Spelling Bee complete!" share={{ text: generateShareText(currentGameStats, puzzle.date) }}>
+                <p className="text-center">You found all {foundWords.length} words.</p>
                 <BadgeEarnedRecap badges={badgeUnlocks} />
-                <div className="mt-3">
-                  <BadgesProgressWidget variant="compact" />
-                </div>
-              </div>
+                <BadgesProgressWidget variant="compact" />
+              </GameCompletion>
             )}
           </div>
 
         </div>
-      </main>
+      </div>
 
       {/* Modals */}
       <Modal isOpen={showStats} onClose={() => setShowStats(false)} title="Statistics">

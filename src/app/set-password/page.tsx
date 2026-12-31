@@ -32,7 +32,7 @@ export default function SetPasswordPage() {
   }
 
   return (
-    <main className="mx-auto max-w-sm px-5 py-16">
+    <div className="mx-auto max-w-sm px-5 py-16">
       <h1 className="mb-4 text-2xl font-bold">Set your Tasally password</h1>
       {!done && <form onSubmit={submit} className="grid gap-3">
         <label>
@@ -44,6 +44,6 @@ export default function SetPasswordPage() {
       </form>}
       {message && <p className="my-4" role="status">{message}</p>}
       <Link className="mt-4 inline-block underline" href="/login">Return to sign in</Link>
-    </main>
+    </div>
   );
 }

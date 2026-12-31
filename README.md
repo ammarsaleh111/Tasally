@@ -354,6 +354,7 @@ tasally/
 │   ├── db/                    # Drizzle schema (3 files)
 │   ├── server/                # Server utils + 10 scoring modules
 │   ├── data/                  # Puzzle data (5 months × 7 games = 35 JSONs)
+│   ├── proxy.ts               # Request locale and canonical host routing
 │   └── types/                 # TypeScript declarations
 │
 ├── public/
@@ -368,7 +369,6 @@ tasally/
 ├── .github/                   # Copilot instructions
 ├── package.json
 ├── drizzle.config.ts
-├── middleware.ts
 ├── next.config.mjs
 ├── tsconfig.json
 └── eslint.config.mjs

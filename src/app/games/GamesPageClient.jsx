@@ -3,7 +3,8 @@
 import { isPremiumGame } from '@/lib/premium-games';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { getAllStats } from '@/utils/profileManager';
+import DailyCompletion from "@/components/DailyCompletion";
+import { getAllStats, getDailyCompletion } from '@/utils/profileManager';
 import { getActiveTheme } from '@/utils/themeEngine';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import SiteHeader from '@/components/SiteHeader';
@@ -107,7 +108,7 @@ export default function GamesPage() {
     <div className="min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
       <SiteHeader />
       
-      <main className="max-w-7xl mx-auto px-4 py-8 animate-fade-in-up">
+      <div className="max-w-7xl mx-auto px-4 py-8 animate-fade-in-up">
         {/* Seasonal Page Header */}
         <div className="text-center mb-10">
           <SeasonPageHeader 
@@ -172,6 +173,7 @@ export default function GamesPage() {
                 game={game}
                 gameTheme={gameTheme}
                 activeTheme={activeTheme}
+                completion={getDailyCompletion(game.id, gameStats)}
                 hasStreak={hasStreak}
                 streak={streak}
                 index={index}
@@ -202,13 +204,13 @@ export default function GamesPage() {
             <SeasonIcon index={1} />
           </Link>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
 
 // Season-aware Game Card Component
-function SeasonGameCard({ game, gameTheme, activeTheme, hasStreak, streak, index, offlineReady }) {
+function SeasonGameCard({ game, gameTheme, activeTheme, completion, hasStreak, streak, index, offlineReady }) {
   const { pack } = useSeasonIdentity();
   const { isOnline } = useNetworkStatus();
   
@@ -250,7 +252,8 @@ function SeasonGameCard({ game, gameTheme, activeTheme, hasStreak, streak, index
             {isPremiumGame(game.id) && <span className="text-xs font-medium">Premium</span>}
             {pack && <span className="text-sm opacity-50">{pack.microIcons[2]}</span>}
           </h2>
-          {hasStreak && (
+          <DailyCompletion completion={completion} />
+          {hasStreak && !completion && (
             <span 
               className="
                 inline-flex items-center gap-1 

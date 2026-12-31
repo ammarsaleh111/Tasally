@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
+import React, { useState, useEffect, useId } from "react";
+import Modal from "./Modal";
 import { signIn } from "next-auth/react";
 import { clearGuestId, getGuestId } from "@/utils/guestManager";
 import { logout, useAppSession } from "@/utils/sessionManager";
@@ -17,6 +17,8 @@ type View = "login" | "register" | "forgot" | "guest";
 
 export default function AuthModal({ isOpen, onClose, onSuccess, initialView }: AuthModalProps) {
   const session = useAppSession();
+  const formId = useId();
+  const errorId = `${formId}-error`;
   const [view, setView] = useState<View>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -129,31 +131,25 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialView }: A
 
   if (!isOpen || !mounted) return null;
 
-  const modalContent = (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="bg-[hsl(var(--card))] rounded-2xl shadow-xl p-6 w-full max-w-sm relative animate-fade-in-up mx-4">
-        <button
-          onClick={onClose}
-          className="absolute top-3 right-3 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
-          aria-label="Close"
-        >
-          ✕
-        </button>
+  const title = view === "login" ? "Sign In" : view === "register" ? "Create Account" : view === "forgot" ? "Reset Password" : "Continue as Guest";
 
-        <h2 className="text-xl font-bold mb-4 text-[hsl(var(--foreground))]">
-          {view === "login" ? "Sign In" : view === "register" ? "Create Account" : view === "forgot" ? "Reset Password" : "Continue as Guest"}
-        </h2>
-
+  return (
+    <Modal isOpen={isOpen} title={title} onClose={onClose}>
         {notice && <p role="status" className="mb-4 text-sm">{notice}</p>}
         {error && (
-          <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded px-3 py-2 mb-4">
+          <div id={errorId} role="alert" className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded px-3 py-2 mb-4">
             {error}
           </div>
         )}
 
         {view !== "guest" && (
-          <form onSubmit={handleCredentialsSubmit} className="space-y-3">
+          <form aria-label={title} onSubmit={handleCredentialsSubmit} className="space-y-3">
+            <label htmlFor={`${formId}-email`} className="block text-sm font-medium">Email</label>
             <input
+              aria-describedby={error ? errorId : undefined}
+              id={`${formId}-email`}
+              name="email"
+              autoComplete={view === "login" ? "username" : "email"}
               type="email"
               placeholder="Email"
               value={email}
@@ -161,7 +157,12 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialView }: A
               required
               className="w-full px-3 py-2 rounded bg-[hsl(var(--background))] border border-[hsl(var(--border))] text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))]"
             />
-            {view === "login" && <input
+            {view === "login" && <>
+              <label htmlFor={`${formId}-password`} className="block text-sm font-medium">Password</label>
+              <input
+              aria-describedby={error ? errorId : undefined}
+              id={`${formId}-password`}
+              name="password"
               type="password"
               autoComplete="current-password"
               placeholder="Password (min 8 chars)"
@@ -170,11 +171,12 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialView }: A
               required
               minLength={8}
               className="w-full px-3 py-2 rounded bg-[hsl(var(--background))] border border-[hsl(var(--border))] text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))]"
-            />}
+              />
+            </>}
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2 rounded bg-[hsl(var(--success))] text-white font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
+              className="w-full py-2 rounded bg-[hsl(var(--success))] text-success-foreground font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
             >
               {loading ? "..." : view === "login" ? "Sign In" : "Send email"}
             </button>
@@ -236,9 +238,6 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialView }: A
             </>
           ) : null}
         </div>
-      </div>
-    </div>
+    </Modal>
   );
-
-  return createPortal(modalContent, document.body);
 }

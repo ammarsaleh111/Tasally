@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import useHydrated from '@/hooks/useHydrated';
 import Link from 'next/link';
 import {
   getTodaysPuzzle,
@@ -16,7 +17,7 @@ import {
   generateShareText,
 } from './combinationsLogic';
 import FragmentSelector from '@/components/FragmentSelector';
-import Modal from '@/components/Modal';
+import GameCompletion from '@/components/GameCompletion';
 import Toast from '@/components/Toast';
 import GameHeader from '@/components/GameHeader';
 import LearningLogModal from '@/components/LearningLogModal';
@@ -40,6 +41,7 @@ import { useGameContext } from '@/hooks/useGameContext';
 import WinConfettiOverlay from '@/components/WinConfettiOverlay';
 
 export default function CombinationsPage() {
+  const hydrated = useHydrated();
   const { returnUrl, returnLabel, isGroupGame, groupName, groupId } = useGameContext();
   const [mode, setMode] = useState('daily'); // 'daily' | 'unlimited'
   const [puzzle, setPuzzle] = useState(() => getTodaysPuzzle());
@@ -115,6 +117,7 @@ export default function CombinationsPage() {
 
       if (mode === 'daily') {
         const result = {
+          mode,
           date: puzzle.date,
           win: true,
           score: gameState.score,
@@ -225,11 +228,16 @@ export default function CombinationsPage() {
 
   // Progress percentage
   const progressPercent = Math.min(100, (gameState.score / puzzle.targetScore) * 100);
+  if (!hydrated) return <p role="status" className="p-6 text-center">Loading puzzle…</p>;
+
   const gameComplete = gameState.gameStatus === 'won';
 
   return (
 <div className="h-screen flex flex-col overflow-hidden animate-fade-in-up">
       <GameHeader
+        puzzleDate={mode === 'daily' ? puzzle.date : undefined}
+        status={`${gameState.wordsFound.length} words found.`}
+        outcome={gameState.gameStatus === 'won' ? 'Puzzle complete.' : ''}
         title="Combinations"
         onHowToPlay={openHowToPlay}
         onStats={() => setShowStats(true)}
@@ -240,7 +248,7 @@ export default function CombinationsPage() {
         returnLabel={returnLabel}
       />
 
-<main className="flex-1 overflow-y-auto scrollbar-hide">
+<div className="flex-1 overflow-y-auto scrollbar-hide">
   <div className="flex flex-col items-center px-4 py-6 max-w-2xl mx-auto w-full min-h-full">
         {puzzle.story && <p className="mb-4 text-center">{puzzle.story}</p>}
         {/* Mode selector */}
@@ -409,7 +417,7 @@ export default function CombinationsPage() {
           </button>
         )}
       </div>
-      </main>
+      </div>
 
       <WinConfettiOverlay
         active={showWinConfetti}
@@ -419,7 +427,7 @@ export default function CombinationsPage() {
 
       {/* Result Modal */}
       {showResultModal && gameState.gameStatus === 'won' && (
-        <Modal onClose={() => setShowResultModal(false)}>
+        <GameCompletion isOpen={showResultModal} title="Puzzle complete" onClose={() => setShowResultModal(false)}>
           <div className="text-center p-6">
             <h2 className="text-3xl font-bold mb-4">🎉 Target Reached!</h2>
             
@@ -479,7 +487,7 @@ export default function CombinationsPage() {
               </button>
             </div>
           </div>
-        </Modal>
+        </GameCompletion>
       )}
 
       <TutorialPanel

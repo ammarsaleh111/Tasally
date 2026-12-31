@@ -51,7 +51,7 @@
         "A11Y-002"
       ],
       "cases": 4,
-      "required": false
+      "required": true
     }
   ]
 }

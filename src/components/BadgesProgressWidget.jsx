@@ -1,11 +1,15 @@
 'use client';
 
 import React, { useMemo } from 'react';
+import useHydrated from '@/hooks/useHydrated';
 import { getBadgeCounts, getNextBadge } from '@/utils/badgesUtils';
 
 const BadgesProgressWidget = ({ profile, variant = 'default' }) => {
-  const counts = useMemo(() => getBadgeCounts(profile), [profile]);
-  const nextBadge = useMemo(() => getNextBadge(profile), [profile]);
+  const hydrated = useHydrated();
+  const canReadProfile = Boolean(profile) || hydrated;
+  const counts = useMemo(() => canReadProfile ? getBadgeCounts(profile) : null, [canReadProfile, profile]);
+  const nextBadge = useMemo(() => canReadProfile ? getNextBadge(profile) : null, [canReadProfile, profile]);
+  if (!counts) return null;
 
   const progressPercent = Math.round((counts.ratio || 0) * 100);
 

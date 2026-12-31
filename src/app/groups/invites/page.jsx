@@ -27,7 +27,7 @@ export default function InvitesPage() {
     <div className="min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
       <SiteHeader />
 
-      <main className="max-w-2xl mx-auto px-4 py-8 animate-fade-in-up">
+      <div className="max-w-2xl mx-auto px-4 py-8 animate-fade-in-up">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold mb-2">📩 Group Invites</h1>
           <p className="text-[hsl(var(--muted-foreground))]">
@@ -124,7 +124,7 @@ export default function InvitesPage() {
             Back to Groups
           </Link>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

@@ -1,9 +1,11 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
+import useHydrated from '@/hooks/useHydrated';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import GameHeader from '@/components/GameHeader';
 import Modal from '@/components/Modal';
+import GameCompletion from '@/components/GameCompletion';
 import Toast from '@/components/Toast';
 import WinConfettiOverlay from '@/components/WinConfettiOverlay';
 import ShareResults from '@/components/ShareResults';
@@ -74,6 +76,7 @@ const getInitialState = (puzzle) => {
 };
 
 export default function StrandsGame({ puzzle, nextDate }) {
+  const hydrated = useHydrated();
   const router = useRouter();
   const query = useSearchParams();
   const canCycle = Boolean(nextDate);
@@ -185,6 +188,7 @@ export default function StrandsGame({ puzzle, nextDate }) {
     const timeSec = Math.floor((end - (startedAt || end)) / 1000);
 
     const achievements = recordGameResult('strands', {
+      mode: 'daily',
       date: puzzle.date,
       win: true,
       time: timeSec,
@@ -382,9 +386,14 @@ export default function StrandsGame({ puzzle, nextDate }) {
     prevWinRef.current = wonNow;
   }, [completedAt, hasCelebratedWin, winStorageKey]);
 
+  if (!hydrated) return <p role="status" className="p-6 text-center">Loading puzzle…</p>;
+
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-background">
+    <div className="min-h-dvh flex flex-col bg-background lg:h-dvh lg:overflow-hidden">
       <GameHeader
+        puzzleDate={puzzle?.date}
+        status={`${wordsFoundCount} of ${totalWords} words found. ${path.length ? path.map(([row, col]) => puzzle.grid[row][col]).join('') : ''}`}
+        outcome={completedAt ? 'All theme words found.' : ''}
         title="Strands"
         onHowToPlay={openHowToPlay}
         onStats={() => setStatsModal(true)}
@@ -401,7 +410,7 @@ export default function StrandsGame({ puzzle, nextDate }) {
       />
 
       {/* VIEWPORT-FIT CONTENT - NO SCROLL */}
-      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <div className="flex-1 flex flex-col lg:min-h-0 lg:flex-row">
         {puzzle ? (
           <>
             {/* DESKTOP SIDEBAR - Hidden on mobile */}
@@ -503,7 +512,7 @@ export default function StrandsGame({ puzzle, nextDate }) {
             </aside>
 
             {/* MAIN GRID AREA - Takes remaining space */}
-            <main className="flex-1 flex flex-col overflow-hidden">
+            <div className="flex-1 flex flex-col lg:min-h-0 lg:overflow-y-auto">
               {/* MOBILE TOP BAR - Only visible on mobile */}
               <div className="lg:hidden border-b border-border p-3 flex-shrink-0">
                 <div className="flex items-center justify-between gap-2">
@@ -525,7 +534,7 @@ export default function StrandsGame({ puzzle, nextDate }) {
               </div>
 
               {/* GRID CONTAINER - Centers vertically and horizontally */}
-              <div className="flex-1 flex items-center justify-center p-3 lg:p-6 overflow-hidden" data-tutorial="strands-grid">
+              <div className="flex-1 flex items-center justify-center p-3 lg:p-6" data-tutorial="strands-grid">
                 <div className="w-full max-w-[min(92vw,520px)] lg:max-w-[550px]">
                   <WinConfettiOverlay
                     active={showWinConfetti}
@@ -567,6 +576,8 @@ export default function StrandsGame({ puzzle, nextDate }) {
                         onStart={onStart}
                         onEnter={onEnter}
                         onEnd={onEnd}
+                        completed={Boolean(completedAt)}
+                        onCancel={() => { setIsDragging(false); setPath([]); }}
                       />
                     </div>
                   </div>
@@ -579,25 +590,25 @@ export default function StrandsGame({ puzzle, nextDate }) {
                   <button
                     onClick={handleHint}
                     disabled={completedAt || hintButtonText === 'All Revealed' || hintButtonText.includes('Hint Limit')}
-                    className="flex-1 py-2.5 px-3 rounded-xl border-2 border-amber-400 bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-900/20 dark:to-amber-900/30 text-amber-900 dark:text-amber-100 font-bold text-xs hover:shadow-md active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                    className="min-h-11 flex-1 py-2.5 px-3 rounded-xl border-2 border-amber-400 bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-900/20 dark:to-amber-900/30 text-amber-900 dark:text-amber-100 font-bold text-xs hover:shadow-md active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                   >
                     💡 {hintButtonText}
                   </button>
                   <button
                     onClick={handleReset}
-                    className="py-2.5 px-3 rounded-xl border border-border bg-surface text-xs font-semibold hover:bg-surface-hover transition-colors"
+                    className="min-h-11 min-w-11 py-2.5 px-3 rounded-xl border border-border bg-surface text-xs font-semibold hover:bg-surface-hover transition-colors"
                   >
                     Restart
                   </button>
                   <button
                     onClick={handleNewPuzzle}
-                    className="py-2.5 px-3 rounded-xl border border-border bg-surface text-xs font-semibold hover:bg-surface-hover transition-colors"
+                    className="min-h-11 min-w-11 py-2.5 px-3 rounded-xl border border-border bg-surface text-xs font-semibold hover:bg-surface-hover transition-colors"
                   >
                     New
                   </button>
                 </div>
               </div>
-            </main>
+            </div>
           </>
         ) : (
           <div className="flex-1 flex items-center justify-center text-text-muted">
@@ -609,26 +620,8 @@ export default function StrandsGame({ puzzle, nextDate }) {
         )}
       </div>
 
-      {/* MOBILE: FOUND WORDS BOTTOM SHEET */}
-      {showFoundWords && (
-        <div
-          className="lg:hidden fixed inset-0 bg-black/50 z-50 flex items-end animate-fade-in"
-          onClick={() => setShowFoundWords(false)}
-        >
-          <div
-            className="w-full bg-card rounded-t-2xl p-4 max-h-[70vh] overflow-y-auto animate-slide-up"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-bold text-lg">Found Words ({wordsFoundCount}/{totalWords})</h3>
-              <button
-                onClick={() => setShowFoundWords(false)}
-                className="w-8 h-8 rounded-full bg-surface hover:bg-surface-hover flex items-center justify-center"
-              >
-                ✕
-              </button>
-            </div>
-
+      <Modal isOpen={showFoundWords} onClose={() => setShowFoundWords(false)}
+        title={`Found words (${wordsFoundCount}/${totalWords})`}>
             {/* Progress bar */}
             <div className="h-2.5 bg-surface rounded-full overflow-hidden mb-4">
               <div
@@ -664,12 +657,10 @@ export default function StrandsGame({ puzzle, nextDate }) {
                 </div>
               </div>
             )}
-          </div>
-        </div>
-      )}
+      </Modal>
 
       {/* WIN MODAL */}
-      <Modal
+      <GameCompletion
         isOpen={winModal}
         title="🎉 Theme Completed!"
         onClose={() => setWinModal(false)}
@@ -732,7 +723,7 @@ export default function StrandsGame({ puzzle, nextDate }) {
             </button>
           </div>
         </div>
-      </Modal>
+      </GameCompletion>
 
       <BadgesDrawer
         isOpen={showBadgesDrawer}

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import useGridNavigation from '@/hooks/useGridNavigation';
 
 /**
  * FragmentSelector Component
@@ -12,13 +13,14 @@ const FragmentSelector = ({
   onFragmentClick,
   disabled = false,
 }) => {
+  const navigation = useGridNavigation(disabled ? [] : fragments.map((_, index) => index));
   const handleClick = (index) => {
     if (disabled) return;
     onFragmentClick(index);
   };
 
   return (
-    <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 w-full">
+    <div role="group" aria-label="Word fragments" onKeyDown={navigation.onKeyDown} className="grid grid-cols-3 sm:grid-cols-4 gap-3 w-full">
       {fragments.map((fragment, index) => {
         const isSelected = selectedIndices.includes(index);
         const selectionOrder = selectedIndices.indexOf(index) + 1;
@@ -26,6 +28,9 @@ const FragmentSelector = ({
         return (
           <button
             key={index}
+            type="button"
+            aria-pressed={isSelected}
+            {...navigation.tileProps(index)}
             onClick={() => handleClick(index)}
             disabled={disabled}
             aria-label={`Fragment "${fragment}"${isSelected ? `, selected as ${selectionOrder}` : ''}`}
@@ -33,7 +38,7 @@ const FragmentSelector = ({
               relative px-4 py-4 text-lg font-bold rounded-xl 
               transition-all duration-200 select-none
               ${isSelected 
-                ? 'bg-wordle-correct text-button-text shadow-lg transform scale-105 ring-2 ring-wordle-correct/50' 
+                ? 'bg-button-primary text-button-text shadow-lg transform scale-105 ring-2 ring-wordle-correct/50'
                 : 'bg-surface text-foreground border-2 border-card-border hover:border-wordle-correct/50 hover:bg-surface-hover'
               }
               ${!disabled && !isSelected ? 'cursor-pointer hover:scale-102 active:scale-95' : ''}

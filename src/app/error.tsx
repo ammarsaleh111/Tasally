@@ -47,25 +47,24 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
   };
 
   return (
-    <main 
+    <div
       className="min-h-[80vh] flex items-center justify-center p-4"
-      role="main"
       aria-labelledby="error-heading"
     >
       <Card variant="elevated" padding="lg" className="max-w-lg w-full text-center">
         {/* Error illustration */}
-        <div 
+        <div
           className="mb-6 select-none"
           aria-hidden="true"
         >
-          <div 
+          <div
             className="text-6xl mb-2"
             role="img" 
             aria-label="Warning"
           >
             ⚠️
           </div>
-          <div 
+          <div
             className="text-4xl font-bold"
             style={{ color: 'hsl(var(--destructive, 0 84% 60%))' }}
           >
@@ -90,7 +89,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
         </p>
 
         {/* Error ID (for support) */}
-        <div 
+        <div
           className="mb-6 p-3 rounded-lg text-sm font-mono"
           style={{ 
             backgroundColor: 'hsl(var(--muted) / 0.3)',
@@ -110,7 +109,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
 
         {/* Dev-only: show error message */}
         {isDev && error?.message && (
-          <div 
+          <div
             className="mb-6 p-3 rounded-lg text-left text-sm overflow-auto max-h-32"
             style={{ 
               backgroundColor: 'hsl(var(--destructive) / 0.1)',
@@ -166,6 +165,6 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
           If this keeps happening, please share the Error ID with support.
         </p>
       </Card>
-    </main>
+    </div>
   );
 }

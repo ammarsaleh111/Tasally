@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import { getProfile } from '@/utils/profileManager';
 
 /**
@@ -18,6 +18,7 @@ import { getProfile } from '@/utils/profileManager';
  * @param {boolean} isFloating - If true, renders as floating panel from icon
  */
 export default function FeedbackForm({ isOpen = true, onClose = () => {}, isFloating = false }) {
+  const id = useId();
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState('idle'); // idle, sending, success, error
   const [profile, setProfile] = useState(() => {
@@ -98,10 +99,10 @@ export default function FeedbackForm({ isOpen = true, onClose = () => {}, isFloa
           {/* Name (Read-only, prefilled) */}
           {profile?.name && (
             <div>
-              <label className="block text-sm font-medium text-text-muted mb-2">
+              <label htmlFor={`${id}-name`} className="block text-sm font-medium text-text-muted mb-2">
                 Your Name
               </label>
-              <input
+              <input id={`${id}-name`} name="name"
                 type="text"
                 value={profile.name}
                 readOnly
@@ -113,10 +114,10 @@ export default function FeedbackForm({ isOpen = true, onClose = () => {}, isFloa
 
           {/* Message */}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2">
+            <label htmlFor={`${id}-message`} className="block text-sm font-medium text-foreground mb-2">
               Message <span className="text-wordle-present">*</span>
             </label>
-            <textarea
+            <textarea id={`${id}-message`} name="message"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Share your thoughts, report a bug, or suggest a feature..."
@@ -230,10 +231,10 @@ export default function FeedbackForm({ isOpen = true, onClose = () => {}, isFloa
           {/* Name (Read-only, prefilled) */}
           {profile?.name && (
             <div>
-              <label className="block text-sm font-medium text-text-muted mb-2">
+              <label htmlFor={`${id}-name`} className="block text-sm font-medium text-text-muted mb-2">
                 Your Name
               </label>
-              <input
+              <input id={`${id}-name`} name="name"
                 type="text"
                 value={profile.name}
                 readOnly
@@ -245,10 +246,10 @@ export default function FeedbackForm({ isOpen = true, onClose = () => {}, isFloa
 
           {/* Message */}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2">
+            <label htmlFor={`${id}-message`} className="block text-sm font-medium text-foreground mb-2">
               Message <span className="text-wordle-present">*</span>
             </label>
-            <textarea
+            <textarea id={`${id}-message`} name="message"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Share your thoughts, report a bug, or suggest a feature..."

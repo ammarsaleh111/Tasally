@@ -41,9 +41,8 @@ export default function GamesError({ error, reset }: GamesErrorProps) {
   };
 
   return (
-    <main 
+    <div
       className="min-h-[80vh] flex items-center justify-center p-4"
-      role="main"
       aria-labelledby="error-heading"
     >
       <Card variant="elevated" padding="lg" className="max-w-lg w-full text-center">
@@ -52,7 +51,7 @@ export default function GamesError({ error, reset }: GamesErrorProps) {
           <div className="text-6xl mb-2" role="img" aria-label="Game controller">
             🎮
           </div>
-          <div 
+          <div
             className="text-3xl font-bold"
             style={{ color: 'hsl(var(--accent))' }}
           >
@@ -77,7 +76,7 @@ export default function GamesError({ error, reset }: GamesErrorProps) {
         </p>
 
         {/* Error ID */}
-        <div 
+        <div
           className="mb-6 p-3 rounded-lg text-sm font-mono"
           style={{ 
             backgroundColor: 'hsl(var(--muted) / 0.3)',
@@ -97,7 +96,7 @@ export default function GamesError({ error, reset }: GamesErrorProps) {
 
         {/* Dev error details */}
         {isDev && error?.message && (
-          <div 
+          <div
             className="mb-6 p-3 rounded-lg text-left text-sm overflow-auto max-h-32"
             style={{ 
               backgroundColor: 'hsl(var(--destructive) / 0.1)',
@@ -142,7 +141,7 @@ export default function GamesError({ error, reset }: GamesErrorProps) {
         </div>
 
         {/* Popular games quick links */}
-        <div 
+        <div
           className="mt-6 pt-6"
           style={{ borderTop: '1px solid hsl(var(--border))' }}
         >
@@ -196,6 +195,6 @@ export default function GamesError({ error, reset }: GamesErrorProps) {
           </div>
         </div>
       </Card>
-    </main>
+    </div>
   );
 }

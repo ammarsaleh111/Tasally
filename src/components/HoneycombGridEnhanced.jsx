@@ -1,5 +1,6 @@
 'use client';
 
+import useGridNavigation from '@/hooks/useGridNavigation';
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 
 /**
@@ -23,6 +24,7 @@ export default function HoneycombGridEnhanced({
   const containerRef = useRef(null);
   const [letterPositions, setLetterPositions] = useState({});
   const [isDragging, setIsDragging] = useState(false);
+  const navigation = useGridNavigation(disabled ? [] : [0, ...outerLetters.map((_, index) => index + 1)], 1);
   const [pointerPos, setPointerPos] = useState(null);
   const [selectedLetters, setSelectedLetters] = useState([]);
   const [clickedLetter, setClickedLetter] = useState(null);
@@ -210,6 +212,9 @@ export default function HoneycombGridEnhanced({
   return (
     <div 
       ref={containerRef}
+      role="group"
+      aria-label="Spelling Bee letters"
+      onKeyDown={navigation.onKeyDown}
       className="relative flex items-center justify-center select-none"
       style={{ height: '280px' }}
       onPointerMove={handlePointerMove}
@@ -276,9 +281,10 @@ export default function HoneycombGridEnhanced({
       </svg>
 
       {/* Center Hexagon */}
-      <div className="absolute z-[2]">
+      <div className="absolute z-[2] rounded-xl focus-within:outline-2 focus-within:outline-ring">
         <HexButton
           letter={centerLetter}
+          navigation={navigation.tileProps(0)}
           isCenter={true}
           onClick={() => handleLetterClick(centerLetter)}
           onPointerDown={(e) => handlePointerDown(e, centerLetter)}
@@ -298,13 +304,14 @@ export default function HoneycombGridEnhanced({
         return (
           <div
             key={`${letter}-${index}`}
-            className="absolute z-[2]"
+            className="absolute z-[2] rounded-xl focus-within:outline-2 focus-within:outline-ring"
             style={{
               transform: `translate(${x}px, ${y}px)`,
             }}
           >
             <HexButton
               letter={letter}
+              navigation={navigation.tileProps(index + 1)}
               isCenter={false}
               onClick={() => handleLetterClick(letter)}
               onPointerDown={(e) => handlePointerDown(e, letter)}
@@ -322,10 +329,12 @@ export default function HoneycombGridEnhanced({
 /**
  * Individual hexagon button
  */
-function HexButton({ letter, isCenter, onClick, onPointerDown, isClicked, isSelected, disabled }) {
+function HexButton({ letter, isCenter, onClick, onPointerDown, isClicked, isSelected, disabled, navigation }) {
   return (
     <button
       data-letter={letter}
+      type="button"
+      {...navigation}
       onClick={onClick}
       onPointerDown={onPointerDown}
       disabled={disabled}

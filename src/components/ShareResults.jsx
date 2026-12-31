@@ -127,7 +127,7 @@ function generateConnectionsGrid(result) {
 
 // Generate Crossword text
 function generateCrosswordText(result) {
-  if (!result || !result.time) return '';
+  if (!Number.isFinite(result?.time)) return '';
 
   const minutes = Math.floor(result.time / 60);
   const seconds = result.time % 60;
@@ -148,7 +148,7 @@ function generateNumbersText(result) {
 function generateTriviaText(result) {
   if (!result || result.score === undefined) return '';
 
-  return `🎓 ${result.score}/10`;
+  return Number.isFinite(result.correct) && Number.isFinite(result.total) ? `🎓 ${result.correct}/${result.total}` : `🎓 ${result.score} points`;
 }
 
 // Generate Strands text

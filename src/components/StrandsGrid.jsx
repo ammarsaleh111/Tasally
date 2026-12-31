@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
+import useGridNavigation from '@/hooks/useGridNavigation';
 import SelectionRibbon, { LockedWordRibbon } from './SelectionRibbon';
 
 /**
@@ -25,6 +26,8 @@ const StrandsGrid = ({
   onStart,
   onEnter,
   onEnd,
+  onCancel,
+  completed = false,
 }) => {
   const isPointerDownRef = useRef(false);
   const activePointerIdRef = useRef(null);
@@ -141,6 +144,7 @@ const StrandsGrid = ({
   const rows = grid.length;
   const cols = grid[0]?.length || 0;
 
+  const navigation = useGridNavigation(completed ? [] : Array.from({ length: rows * cols }, (_, index) => index), cols);
   const isInPath = (r, c) => path?.some(([pr, pc]) => pr === r && pc === c);
   const isLocked = (r, c) => lockedSet?.has(`${r},${c}`);
   const isHighlighted = (r, c) => highlightedSet?.has(`${r},${c}`);
@@ -210,10 +214,25 @@ const StrandsGrid = ({
         />
       )}
 
+      <p id="strands-keyboard-help" className="sr-only">Use the arrow keys to move. Press Space on adjacent letters to build a word, Enter to submit, or Escape to clear.</p>
       {/* Grid tiles */}
       <div
         ref={gridRef}
-        className={`grid gap-4 relative z-10 ${shouldShake ? 'animate-shake' : ''}`}
+        role="group"
+        aria-label="Strands tiles"
+        aria-describedby="strands-keyboard-help"
+        onKeyDown={event => {
+          if (event.key === 'Enter' && path.length) {
+            event.preventDefault();
+            onEnd?.();
+          } else if (event.key === 'Escape' && path.length) {
+            event.preventDefault();
+            onCancel?.();
+          } else {
+            navigation.onKeyDown(event);
+          }
+        }}
+        className={`grid gap-1.5 sm:gap-2 relative z-10 ${shouldShake ? 'animate-shake' : ''}`}
         style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
       >
         {grid.map((row, r) => (
@@ -225,8 +244,18 @@ const StrandsGrid = ({
             const hintedTile = getHintedTile(r, c);
             
             return (
-              <div
+              <button
+                type="button"
                 key={`${r}-${c}`}
+                disabled={completed}
+                aria-pressed={active}
+                aria-label={`${ch}, row ${r + 1}, column ${c + 1}${locked ? ', found word' : ''}`}
+                {...navigation.tileProps(r * cols + c)}
+                onClick={event => {
+                  if (event.detail !== 0) return;
+                  if (path.length) onEnter?.(r, c);
+                  else onStart?.(r, c);
+                }}
                 data-cell
                 data-r={r}
                 data-c={c}
@@ -270,7 +299,7 @@ const StrandsGrid = ({
                 ].filter(Boolean).join(' ')}
               >
                 {ch}
-              </div>
+              </button>
             );
           })
         ))}

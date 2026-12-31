@@ -96,10 +96,9 @@ const Toast = ({
 
   return (
     <div 
-      role="alert"
-      aria-live="polite"
+      role="status"
       className={`
-        fixed top-20 left-1/2 -translate-x-1/2 z-[80]
+        game-toast pointer-events-none
         flex items-center gap-2
         px-4 py-3 rounded-xl
         font-medium text-sm
@@ -128,7 +127,7 @@ const Toast = ({
         <button
           onClick={handleDismiss}
           className="
-            flex-shrink-0 ml-2 p-1 rounded-full
+            pointer-events-auto flex-shrink-0 ms-2 grid size-11 place-items-center rounded-full
             opacity-70 hover:opacity-100
             transition-opacity duration-200
             focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50

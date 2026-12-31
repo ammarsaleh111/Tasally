@@ -41,9 +41,8 @@ export default function LeaderboardError({ error, reset }: LeaderboardErrorProps
   };
 
   return (
-    <main 
+    <div
       className="min-h-[80vh] flex items-center justify-center p-4"
-      role="main"
       aria-labelledby="error-heading"
     >
       <Card variant="elevated" padding="lg" className="max-w-lg w-full text-center">
@@ -52,7 +51,7 @@ export default function LeaderboardError({ error, reset }: LeaderboardErrorProps
           <div className="text-6xl mb-2" role="img" aria-label="Trophy">
             🏆
           </div>
-          <div 
+          <div
             className="text-3xl font-bold"
             style={{ color: 'hsl(var(--accent))' }}
           >
@@ -77,7 +76,7 @@ export default function LeaderboardError({ error, reset }: LeaderboardErrorProps
         </p>
 
         {/* Error ID */}
-        <div 
+        <div
           className="mb-6 p-3 rounded-lg text-sm font-mono"
           style={{ 
             backgroundColor: 'hsl(var(--muted) / 0.3)',
@@ -97,7 +96,7 @@ export default function LeaderboardError({ error, reset }: LeaderboardErrorProps
 
         {/* Dev error details */}
         {isDev && error?.message && (
-          <div 
+          <div
             className="mb-6 p-3 rounded-lg text-left text-sm overflow-auto max-h-32"
             style={{ 
               backgroundColor: 'hsl(var(--destructive) / 0.1)',
@@ -148,6 +147,6 @@ export default function LeaderboardError({ error, reset }: LeaderboardErrorProps
           Rankings update every few minutes — check back soon!
         </p>
       </Card>
-    </main>
+    </div>
   );
 }

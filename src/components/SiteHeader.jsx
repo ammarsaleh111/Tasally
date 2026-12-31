@@ -6,9 +6,10 @@ import { useState, useEffect, useId, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { useTheme } from './ThemeProviderNew';
 import AuthButton from './AuthButton';
+import InstallAppHeaderButton from './InstallAppHeaderButton';
 import { logout, useAppSession } from '@/utils/sessionManager';
 
-export default function SiteHeader() {
+export default function SiteHeader({ showInstall = false } = {}) {
   const { appearance, toggleAppearance } = useTheme();
   const session = useAppSession();
   const pathname = usePathname();
@@ -34,7 +35,6 @@ export default function SiteHeader() {
     { href: '/premium', label: 'Premium', icon: '✨' },
     { href: '/profile', label: 'Profile', icon: '👤' },
     { href: '/themes', label: 'Themes', icon: '🎭' },
-    { href: '/premium', label: 'Premium', icon: '✦' },
     { href: '/leaderboard', label: 'Leaderboard', icon: '🏆' },
   ];
 
@@ -102,6 +102,7 @@ export default function SiteHeader() {
             <div className="flex items-center gap-2">
          
 
+              {showInstall && <div className="hidden lg:flex"><InstallAppHeaderButton /></div>}
               {/* Auth Button - Desktop */}
               <div className="hidden sm:block">
                 <AuthButton />
@@ -130,7 +131,7 @@ export default function SiteHeader() {
               <button 
                 onClick={toggleAppearance}
                 className="
-                  p-2.5 rounded-full
+                  min-h-11 min-w-11 grid place-items-center rounded-full
                   text-[hsl(var(--muted-foreground))]
                   hover:text-[hsl(var(--foreground))]
                   hover:bg-[hsl(var(--surface-hover))]
@@ -164,7 +165,7 @@ export default function SiteHeader() {
                 ref={menuButton}
                 onClick={() => setIsMobileMenuOpen(open => !open)}
                 className="
-                  lg:hidden p-2.5 rounded-lg
+                  lg:hidden min-h-11 min-w-11 grid place-items-center rounded-lg
                   text-[hsl(var(--muted-foreground))]
                   hover:text-[hsl(var(--foreground))]
                   hover:bg-[hsl(var(--surface-hover))]

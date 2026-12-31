@@ -1,19 +1,11 @@
 'use client';
 
 import React, { useEffect, useMemo } from 'react';
+import Modal from '@/components/Modal';
 import { buildBadgeViewModel, markBadgesSeen } from '@/utils/badgesUtils';
 import { getProfile } from '@/utils/profileManager';
 
 const BadgeDetailsSheet = ({ badge, isOpen, onClose, relatedBadges = [] }) => {
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const handleKey = (event) => {
-      if (event.key === 'Escape') onClose?.();
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [isOpen, onClose]);
-
   useEffect(() => {
     if (isOpen) {
       markBadgesSeen();
@@ -31,50 +23,7 @@ const BadgeDetailsSheet = ({ badge, isOpen, onClose, relatedBadges = [] }) => {
   if (!resolvedBadge) return null;
 
   return (
-    <div
-      className={`fixed inset-0 z-[90] transition-opacity ${
-        isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-      }`}
-      aria-hidden={!isOpen}
-    >
-      <div
-        className={`absolute inset-0 bg-black/40 transition-opacity ${
-          isOpen ? 'opacity-100' : 'opacity-0'
-        }`}
-        onClick={onClose}
-      />
-
-      <div
-        role="dialog"
-        aria-modal="true"
-        className={`
-          absolute bottom-0 left-0 right-0
-          md:top-0 md:right-0 md:left-auto md:h-full md:w-[420px]
-          bg-card border border-border shadow-2xl
-          rounded-t-3xl md:rounded-none md:rounded-l-3xl
-          transition-transform duration-300
-          ${isOpen ? 'translate-y-0 md:translate-x-0' : 'translate-y-full md:translate-x-full'}
-        `}
-      >
-        <div className="h-1.5 w-12 bg-muted-foreground/30 rounded-full mx-auto mt-3 md:hidden" />
-        <div className="flex items-start justify-between px-5 pt-4">
-          <div>
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">Badge Details</p>
-            <h3 className="text-xl font-bold text-foreground">{resolvedBadge.name}</h3>
-          </div>
-          <button
-            onClick={onClose}
-            className="w-10 h-10 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface-hover transition"
-            aria-label="Close badge details"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-        </div>
-
-        <div className="px-5 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] overflow-y-auto max-h-[88vh] md:max-h-full">
+    <Modal isOpen={isOpen} onClose={onClose} title={resolvedBadge.name} size="md">
           <div className="mt-4 flex items-center gap-4">
             <div className={`text-6xl ${resolvedBadge.earned ? 'badge-sparkle' : 'opacity-60 grayscale'}`} role="img" aria-label={resolvedBadge.name}>
               {resolvedBadge.icon}
@@ -138,9 +87,7 @@ const BadgeDetailsSheet = ({ badge, isOpen, onClose, relatedBadges = [] }) => {
               </div>
             </div>
           )}
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 };
 

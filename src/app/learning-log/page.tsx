@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 
 export default function LearningLogPage() {
   return (
-    <main className="mx-auto min-h-screen max-w-4xl px-4 py-10">
+    <div className="mx-auto min-h-screen max-w-4xl px-4 py-10">
       <h1 className="text-4xl font-bold text-foreground">Tasally Learning Log</h1>
       <p className="mt-4 leading-8 text-foreground/90">
         Use this page as a simple checkpoint for your daily growth. Move through the games below to
@@ -61,6 +61,6 @@ export default function LearningLogPage() {
           ))}
         </ul>
       </section>
-    </main>
+    </div>
   );
 }

@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import DocumentLocale from "@/components/DocumentLocale";
 import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProviderNew";
@@ -142,13 +144,15 @@ export const metadata = {
       },
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const isArabic = (await headers()).get("x-tasally-locale") === "ar";
+  const lang = isArabic ? "ar" : "en";
   const webSiteJsonLd = buildWebSiteJsonLd();
   const organizationJsonLd = buildOrganizationJsonLd();
   const buildVersion = getBuildVersion();
 
   return (
-    <html lang="en" className="dark">
+    <html lang={lang} dir={isArabic ? "rtl" : "ltr"} className="dark">
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${cairo.variable} antialiased bg-background text-foreground transition-colors duration-300`}
       >
@@ -160,6 +164,10 @@ export default function RootLayout({ children }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
+        <DocumentLocale />
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:inset-s-4 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-background focus:px-4 focus:py-3 focus:text-foreground">
+          {isArabic ? "انتقل إلى المحتوى" : "Skip to content"}
+        </a>
         <PWARegister buildVersion={buildVersion} />
         <AuthProvider>
           <SessionBridge />
@@ -172,9 +180,9 @@ export default function RootLayout({ children }) {
                       <SeasonIdentityProvider showBackground={true} showCorners={true} showParticles={false}>
                         <DominantThemeBanner />
                         <GlobalTutorial />
-                        <div className="relative z-10">
+                        <main id="main-content" tabIndex={-1} className="relative z-10">
                           {children}
-                        </div>
+                        </main>
                       </SeasonIdentityProvider>
                     </TutorialProvider>
                   </NotificationInitializer>

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import GameHeader from '@/components/GameHeader';
 // NOTE: Learning Log removed - Numbers is not a word-based game
 import StatisticsModal from '@/components/StatisticsModal';
+import GameCompletion from '@/components/GameCompletion';
 import ShareResults from '@/components/ShareResults';
 import BadgeToastQueue from '@/components/BadgeToastQueue';
 import BadgeDetailsSheet from '@/components/BadgeDetailsSheet';
@@ -190,6 +191,7 @@ export default function NumbersGame() {
     
     // Update stats using profileManager
     const result = {
+      mode,
       date: mode === 'daily' ? puzzle.date : getTodayString(),
       win: true,
       attempts: steps.length,
@@ -213,6 +215,7 @@ export default function NumbersGame() {
     
     // Update stats using profileManager
     const result = {
+      mode,
       date: mode === 'daily' ? puzzle.date : getTodayString(),
       win: false,
       attempts: steps.length,
@@ -296,6 +299,9 @@ export default function NumbersGame() {
   return (
     <div className="h-screen flex flex-col overflow-hidden animate-fade-in-up">
       <GameHeader
+        puzzleDate={mode === 'daily' ? puzzle.date : undefined}
+        status={`Target ${puzzle.target}. ${currentExpression || `${availableNumbers.length} numbers available`}.`}
+        outcome={gameWon ? 'Target reached.' : gameLost ? 'Puzzle ended. Target not reached.' : ''}
         title="Numbers"
         onHowToPlay={openHowToPlay}
         onStats={() => setShowStats(true)}
@@ -393,8 +399,8 @@ export default function NumbersGame() {
                   onClick={() => handleOperatorClick(op)}
                   disabled={selectedNumbers.length !== 2 || gameWon || gameLost}
                   className={`
-                    h-14 rounded-xl text-3xl font-bold
-                    bg-wordle-correct text-white
+                    min-h-14 min-w-11 rounded-xl text-3xl font-bold
+                    bg-button-primary text-button-text
                     transition-all duration-200
                     hover:scale-105 active:scale-95
                     disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100
@@ -432,7 +438,7 @@ export default function NumbersGame() {
           {availableNumbers.length === 1 && !gameWon && !gameLost && (
             <button
               onClick={handleCheckSolution}
-              className="w-full bg-wordle-correct text-white py-4 rounded-xl font-bold text-lg hover:scale-105 active:scale-95 transition-all"
+              className="w-full bg-button-primary text-button-text py-4 rounded-xl font-bold text-lg hover:scale-105 active:scale-95 transition-all"
             >
               Check Solution
             </button>
@@ -440,7 +446,7 @@ export default function NumbersGame() {
 
           {/* New Puzzle Button (after game ends) */}
           {(gameWon || gameLost) && (
-            <div className="space-y-4">
+            <GameCompletion title={gameWon ? "Target reached!" : "Puzzle complete"}>
               {/* Share Results */}
               {gameWon && (
                 <ShareResults
@@ -465,12 +471,12 @@ export default function NumbersGame() {
               {mode === 'practice' && (
                 <button
                   onClick={loadPuzzle}
-                  className="w-full bg-wordle-correct text-white py-4 rounded-xl font-bold text-lg hover:scale-105 active:scale-95 transition-all"
+                  className="w-full bg-button-primary text-button-text py-4 rounded-xl font-bold text-lg hover:scale-105 active:scale-95 transition-all"
                 >
                   New Puzzle
                 </button>
               )}
-            </div>
+            </GameCompletion>
           )}
 
           {/* Mode Toggle */}

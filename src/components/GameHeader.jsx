@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import GameFaqDrawer from '@/components/GameFaqDrawer';
 import { gameFaqs, resolveGameFaqKey } from '@/content/faqs';
 
@@ -11,7 +11,7 @@ const HeaderButton = ({ onClick, disabled, icon, label, locked, dataTutorial }) 
     disabled={disabled}
     data-tutorial={dataTutorial}
     className={`
-      flex items-center gap-1.5 px-3 py-2 rounded-xl min-h-[44px]
+      flex items-center justify-center gap-1.5 px-2 sm:px-3 py-2 rounded-xl min-h-11 min-w-11
       text-sm font-medium
       transition-all duration-200
       focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]
@@ -65,6 +65,9 @@ const GameHeader = ({
   returnUrl = '/games',
   returnLabel,
   faqKey,
+  puzzleDate,
+  status,
+  outcome,
 }) => {
   const canShowLearningLog = gameComplete || showLearningLog;
   const [showFaqDrawer, setShowFaqDrawer] = useState(false);
@@ -88,14 +91,15 @@ const GameHeader = ({
           transition-all duration-300
         "
       >
-        <div className="max-w-4xl mx-auto px-4">
-          <div className="flex items-center justify-between h-16">
+        <div className="max-w-4xl mx-auto px-2 sm:px-4">
+          <div className="flex items-center justify-between min-h-16">
             {/* Left Side - Navigation and How to Play */}
             <div className="flex items-center gap-1 sm:gap-2 flex-1">
               <Link 
-                href={returnUrl} 
+                href={returnUrl}
+                aria-label={returnLabel || (returnUrl === "/games" ? "Games" : "Back")}
                 className="
-                  flex items-center gap-1 px-2 sm:px-3 py-2 rounded-xl
+                  flex min-h-11 min-w-11 items-center justify-center gap-1 px-2 sm:px-3 py-2 rounded-xl
                   text-sm font-medium
                   text-[hsl(var(--muted-foreground))]
                   hover:text-[hsl(var(--foreground))]
@@ -129,10 +133,11 @@ const GameHeader = ({
             </div>
 
             {/* Center - Title and Mode Badge */}
-            <div className="flex flex-col items-center justify-center flex-shrink-0 px-2">
+            <div className="flex flex-col items-center justify-center min-w-0 px-1 sm:px-2">
               <h1 className="text-lg sm:text-2xl font-bold tracking-wide text-[hsl(var(--foreground))] text-center">
                 {title}
               </h1>
+              {puzzleDate && <time dateTime={puzzleDate} className="whitespace-nowrap text-xs text-muted-foreground">{puzzleDate}</time>}
               {(mode || themeBadge) && (
                 <div className="flex items-center gap-2 mt-0.5">
                   {mode && (
@@ -191,6 +196,8 @@ const GameHeader = ({
           </div>
         </div>
       </header>
+      <div className="sr-only" role="status" aria-atomic="true">{outcome ? '' : status}</div>
+      <div className="sr-only" role="alert" aria-atomic="true">{outcome}</div>
       {gameComplete && returnUrl === "/games" && !["spelling","strands","crossword"].includes(resolvedFaqKey) && (
         <div className="mx-auto my-3 max-w-4xl px-4 text-center">
           <Link href="/premium?from=groups" className="underline">Challenge friends in a private group · 33 EGP/month</Link>

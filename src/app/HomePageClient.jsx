@@ -6,11 +6,11 @@ import { useEffect, useState } from 'react';
 import SiteHeader from '@/components/SiteHeader';
 import HomeFaqSection from '@/components/HomeFaqSection';
 import HomePremiumFeature from '@/components/HomePremiumFeature';
-import InstallAppHeroButton from '@/components/InstallAppHeroButton';
-import { getAllStats, getUnlockedAchievements } from '@/utils/profileManager';
+import { getAllStats, getDailyCompletion, getUnlockedAchievements } from '@/utils/profileManager';
 import { useTutorial } from '@/hooks/useTutorial';
 import { GLOBAL_TUTORIAL } from '@/data/tutorials';
 import styles from './home.module.css';
+import DailyCompletion from "@/components/DailyCompletion";
 import HomeDailyPuzzle from './HomeDailyPuzzle';
 
 const games = [
@@ -85,15 +85,23 @@ function PlayerProgress() {
 }
 
 export default function Home() {
+  const [dailyStats, setDailyStats] = useState(null);
+  useEffect(() => {
+    const update = () => setDailyStats(getAllStats());
+    const frame = requestAnimationFrame(update);
+    window.addEventListener('storage', update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('storage', update);
+    };
+  }, []);
   const { openManual } = useTutorial(GLOBAL_TUTORIAL.id, { auto: false });
 
   return (
     <>
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:inset-s-4 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-background focus:px-4 focus:py-3 focus:text-foreground">Skip to puzzles</a>
-      <SiteHeader />
+      <SiteHeader showInstall />
       <div className={styles.home}>
-        <InstallAppHeroButton />
-        <main id="main-content" tabIndex={-1}>
+        <div>
           <section className={styles.hero} aria-labelledby="home-title">
             <div className={styles.heroContent}>
               <p className={styles.eyebrow}>Tasally <span aria-hidden="true">·</span> <span lang="ar">تسالي</span></p>
@@ -128,7 +136,10 @@ export default function Home() {
                     <div className={`${styles.gameMark} ${styles[color]}`} aria-hidden="true">
                       {mark.map((symbol, index) => <span key={index}>{symbol}</span>)}
                     </div>
-                    <div><h3>{name}</h3><p>{detail}</p></div>
+                    <div>
+                      <h3>{name}</h3><p>{detail}</p>
+                      <DailyCompletion completion={getDailyCompletion(key, dailyStats?.[key])} />
+                    </div>
                     <span className={styles.gameArrow} aria-hidden="true">↗</span>
                   </Link>
                 </li>
@@ -144,7 +155,7 @@ export default function Home() {
             <PlayerProgress />
             <HomeFaqSection />
           </div>
-        </main>
+        </div>
 
         <footer className={styles.footer}>
           <Link href="/" className={styles.footerBrand}>Tasally <span lang="ar">تسالي</span></Link>

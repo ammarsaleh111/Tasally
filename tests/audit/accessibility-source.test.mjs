@@ -19,15 +19,28 @@ test('A11Y-006b: root document does not force English for every locale', () => {
   assert.doesNotMatch(html, /lang=["']en["']/);
 });
 test('A11Y-009: all audited game surfaces contain a live region', () => {
-  const surfaces = ['src/components/WordleGrid.jsx', 'src/components/ConnectionsGrid.jsx', 'src/components/WaffleGrid.jsx', 'src/components/StrandsGrid.jsx', 'src/components/HoneycombGrid.jsx', 'src/app/games/crossword/page.jsx'];
-  const missing = surfaces.filter(path => !existsSync(path) || !/aria-live=|role=["'](status|alert)["']/.test(read(path)));
-  assert.deepEqual(missing, []);
+  const surfaces = [
+    'src/app/games/connections/page.jsx', 'src/app/games/waffle/page.js',
+    'src/app/games/combinations/page.js', 'src/app/games/numbers/page.jsx',
+    'src/app/games/trivia/page.jsx', 'src/app/games/spelling/SpellingGame.jsx',
+    'src/app/games/strands/StrandsGame.jsx',
+  ];
+  assert.match(read('src/components/GameHeader.jsx'), /role="status"/);
+  assert.match(read('src/components/GameHeader.jsx'), /role="alert"/);
+  for (const path of surfaces) {
+    assert.match(read(path), /<GameHeader\b[^]*?status=\{/);
+    assert.match(read(path), /<GameHeader\b[^]*?outcome=\{/);
+  }
+  for (const path of ['src/components/WordleGrid.jsx', 'src/app/games/crossword/page.jsx']) {
+    assert.match(read(path), /role="status"/);
+  }
 });
 test('A11Y-002: auth inputs have programmatic labels', () => {
   const source = read('src/components/AuthModal.tsx');
   const ids = new Set([...source.matchAll(/htmlFor=["']([^"']+)["']/g)].map(match => match[1]));
+  const dynamicIds = new Set([...source.matchAll(/htmlFor=\{(`[^`]+`)\}/g)].map(match => match[1]));
   const inputs = [...source.matchAll(/<input\b[\s\S]*?\/>/g)].map(match => match[0]);
   assert.ok(inputs.length, 'No inputs; revisit test after component changes');
-  const missing = inputs.filter(tag => !/aria-label=|aria-labelledby=/.test(tag) && !ids.has(/id=["']([^"']+)["']/.exec(tag)?.[1]));
+  const missing = inputs.filter(tag => !/aria-label=|aria-labelledby=/.test(tag) && !ids.has(/id=["']([^"']+)["']/.exec(tag)?.[1]) && !dynamicIds.has(/id=\{(`[^`]+`)\}/.exec(tag)?.[1]));
   assert.equal(missing.length, 0);
 });

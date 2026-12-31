@@ -23,7 +23,8 @@
     "test": "tsx --test tests/*.test.ts tests/*.test.mjs",
     "test:audit": "node scripts/run-audit-regressions.mjs",
     "test:audit:required": "node scripts/run-audit-regressions.mjs --required",
-    "test:browser:baseline": "node tests/browser/baseline.mjs"
+    "test:browser:baseline": "node tests/browser/baseline.mjs",
+    "test:browser:phase3": "node tests/browser/phase3.mjs"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.3",

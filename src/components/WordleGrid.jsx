@@ -1,6 +1,12 @@
 import React from 'react';
 import { LETTER_STATUS, MAX_GUESSES } from '../games/wordle/wordleLogic';
 
+const evaluationLabels = {
+  [LETTER_STATUS.CORRECT]: 'correct position',
+  [LETTER_STATUS.PRESENT]: 'in the word, wrong position',
+  [LETTER_STATUS.ABSENT]: 'not in the word',
+};
+
 const WordleGrid = React.memo(({ guesses, currentGuess, length = 5, isShaking = false, isChecking = false, gameStatus }) => {
   const hasActiveRow = guesses.length < MAX_GUESSES && gameStatus === 'playing';
   // Solution row removed per user request - checking logic handled in parent
@@ -16,8 +22,18 @@ const WordleGrid = React.memo(({ guesses, currentGuess, length = 5, isShaking = 
     }
   };
 
+  const completed = guesses.filter(guess => !guess.pending);
+  const lastGuess = completed.at(-1);
+  const feedback = lastGuess ? `Guess ${completed.length}: ${lastGuess.word.split('').map((letter, index) =>
+    `${letter.toUpperCase()}, ${evaluationLabels[lastGuess.evaluation?.[index]]}`).join('; ')}.` : '';
+
   return (
-    <div className={`w-full ${getMaxWidth()} mx-auto gap-1.5 mb-6 flex flex-col`}>
+    <>
+    <p className="sr-only" role="status" aria-atomic="true">{gameStatus === 'playing' ? feedback : ''}</p>
+    <p className="sr-only" role="alert" aria-atomic="true">
+      {gameStatus === 'won' ? `Wordle solved in ${completed.length} guesses.` : gameStatus === 'lost' ? 'Wordle ended. No guesses remaining.' : ''}
+    </p>
+    <div role="grid" aria-label="Wordle guesses" className={`w-full ${getMaxWidth()} mx-auto gap-1.5 mb-6 flex flex-col`}>
       {guesses.map((guess, i) => (
         <CompletedRow key={guess.id ?? i} guess={guess} length={length} />
       ))}
@@ -26,6 +42,7 @@ const WordleGrid = React.memo(({ guesses, currentGuess, length = 5, isShaking = 
         <EmptyRow key={i} length={length} />
       ))}
     </div>
+    </>
   );
 });
 WordleGrid.displayName = 'WordleGrid';
@@ -43,16 +60,18 @@ const CompletedRow = React.memo(({ guess, length }) => {
   const isWinningRow = guess.evaluation?.every(status => status === LETTER_STATUS.CORRECT);
   
   return (
-    <div className="relative w-full">
-      <div className={`grid ${getGridColsStyle(length)} gap-1.5 w-full ${isWinningRow ? 'animate-bounce-once' : ''}`}>
+    <div className="relative w-full" role="presentation">
+      <div role="row" className={`grid ${getGridColsStyle(length)} gap-1.5 w-full ${isWinningRow ? 'animate-bounce-once' : ''}`}>
         {guess.word.split('').map((letter, i) => (
           <div
             key={i}
+            role="gridcell"
+            aria-label={`${letter.toUpperCase()}, ${evaluationLabels[guess.evaluation?.[i]] || "checking"}`}
             className={`
-              aspect-square w-full border-2 flex items-center justify-center text-2xl sm:text-3xl font-bold text-[hsl(var(--button-text))] capitalize
-              ${guess.evaluation[i] === LETTER_STATUS.CORRECT ? 'bg-wordle-correct border-wordle-correct' : ''}
-              ${guess.evaluation[i] === LETTER_STATUS.PRESENT ? 'bg-wordle-present border-wordle-present' : ''}
-              ${guess.evaluation[i] === LETTER_STATUS.ABSENT ? 'bg-wordle-absent border-wordle-absent' : ''}
+              aspect-square w-full border-2 flex items-center justify-center text-2xl sm:text-3xl font-bold text-foreground capitalize
+              ${guess.evaluation?.[i] === LETTER_STATUS.CORRECT ? 'bg-button-primary text-button-text border-button-primary' : ''}
+              ${guess.evaluation?.[i] === LETTER_STATUS.PRESENT ? 'bg-wordle-present text-slate-950 border-wordle-present' : ''}
+              ${guess.evaluation?.[i] === LETTER_STATUS.ABSENT ? 'bg-wordle-absent text-slate-950 border-wordle-absent' : ''}
               animate-flip
             `}
             style={{ animationDelay: `${i * 100}ms` }}
@@ -72,16 +91,17 @@ const CurrentRow = React.memo(({ guess, length, isShaking = false, isChecking = 
   const emptyCells = Array.from(Array(emptyCount));
 
   return (
-    <div className={`relative w-full`}>
+    <div className="relative w-full" role="presentation">
       {isChecking && (
          <div className="absolute -top-6 w-full text-center text-xs font-bold text-text-muted animate-pulse tracking-widest uppercase">
            Checking...
          </div>
       )}
-      <div className={`grid ${getGridColsStyle(length)} gap-1.5 w-full ${isShaking ? 'animate-shake' : ''}`}>
+      <div role="row" className={`grid ${getGridColsStyle(length)} gap-1.5 w-full ${isShaking ? 'animate-shake' : ''}`}>
         {splitGuess.map((letter, i) => (
           <div
             key={i}
+            role="gridcell"
             className={`aspect-square w-full border-2 border-border-active flex items-center justify-center text-2xl sm:text-3xl font-bold text-foreground capitalize ${isChecking ? 'opacity-70 bg-surface-hover' : 'animate-pop'}`}
           >
             {letter}
@@ -90,6 +110,8 @@ const CurrentRow = React.memo(({ guess, length, isShaking = false, isChecking = 
         {emptyCells.map((_, i) => (
           <div
             key={i}
+            role="gridcell"
+            aria-label="Empty"
             className="aspect-square w-full border-2 border-border-default flex items-center justify-center"
           ></div>
         ))}
@@ -101,10 +123,12 @@ CurrentRow.displayName = 'CurrentRow';
 
 const EmptyRow = React.memo(({ length }) => {
   return (
-    <div className={`grid ${getGridColsStyle(length)} gap-1.5 w-full`}>
+    <div role="row" className={`grid ${getGridColsStyle(length)} gap-1.5 w-full`}>
       {Array.from(Array(length)).map((_, i) => (
         <div
           key={i}
+          role="gridcell"
+          aria-label="Empty"
           className="aspect-square w-full border-2 border-border-default flex items-center justify-center"
         ></div>
       ))}

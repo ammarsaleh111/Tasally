@@ -247,6 +247,28 @@ function generateUserId() {
 
 export const getTodayString = getCairoDateKey;
 
+function isDailyResult(gameName, result) {
+  if (!result) return false;
+  return result.mode === 'daily' || (result.mode === undefined && (
+    result.puzzleId === `${gameName}-${result.date}` ||
+    (gameName === 'wordle' && result.puzzleId === `daily-${result.date}`) ||
+    (gameName === 'spelling' && result.isComplete)
+  ));
+}
+
+export function getDailyCompletion(gameName, gameStats, date = getTodayString()) {
+  const result = gameStats?.lastDailyResult?.date === date
+    ? gameStats.lastDailyResult
+    : gameStats?.history?.find(entry => entry.date === date && isDailyResult(gameName, entry));
+  if (!result) return null;
+  return {
+    win: result.win ?? result.isComplete,
+    attempts: result.attempts,
+    score: result.score,
+    streak: result.streak ?? gameStats.currentStreak,
+  };
+}
+
 export function recordGameResult(gameName, result) {
   const profile = getProfile();
   const gameStats = profile.games[gameName];
@@ -256,6 +278,10 @@ export function recordGameResult(gameName, result) {
   const previous = dayIndex >= 0 ? gameStats.history[dayIndex] : null;
   const latest = !gameStats.lastPlayedDate || day >= gameStats.lastPlayedDate;
   const newDay = !previous;
+
+  const daily = isDailyResult(gameName, result) ? { ...result, date: day }
+    : isDailyResult(gameName, previous) ? previous : null;
+
 
   if (newDay) {
     gameStats.history.push({ ...result, date: day });
@@ -273,6 +299,12 @@ export function recordGameResult(gameName, result) {
     gameStats.currentStreak = streak;
     gameStats.longestStreak = Math.max(gameStats.longestStreak, streak);
     gameStats.lastPlayedDate = day;
+  }
+
+  if (daily && (!gameStats.lastDailyResult || daily.date >= gameStats.lastDailyResult.date)) {
+    const { date, win, attempts, score } = daily;
+    const streak = isDailyResult(gameName, result) ? gameStats.currentStreak : daily.streak;
+    gameStats.lastDailyResult = { date, win, attempts, score, streak };
   }
 
   if (result.attempts !== undefined) {

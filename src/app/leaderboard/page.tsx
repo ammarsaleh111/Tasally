@@ -194,7 +194,7 @@ export default function LeaderboardPage() {
     <div className="min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
       <SiteHeader />
       
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-4xl mx-auto px-4 py-8">
         {/* Seasonal Header */}
         <div className="text-center mb-8">
           <SeasonPageHeader 
@@ -211,7 +211,7 @@ export default function LeaderboardPage() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-8">
           {/* Game Select */}
           <div className="relative">
-            <select
+            <select aria-label="Leaderboard game"
               value={game}
               onChange={(e) => setGame(e.target.value)}
               className="
@@ -435,7 +435,7 @@ export default function LeaderboardPage() {
         }}
         initialView={authView}
       />
-      </main>
+      </div>
     </div>
   );
 }

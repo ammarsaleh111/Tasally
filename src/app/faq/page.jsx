@@ -47,7 +47,7 @@ export default function FaqPage() {
   const arabicSections = fullFaqSections.filter((section) => section.lang === "ar");
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-5xl px-4 py-8 sm:py-10">
+    <div className="mx-auto min-h-screen w-full max-w-5xl px-4 py-8 sm:py-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -132,6 +132,6 @@ export default function FaqPage() {
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

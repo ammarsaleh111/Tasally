@@ -1,4 +1,5 @@
 import React from 'react';
+import useGridNavigation from '@/hooks/useGridNavigation';
 
 const ConnectionsGrid = React.memo(({ 
   words, 
@@ -7,16 +8,20 @@ const ConnectionsGrid = React.memo(({
   isShaking = false,
   disabled = false 
 }) => {
+  const navigation = useGridNavigation(disabled ? [] : words.map((_, index) => index), 4);
   const isSelected = (word) => selectedWords.includes(word);
   
   return (
-    <div className={`
+    <div role="group" aria-label="Connections tiles" onKeyDown={navigation.onKeyDown} className={`
       grid grid-cols-4 gap-1.5 w-full max-w-xl mx-auto mb-6
       ${isShaking ? 'animate-shake' : ''}
     `}>
       {words.map((word, index) => (
         <button
-          key={`${word}-${index}`}
+          key={word}
+          type="button"
+          aria-pressed={isSelected(word)}
+          {...navigation.tileProps(index)}
           onClick={() => !disabled && onWordClick(word)}
           disabled={disabled}
           className={`

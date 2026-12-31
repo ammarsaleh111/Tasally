@@ -45,7 +45,7 @@ export default function InstallAppHeaderButton() {
         onClick={handleClick}
         type="button"
         className="
-          hidden md:inline-flex items-center gap-2
+          inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap
           px-3 py-1.5 rounded-full
           text-sm font-medium
           bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]
@@ -63,30 +63,8 @@ export default function InstallAppHeaderButton() {
         Install App
       </button>
 
-      {/* Mobile: compact icon button */}
-      <button
-        onClick={handleClick}
-        type="button"
-        className="
-          md:hidden inline-flex items-center justify-center
-          w-8 h-8 rounded-full
-          bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]
-          hover:opacity-90
-          transition-all duration-200
-          shadow-sm
-          focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]
-        "
-        aria-label="Install App"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-          <polyline points="7 10 12 15 17 10" />
-          <line x1="12" y1="15" x2="12" y2="3" />
-        </svg>
-      </button>
-
       {hint && (
-        <span className="hidden md:block text-xs text-[hsl(var(--muted-foreground))]" aria-live="polite">
+        <span className="absolute end-4 top-full max-w-48 rounded-md bg-card p-2 text-xs text-[hsl(var(--muted-foreground))]" aria-live="polite">
           {hint}
         </span>
       )}

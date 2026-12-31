@@ -229,7 +229,7 @@ export default function ProfilePage() {
     <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
       <SiteHeader />
       
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-4xl mx-auto px-4 py-8">
         {/* Seasonal Page Header */}
         <div className="text-center mb-6">
           <SeasonPageHeader 
@@ -375,7 +375,7 @@ export default function ProfilePage() {
         
         {/* Seasonal footer divider */}
         <SeasonDivider variant="gradient" className="mt-8" />
-      </main>
+      </div>
     </div>
   );
 }
@@ -849,7 +849,7 @@ const LearningLogTab = () => {
       {/* Filters */}
       <div className="flex flex-wrap gap-3 items-center">
         <div className="relative flex-1 min-w-[200px]">
-          <input
+          <input aria-label="Search saved words"
             type="text"
             placeholder="Search words..."
             value={searchQuery}
@@ -858,7 +858,7 @@ const LearningLogTab = () => {
           />
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">🔍</span>
         </div>
-        <select
+        <select aria-label="Filter words by game"
           value={gameFilter}
           onChange={(e) => setGameFilter(e.target.value)}
           className="px-4 py-2.5 bg-card border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-info/50 focus:border-info/50 transition-all duration-200 cursor-pointer"
@@ -1156,10 +1156,10 @@ const SettingsTab = ({ displayName, settings, onReminderToggle, isAuthenticated 
             <p className="text-sm text-muted-foreground mb-4">
               This action is permanent. All your progress, badges, and leaderboard rankings will be deleted and cannot be recovered.
             </p>
-            <label className="block text-sm font-medium text-foreground mb-2">
+            <label htmlFor="delete-account-confirmation" className="block text-sm font-medium text-foreground mb-2">
               Type DELETE to confirm
             </label>
-            <input
+            <input id="delete-account-confirmation"
               value={deleteInput}
               onChange={(e) => setDeleteInput(e.target.value)}
               placeholder="DELETE"
