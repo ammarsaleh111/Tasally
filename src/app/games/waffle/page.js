@@ -6,7 +6,7 @@ import Link from 'next/link';
 import {
   getTodaysPuzzle,
   getRandomPuzzle,
-  loadGameState,
+  restoreDailyGame,
   saveGameState,
   initializeGame,
   canSelectCell,
@@ -45,14 +45,7 @@ export default function WafflePage() {
   const { returnUrl, returnLabel, isGroupGame, groupName, groupId } = useGameContext();
   const [mode, setMode] = useState('daily'); // 'daily' | 'unlimited'
   const [puzzle, setPuzzle] = useState(() => getTodaysPuzzle());
-  const [gameState, setGameState] = useState(() => {
-    const currentPuzzle = getTodaysPuzzle();
-    const savedState = loadGameState();
-    if (savedState && savedState.date === currentPuzzle.date) {
-      return savedState;
-    }
-    return initializeGame(currentPuzzle);
-  });
+  const [gameState, setGameState] = useState(() => restoreDailyGame(puzzle));
   const [roundRevision, setRoundRevision] = useState(0);
   const rankedRound = useRankedRound("waffle", puzzle?.date, groupId, mode, roundRevision);
   const [toast, setToast] = useState(null);
@@ -216,12 +209,7 @@ export default function WafflePage() {
     setMode(newMode);
     if (newMode === 'daily') {
       const todaysPuzzle = getTodaysPuzzle();
-      const savedState = loadGameState();
-      if (savedState && savedState.date === todaysPuzzle.date) {
-        setGameState(savedState);
-      } else {
-        setGameState(initializeGame(todaysPuzzle));
-      }
+      setGameState(restoreDailyGame(todaysPuzzle));
       setPuzzle(todaysPuzzle);
     } else {
       const randomPuzzle = getRandomPuzzle();

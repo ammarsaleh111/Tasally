@@ -12,7 +12,6 @@
  */
 
 import { useMemo } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 
 type VisualState = "hidden" | "offline" | "syncing" | "synced" | "reconnected";
@@ -29,14 +28,11 @@ export default function SyncStatusIndicator() {
   }, [isOnline, isSyncing, pendingCount, showSyncedFlash, showReconnected]);
 
   return (
-    <AnimatePresence>
+    <>
       {state !== "hidden" && (
-        <motion.div
-          initial={{ opacity: 0, y: 20, scale: 0.9 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 20, scale: 0.9 }}
-          transition={{ duration: 0.25, ease: "easeOut" }}
-          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[9999]"
+        <div
+          role="status"
+          className="fixed bottom-4 inset-x-0 z-[9999] flex justify-center pointer-events-none motion-safe:animate-fade-in-up"
         >
           <div
             className={`
@@ -65,7 +61,7 @@ export default function SyncStatusIndicator() {
               </svg>
             )}
             {state === "syncing" && (
-              <svg className="h-4 w-4 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+              <svg className="h-4 w-4 shrink-0 motion-safe:animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 12a9 9 0 1 1-6.219-8.56" />
               </svg>
             )}
@@ -95,8 +91,8 @@ export default function SyncStatusIndicator() {
               {state === "reconnected" && "Back online"}
             </span>
           </div>
-        </motion.div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   );
 }

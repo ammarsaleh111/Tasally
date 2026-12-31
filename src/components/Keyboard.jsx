@@ -1,5 +1,5 @@
 import React from 'react';
-import { LETTER_STATUS } from '../games/wordle/wordleRules';
+import { LETTER_STATUS } from '@/app/games/wordle/wordleRules';
 
 const Keyboard = React.memo(({ onKey, keyStatuses, disabled = false }) => {
   const rows = [

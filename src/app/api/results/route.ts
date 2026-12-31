@@ -7,15 +7,16 @@ import { finishRound, rankedResultBody } from "@/server/rankedResults";
 import { eq } from "drizzle-orm";
 import { identities } from "@/db";
 import { NextResponse } from "next/server";
+import { fail } from "@/server/http";
 import { checkRateLimit, rateLimitResponse, buildRateLimitKey, RATE_LIMITS } from "@/lib/rateLimit";
 
 export async function POST(request: Request) {
   try {
     const identity = await resolveIdentity();
-    if (!identity) return NextResponse.json({ error: "Player identity required" }, { status: 403 });
+    if (!identity) return fail(403, "FORBIDDEN", "Player identity required");
     const expectedIdentity = request.headers.get(RESULT_IDENTITY_HEADER);
     if (expectedIdentity !== null && expectedIdentity !== identity.id) {
-      return NextResponse.json({ error: "Result belongs to a different identity" }, { status: 403 });
+      return fail(403, "FORBIDDEN", "Result belongs to a different identity");
     }
 
     const rateResult = await checkRateLimit(
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
     if (!rateResult.allowed) return rateLimitResponse(rateResult, "/api/results", identity.id);
 
     const parsed = rankedResultBody.safeParse(await request.json().catch(() => null));
-    if (!parsed.success) return NextResponse.json({ error: "A ranked round and answers are required" }, { status: 422 });
+    if (!parsed.success) return fail(422, "INVALID_RANKED_RESULT", "A ranked round and answers are required");
     const { gameKey, roundId, evidence } = parsed.data;
     if (isPremiumGame(gameKey)) {
       const denial = await checkPremiumAccess();
@@ -35,10 +36,10 @@ export async function POST(request: Request) {
       const [owner] = await tx.select({ userId: identities.userId }).from(identities)
         .where(eq(identities.id, identity.id)).for("update");
       if (!owner || owner.userId !== identity.userId) {
-        return NextResponse.json({ error: "Player identity changed. Sign in again before submitting." }, { status: 403 });
+        return fail(403, "FORBIDDEN", "Player identity changed. Sign in again before submitting.");
       }
       const verified = await finishRound(tx, identity.id, "daily", gameKey, roundId, evidence);
-      if (!verified) return NextResponse.json({ error: "This round or its answers could not be verified" }, { status: 422 });
+      if (!verified) return fail(422, "UNVERIFIED_ROUND", "This round or its answers could not be verified");
       const { won, moves, timeMs, dayKey, metadata } = verified;
       const result = computeScore({ gameKey, mode: "daily", success: won, attempts: moves, durationMs: timeMs, metadata });
       const userId = identity.userId;
@@ -54,6 +55,7 @@ export async function POST(request: Request) {
         durationMs: result.durationMs, attempts: result.attempts, success: result.success,
         playedAt: now, dayKey, monthKey: dayKey.slice(0, 7), metadata: result.metadata,
       }).onConflictDoNothing().returning({ id: gameResults.id, score: gameResults.score });
+      // Cached offline clients recognize this response by its exact message.
       if (!inserted) return NextResponse.json({ error: "Already submitted for this puzzle day" }, { status: 409 });
 
       await tx.insert(gameEvents).values({
@@ -63,6 +65,6 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("[results]", error);
-    return NextResponse.json({ error: "Failed to save result" }, { status: 500 });
+    return fail(500, "INTERNAL_ERROR", "Failed to save result");
   }
 }

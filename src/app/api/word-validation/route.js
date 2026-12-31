@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { isWordInLocalDictionary, addWordToLocalDictionary } from '@/utils/localDictionary';
-import { isValidWord } from '@/games/wordle/wordleLogic';
+import { isValidWord } from '@/app/games/wordle/wordleLogic';
 import { sanitizeWord, isRateLimited } from '@/utils/inputSanitizer';
 
 const WORDNIK_ENDPOINT = 'https://api.wordnik.com/v4/word.json';

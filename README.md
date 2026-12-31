@@ -1,6 +1,6 @@
 # 🎮 Tasally (تسالي)
 
-A premium daily puzzle games platform featuring **9 engaging games**, **7 seasonal themes**, **48 achievements**, a full **backend with auth/groups/leaderboards**, and a **PWA** install experience — inspired by the New York Times Games suite.
+A premium daily puzzle games platform featuring **9 engaging games**, **7 seasonal themes**, **49 achievements**, a full **backend with auth/groups/leaderboards**, and a **PWA** install experience — inspired by the New York Times Games suite.
 
 ## Tasally Premium
 
@@ -25,7 +25,7 @@ Play now:
 - https://tasally.tech/تسالي
 - https://tasally.tech/العاب-تسالي
 
-![Next.js](https://img.shields.io/badge/Next.js-16.1.1-black)
+![Next.js](https://img.shields.io/badge/Next.js-16.4.6-black)
 ![React](https://img.shields.io/badge/React-19.2-blue)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8)
 ![Drizzle ORM](https://img.shields.io/badge/Drizzle_ORM-0.45-green)
@@ -40,7 +40,7 @@ Play now:
 - [Features](#-features)
 - [Games (9)](#-games-9)
 - [Theme Engine (7 Themes)](#-theme-engine-7-seasonal-themes)
-- [Achievement System (48 Badges)](#-achievement-system-48-badges)
+- [Achievement System (49 Badges)](#-achievement-system-48-badges)
 - [Backend & API](#-backend--api)
 - [Groups & Social](#-groups--social)
 - [PWA & Install Experience](#-pwa--install-experience)
@@ -146,7 +146,7 @@ Theme architecture: `src/themes/` (registry, engine, tokens, types)
 
 ---
 
-## 🏆 Achievement System (48 Badges)
+## 🏆 Achievement System (49 Badges)
 
 Achievements span 10+ categories:
 
@@ -272,7 +272,7 @@ Features:
 
 | Layer          | Technology                                   |
 | -------------- | -------------------------------------------- |
-| **Framework**  | Next.js 16.1.1 (App Router, Turbopack)       |
+| **Framework**  | Next.js 16.4.6 (App Router, Turbopack)       |
 | **UI**         | React 19.2, Tailwind CSS 4, Framer Motion 12 |
 | **Fonts**      | Geist Sans, Geist Mono, Cairo (Arabic)       |
 | **Database**   | Neon PostgreSQL, Drizzle ORM 0.45            |
@@ -349,7 +349,6 @@ tasally/
 │   ├── hooks/                 # 10 custom React hooks
 │   ├── utils/                 # 32 utility modules
 │   ├── lib/                   # 15 server/client helpers
-│   ├── games/                 # Game logic (Wordle engine, word lists)
 │   ├── themes/                # Theme registry, engine, tokens (7 files)
 │   ├── db/                    # Drizzle schema (3 files)
 │   ├── server/                # Server utils + 10 scoring modules

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { getDailyWord, evaluateGuess, isValidWord, LETTER_STATUS } from '../src/games/wordle/wordleLogic.js';
+import { getDailyWord, evaluateGuess, isValidWord, LETTER_STATUS } from '../src/app/games/wordle/wordleLogic.js';
 import { getDailyPuzzle as getNumbersDaily, evaluateExpression } from '../src/app/games/numbers/numbersLogic.js';
 import { getDailyTrivia } from '../src/app/games/trivia/triviaLogic.js';
 import { getTodaysPuzzle as getWaffleToday, initializeGame as initWaffle, CELL_STATES } from '../src/app/games/waffle/waffleLogic.js';

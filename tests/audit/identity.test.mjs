@@ -13,7 +13,7 @@ function setup(t,cookies={}) {
 test('SEC-009a: cookie is not the bare identity identifier',async t=>{
   setup(t);
   const api=await loadRepoModule('src/lib/groups/identity.ts');
-  const value=/ammar_identity_id=([^;]+)/.exec(api.buildIdentityCookieHeader(id))?.[1];
+  const value=/tasally_identity_id=([^;]+)/.exec(api.buildIdentityCookieHeader(id))?.[1];
   assert.ok(value);assert.notEqual(value,id);
 });
 test('SEC-009b: unsigned cookie cannot resolve to a guest',async t=>{
@@ -50,9 +50,20 @@ test('SEC-010: linking an unrelated guest is refused without mutations',async t=
 test('SEC-009d: signed cookie verifies and tampering fails',async t=>{
   setup(t);
   const api=await loadRepoModule('src/lib/groups/identity.ts');
-  const value=/ammar_identity_id=([^;]+)/.exec(api.buildIdentityCookieHeader(id))[1];
+  const value=/tasally_identity_id=([^;]+)/.exec(api.buildIdentityCookieHeader(id))[1];
   globalThis.__tasally.cookies.ammar_identity_id=value;
   assert.equal(await api.getIdentityCookie(),id);
   globalThis.__tasally.cookies.ammar_identity_id=value.replace(id,'99999999-2222-4333-8444-555555555555');
   assert.equal(await api.getIdentityCookie(),null);
+});
+
+test('QA-004: a signed legacy cookie is accepted until the replacement is set', async t => {
+  setup(t);
+  const api = await loadRepoModule('src/lib/groups/identity.ts');
+  const value = /tasally_identity_id=([^;]+)/.exec(api.buildIdentityCookieHeader(id))[1];
+  globalThis.__tasally.cookies.ammar_identity_id = value;
+  assert.deepEqual(await api.getIdentityCookieState(), { id, needsRefresh: true });
+
+  globalThis.__tasally.cookies.tasally_identity_id = value;
+  assert.deepEqual(await api.getIdentityCookieState(), { id, needsRefresh: false });
 });

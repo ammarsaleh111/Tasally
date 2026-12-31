@@ -320,6 +320,13 @@ export const generateShareText = (gameState, puzzle) => {
   return lines.join('\n');
 };
 
+export const restoreDailyGame = (puzzle) => {
+  const saved = loadGameState();
+  return saved?.date === puzzle.date
+    ? { ...saved, solution: puzzle.solution }
+    : initializeGame(puzzle);
+};
+
 // Local storage functions
 const STORAGE_KEY = 'waffleGameState';
 const STATS_KEY = 'waffleStats';
@@ -327,8 +334,15 @@ const STATS_KEY = 'waffleStats';
 export const loadGameState = () => {
   if (typeof window === 'undefined') return null;
   try {
-    const saved = localStorage.getItem(getUserStorageKey(STORAGE_KEY));
-    return saved ? JSON.parse(saved) : null;
+    const key = getUserStorageKey(STORAGE_KEY);
+    const saved = localStorage.getItem(key);
+    const state = saved ? JSON.parse(saved) : null;
+    if (!state || typeof state !== 'object' || Array.isArray(state)) return null;
+    if (Object.hasOwn(state, 'solution')) {
+      delete state.solution;
+      saveGameState(state);
+    }
+    return state;
   } catch {
     return null;
   }
@@ -337,7 +351,8 @@ export const loadGameState = () => {
 export const saveGameState = (state) => {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(getUserStorageKey(STORAGE_KEY), JSON.stringify(state));
+    const { solution: _solution, ...progress } = state;
+    localStorage.setItem(getUserStorageKey(STORAGE_KEY), JSON.stringify(progress));
   } catch {
     // Ignore storage errors
   }

@@ -12,7 +12,7 @@ import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
 import { db, identities } from "@/db";
 import { eq } from "drizzle-orm";
-import { IDENTITY_COOKIE, signIdentity, verifyIdentity } from "./identityCookie";
+import { IDENTITY_COOKIE, readIdentityCookies, signIdentity } from "./identityCookie";
 export { IDENTITY_COOKIE } from "./identityCookie";
 
 /* ------------------------------------------------------------------ */
@@ -101,8 +101,11 @@ export function validateDisplayName(display: string): string | null {
 
 /** Read identity_id from secure cookie. */
 export async function getIdentityCookie(): Promise<string | null> {
-  const store = await cookies();
-  return verifyIdentity(store.get(IDENTITY_COOKIE)?.value);
+  return (await getIdentityCookieState()).id;
+}
+
+export async function getIdentityCookieState() {
+  return readIdentityCookies(await cookies());
 }
 
 /** Build the Set-Cookie header value for identity_id cookie. */

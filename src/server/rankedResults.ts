@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { getDailyGameData, DailyPuzzleUnavailableError } from "@/data/all-data";
 import { getCairoDateKey, isDateKey } from "@/data/all-data/utils/date";
 import { GAME_KEYS } from "@/data/all-data/keys";
-import { evaluateGuess, getDailyWord, getRandomWord, isValidWord, MAX_GUESSES } from "@/games/wordle/wordleLogic";
+import { evaluateGuess, getDailyWord, getRandomWord, isValidWord, MAX_GUESSES } from "@/app/games/wordle/wordleLogic";
 import { calculate, generateRandomPuzzle } from "@/app/games/numbers/numbersLogic";
 import { checkAnswer, generateRandomTrivia, getDailyTrivia } from "@/app/games/trivia/triviaLogic";
 import { checkGroup, MAX_MISTAKES } from "@/app/games/connections/connectionsLogic";

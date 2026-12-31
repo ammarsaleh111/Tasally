@@ -1,6 +1,17 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-export const IDENTITY_COOKIE = "ammar_identity_id";
+export const IDENTITY_COOKIE = "tasally_identity_id";
+const LEGACY_IDENTITY_COOKIE = "ammar_identity_id";
+
+type CookieStore = { get(name: string): { value: string } | undefined };
+
+export function readIdentityCookies(store: CookieStore): { id: string | null; needsRefresh: boolean } {
+  const current = verifyIdentity(store.get(IDENTITY_COOKIE)?.value);
+  if (current) return { id: current, needsRefresh: false };
+
+  const legacy = verifyIdentity(store.get(LEGACY_IDENTITY_COOKIE)?.value);
+  return { id: legacy, needsRefresh: legacy !== null };
+}
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const lifetime = 2 * 365 * 24 * 60 * 60;
 

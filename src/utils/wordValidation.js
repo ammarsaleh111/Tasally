@@ -18,7 +18,7 @@ export async function validateWordAsync(word) {
   } catch {
     // Previously cached game assets can still validate guesses offline.
     try {
-      const { isValidWord } = await import('@/games/wordle/wordleLogic');
+      const { isValidWord } = await import('@/app/games/wordle/wordleLogic');
       return { valid: isValidWord(normalized) };
     } catch {
       return { valid: false, unavailable: true };

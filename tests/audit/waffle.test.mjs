@@ -23,9 +23,16 @@ test('SEC-001b: client puzzle does not include solution',async t=>{
   const {puzzle}=await fresh(t);
   assert.equal(Object.hasOwn(puzzle,'solution'),false);
 });
-test('SEC-001c: reloaded state does not expose solution',async t=>{
-  const {logic,puzzle}=await fresh(t);
-  logic.saveGameState(logic.initializeGame(puzzle));
-  const state=logic.loadGameState();
-  assert.ok(state);assert.equal(Object.hasOwn(state,'solution'),false);
+test('SEC-001c: reloading legacy progress strips the saved solution and retains moves', async t => {
+  const { storage, logic, puzzle } = await fresh(t);
+  const progress = { ...logic.initializeGame(puzzle), movesUsed: 2 };
+  logic.saveGameState(progress);
+  const key = Object.keys(storage).find(key => key.endsWith('waffleGameState'));
+  storage[key] = JSON.stringify(progress);
+
+  const state = logic.loadGameState();
+  assert.equal(state.movesUsed, 2);
+  assert.equal(Object.hasOwn(state, 'solution'), false);
+  assert.equal(Object.hasOwn(JSON.parse(storage[key]), 'solution'), false);
+  assert.deepEqual(logic.restoreDailyGame(puzzle).solution, puzzle.solution);
 });

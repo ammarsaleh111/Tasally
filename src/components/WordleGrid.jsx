@@ -1,5 +1,5 @@
 import React from 'react';
-import { LETTER_STATUS, MAX_GUESSES } from '../games/wordle/wordleRules';
+import { LETTER_STATUS, MAX_GUESSES } from '@/app/games/wordle/wordleRules';
 
 const evaluationLabels = {
   [LETTER_STATUS.CORRECT]: 'correct position',

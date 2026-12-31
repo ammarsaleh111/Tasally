@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { DEFAULT_WORD_LENGTH, MAX_GUESSES, LETTER_STATUS, evaluateGuess } from './wordleRules';
 import { loadGameState, saveGameState } from './wordleStorage';
+import { useWordleKeyboard } from './useWordleKeyboard';
 import { validateWordAsync } from '@/utils/wordValidation';
 import WordleGrid from '@/components/WordleGrid';
 import Keyboard from '@/components/Keyboard';
@@ -416,24 +417,7 @@ export default function WordleGame({ dailyDate }) {
     }
   }, [isTutorialOpen, gameStatus, view, isChecking, currentGuess, wordLength, submitGuess]);
 
-  // Keyboard Event Listener
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey ||
-          document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]') ||
-          e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest('input, textarea, select, button, a[href]') && ['Enter', ' '].includes(e.key))) return;
-      if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return;
-      const key = e.key.toUpperCase();
-      if (key === 'ENTER' || key === 'BACKSPACE') {
-        onKey(key);
-      } else if (/^[A-Z]$/.test(key)) {
-        onKey(key);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onKey]);
+  useWordleKeyboard(onKey);
 
   useEffect(() => {
     const wonNow = gameStatus === 'won';
