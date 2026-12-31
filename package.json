@@ -20,7 +20,10 @@
     "validate:puzzles": "tsx scripts/validate-puzzles.ts",
     "test:puzzles": "tsx --test tests/daily-data.test.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts tests/*.test.mjs"
+    "test": "tsx --test tests/*.test.ts tests/*.test.mjs",
+    "test:audit": "node scripts/run-audit-regressions.mjs",
+    "test:audit:required": "node scripts/run-audit-regressions.mjs --required",
+    "test:browser:baseline": "node tests/browser/baseline.mjs"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.3",

@@ -44,3 +44,6 @@ next-env.d.ts
 # Local runtime data and browser traces
 /data/server/
 /.playwright-mcp/
+
+# Generated QA evidence
+/artifacts/

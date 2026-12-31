@@ -51,6 +51,29 @@ jobs:
       - name: Run all unit tests
         run: npm test
 
+      - name: Required audit regression contracts
+        run: npm run test:audit:required
+
+      - name: Record complete audit regression baseline (known defects)
+        id: audit_baseline
+        continue-on-error: true
+        run: |
+          mkdir -p artifacts/audit
+          set +e
+          npm run test:audit 2>&1 | tee artifacts/audit/regressions.tap
+          status=${PIPESTATUS[0]}
+          echo "audit regression exit status: $status" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: Upload regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-regressions
+          path: artifacts/audit/
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Production build (no production DB secrets)
         env:
           NODE_ENV: production
@@ -78,3 +101,36 @@ jobs:
           done
           curl -fsS --max-time 15 http://127.0.0.1:3000/api/health -o /dev/null
           API_BASE_URL=http://127.0.0.1:3000 npm run test:api
+
+      - name: Browser and accessibility baseline (non-blocking while audited defects remain)
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          DATABASE_URL: postgresql://tasally@127.0.0.1:55432/tasally
+          NEXTAUTH_URL: http://127.0.0.1:3001
+          API_BASE_URL: http://127.0.0.1:3001
+        run: |
+          set -euo pipefail
+          export TASALLY_BROWSER_TOOLS="${RUNNER_TEMP}/tasally-browser-tools"
+          npm install --prefix "$TASALLY_BROWSER_TOOLS" --no-save --package-lock=false --no-audit --no-fund playwright@1.56.1 axe-core@4.10.3
+          "$TASALLY_BROWSER_TOOLS/node_modules/.bin/playwright" install --with-deps chromium
+          export NEXTAUTH_SECRET="$(openssl rand -hex 32)"
+          export TASALLY_SERVER_DATA_DIR="${RUNNER_TEMP}/tasally-browser-data"
+          npm run dev -- --hostname 127.0.0.1 --port 3001 > "${RUNNER_TEMP}/tasally-browser-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in {1..60}; do
+            if curl -fsS --max-time 15 "$API_BASE_URL/api/health" -o /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS --max-time 15 "$API_BASE_URL/api/health" -o /dev/null
+          npm run test:browser:baseline
+
+      - name: Upload browser baseline evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-baseline
+          path: artifacts/browser-baseline/
+          if-no-files-found: ignore
+          retention-days: 14

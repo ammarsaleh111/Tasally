@@ -1,0 +1,57 @@
+{
+  "provenance": "Tasally audit 2026-12-31, master 1a2c957; adapted contracts, not byte-for-byte archive import",
+  "suites": [
+    {
+      "file": "data-001-storage.test.mjs",
+      "ids": [
+        "DATA-001"
+      ],
+      "cases": 4,
+      "required": false
+    },
+    {
+      "file": "identity.test.mjs",
+      "ids": [
+        "SEC-009",
+        "SEC-010"
+      ],
+      "cases": 4,
+      "required": false
+    },
+    {
+      "file": "waffle.test.mjs",
+      "ids": [
+        "SEC-001"
+      ],
+      "cases": 3,
+      "required": false
+    },
+    {
+      "file": "offline.test.mjs",
+      "ids": [
+        "PWA-006"
+      ],
+      "cases": 3,
+      "required": false
+    },
+    {
+      "file": "email.test.mjs",
+      "ids": [
+        "AUTH-001",
+        "AUTH-002"
+      ],
+      "cases": 4,
+      "required": true
+    },
+    {
+      "file": "accessibility-source.test.mjs",
+      "ids": [
+        "A11Y-006",
+        "A11Y-009",
+        "A11Y-002"
+      ],
+      "cases": 4,
+      "required": false
+    }
+  ]
+}
