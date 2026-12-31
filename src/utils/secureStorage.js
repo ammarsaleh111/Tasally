@@ -128,55 +128,10 @@ export function secureGetAllKeys() {
 }
 
 /**
- * Validate and sanitize all existing localStorage data
- * Call this on app initialization to clean up any compromised data
+ * Legacy compatibility entry point. Storage is not an HTML rendering context.
+ * Never rewrite or delete arbitrary browser keys: their formats and owners vary.
+ * Validate data at the owning feature's read boundary and escape at rendering.
  */
 export function sanitizeAllStoredData() {
-  if (typeof window === 'undefined') {
-    return;
-  }
-
-  try {
-    const keys = Object.keys(window.localStorage);
-    let cleanedCount = 0;
-
-    for (const key of keys) {
-      try {
-        const item = window.localStorage.getItem(key);
-        if (!item) continue;
-
-        const parsed = JSON.parse(item);
-        const sanitized = sanitizeStorageData(parsed);
-        const serialized = JSON.stringify(sanitized);
-
-        // Only update if data changed
-        if (serialized !== item) {
-          if (isSafeInput(serialized)) {
-            window.localStorage.setItem(key, serialized);
-            cleanedCount++;
-          } else {
-            // Remove unsafe data entirely
-            window.localStorage.removeItem(key);
-            cleanedCount++;
-          }
-        }
-      } catch (error) {
-        // If we can't parse/sanitize, remove it
-        window.localStorage.removeItem(key);
-        cleanedCount++;
-      }
-    }
-
-    if (cleanedCount > 0) {
-      console.log(`[SecureStorage] Sanitized ${cleanedCount} localStorage items`);
-    }
-  } catch (error) {
-    console.warn('[SecureStorage] Failed to sanitize all data:', error.message);
-  }
-}
-
-// Auto-sanitize on module load (client-side only)
-if (typeof window !== 'undefined') {
-  // Run sanitization after a short delay to not block initial render
-  setTimeout(sanitizeAllStoredData, 1000);
+  // Intentionally non-destructive. Existing values may be raw strings or JSON.
 }
