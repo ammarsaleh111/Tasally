@@ -32,18 +32,18 @@ function install(t) {
   });
   return storage;
 }
-let module;
+let storageModule;
 test('DATA-001a: module import leaves storage untouched after scheduled work', async t => {
   const storage = install(t);
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const before = storage.snapshot();
-  module = await import('../../src/utils/secureStorage.js');
+  storageModule = await import('../../src/utils/secureStorage.js');
   t.mock.timers.tick(1000);
   assert.deepEqual(storage.snapshot(), before);
 });
 async function sanitizer() {
-  module ??= await import('../../src/utils/secureStorage.js');
-  return module.sanitizeAllStoredData;
+  storageModule ??= await import('../../src/utils/secureStorage.js');
+  return storageModule.sanitizeAllStoredData;
 }
 test('DATA-001b: explicit sanitizer preserves plain values', async t => {
   const storage = install(t);
