@@ -12,6 +12,8 @@ import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
 import { db, identities } from "@/db";
 import { eq } from "drizzle-orm";
+import { IDENTITY_COOKIE, signIdentity, verifyIdentity } from "./identityCookie";
+export { IDENTITY_COOKIE } from "./identityCookie";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -28,7 +30,6 @@ export interface ResolvedIdentity {
 /* ------------------------------------------------------------------ */
 /*  Constants                                                          */
 /* ------------------------------------------------------------------ */
-export const IDENTITY_COOKIE = "ammar_identity_id";
 export const RESULT_IDENTITY_HEADER = "X-Tasally-Identity";
 export const DISPLAY_NAME_MIN = 3;
 export const DISPLAY_NAME_MAX = 20;
@@ -101,14 +102,14 @@ export function validateDisplayName(display: string): string | null {
 /** Read identity_id from secure cookie. */
 export async function getIdentityCookie(): Promise<string | null> {
   const store = await cookies();
-  return store.get(IDENTITY_COOKIE)?.value ?? null;
+  return verifyIdentity(store.get(IDENTITY_COOKIE)?.value);
 }
 
 /** Build the Set-Cookie header value for identity_id cookie. */
 export function buildIdentityCookieHeader(identityId: string): string {
   const maxAge = 60 * 60 * 24 * 365 * 2; // 2 years
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  return `${IDENTITY_COOKIE}=${identityId}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${secure}`;
+  return `${IDENTITY_COOKIE}=${signIdentity(identityId)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${secure}`;
 }
 
 /* ------------------------------------------------------------------ */

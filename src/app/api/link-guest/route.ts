@@ -1,90 +1,28 @@
-import { db, gameEvents, guestProfiles, gameResults } from "@/db";
 import { auth } from "@/lib/auth";
+import { getIdentityCookie, buildIdentityCookieHeader } from "@/lib/groups/identity";
+import { ensureIdentity } from "@/lib/groups/ensureIdentity";
+import { db, identities } from "@/db";
 import { eq } from "drizzle-orm";
-import { NextResponse } from "next/server";
 import { z } from "zod";
-import { checkRateLimit, rateLimitResponse, buildRateLimitKey, RATE_LIMITS } from "@/lib/rateLimit";
-import { createRequestTimer, logRequestMetrics, trackDbQuery } from "@/lib/observability";
-
-const LinkGuestSchema = z.object({
-  guestId: z.string().uuid(),
-});
 
 export async function POST(request: Request) {
-  const timer = createRequestTimer();
-  
+  const session = await auth();
+  if (!session?.user?.id) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  const parsed = z.object({ guestId: z.string().uuid() }).safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return Response.json({ error: "Invalid guest ID" }, { status: 400 });
+  const cookieId = await getIdentityCookie();
+  if (!cookieId) return Response.json({ error: "Guest ownership could not be verified" }, { status: 403 });
   try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const [owner] = await db.select().from(identities).where(eq(identities.id, cookieId)).limit(1);
+    if (!owner || (owner.userId && owner.userId !== session.user.id) ||
+        (owner.guestId ?? owner.id) !== parsed.data.guestId) {
+      return Response.json({ error: "Guest ownership could not be verified" }, { status: 403 });
     }
-
-    const userId = session.user.id;
-
-    // Rate limiting: 5/day per user
-    const rateLimitKey = buildRateLimitKey('link-guest', userId);
-    const rateResult = await checkRateLimit(
-      rateLimitKey,
-      RATE_LIMITS.LINK_GUEST.max,
-      RATE_LIMITS.LINK_GUEST.windowSeconds
-    );
-
-    if (!rateResult.allowed) {
-      logRequestMetrics({
-        route: '/api/link-guest',
-        method: 'POST',
-        statusCode: 429,
-        durationMs: timer.elapsed(),
-        rateLimited: true,
-        timestamp: new Date().toISOString(),
-      });
-      return rateLimitResponse(rateResult, '/api/link-guest', userId);
-    }
-
-    const payload = await request.json();
-    const parsed = LinkGuestSchema.safeParse(payload);
-
-    if (!parsed.success) {
-      return NextResponse.json({ error: "Invalid guest ID" }, { status: 400 });
-    }
-
-    const { guestId } = parsed.data;
-
-    const guest = await db.query.guestProfiles.findFirst({
-      where: eq(guestProfiles.id, guestId),
-    });
-    trackDbQuery();
-
-    if (!guest) {
-      return NextResponse.json({ error: "Guest profile not found" }, { status: 404 });
-    }
-
-    await db
-      .update(gameResults)
-      .set({ userId, guestId: null })
-      .where(eq(gameResults.guestId, guestId));
-    trackDbQuery();
-
-    await db
-      .update(gameEvents)
-      .set({ userId, guestId: null })
-      .where(eq(gameEvents.guestId, guestId));
-    trackDbQuery();
-
-    await db.delete(guestProfiles).where(eq(guestProfiles.id, guestId));
-    trackDbQuery();
-
-    logRequestMetrics({
-      route: '/api/link-guest',
-      method: 'POST',
-      statusCode: 200,
-      durationMs: timer.elapsed(),
-      timestamp: new Date().toISOString(),
-    });
-
-    return NextResponse.json({ linked: true });
-  } catch (error) {
-    console.error("[link-guest]", error);
-    return NextResponse.json({ error: "Failed to link guest" }, { status: 500 });
+    // Use the same transactional linking path as sign-in; never transfer by a supplied UUID alone.
+    const linked = await ensureIdentity(session.user.id, cookieId);
+    if (linked.id !== cookieId) return Response.json({ error: "Account already has a different player identity" }, { status: 409 });
+    return Response.json({ linked: true }, { headers: { "Set-Cookie": buildIdentityCookieHeader(linked.id), "Cache-Control": "no-store" } });
+  } catch {
+    return Response.json({ error: "Failed to link guest" }, { status: 500 });
   }
 }

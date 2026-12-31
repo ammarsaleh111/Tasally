@@ -11,7 +11,7 @@ import { createHash } from "node:crypto";
 import { emailInput, emailKey, emailLock } from "./emailAuth";
 import { buildRateLimitKey, checkRateLimit, getClientIP, RATE_LIMITS } from "./rateLimit";
 
-const IDENTITY_COOKIE = "ammar_identity_id";
+import { IDENTITY_COOKIE, verifyIdentity } from "./groups/identityCookie";
 
 const credentialsSchema = z.object({
   email: emailInput,
@@ -132,7 +132,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const userId = user.id;
       if (userId) {
         try {
-          const cookie = (await cookies()).get(IDENTITY_COOKIE)?.value ?? null;
+          const cookie = verifyIdentity((await cookies()).get(IDENTITY_COOKIE)?.value);
           await ensureIdentity(userId, cookie);
         } catch {
           // The background identity request retries this after sign-in.

@@ -21,7 +21,7 @@ test('SEC-009b: unsigned cookie cannot resolve to a guest',async t=>{
   const api=await loadRepoModule('src/lib/groups/identity.ts');
   assert.equal(await api.resolveIdentity(),null);
 });
-test('SEC-009c: public leaderboard does not expose the authorization identifier',async t=>{
+test('SEC-009c: public leaderboard identifier cannot authorize a guest session',async t=>{
   setup(t);
   globalThis.__tasally.db={execute:async()=>[{identity_id:id,total_points:120,total_time_ms:90000,games_played:12,wins:3,display_name:'Test player'}]};
   const api=await loadRepoModule('src/app/api/leaderboards/global/route.ts');
@@ -29,7 +29,9 @@ test('SEC-009c: public leaderboard does not expose the authorization identifier'
   assert.equal(res.status,200);
   const rows=(await res.json()).data.leaderboard;
   assert.ok(rows.length);
-  assert.ok(!rows.some(row=>Object.values(row).includes(id)));
+  const identityApi=await loadRepoModule('src/lib/groups/identity.ts');
+  globalThis.__tasally.cookies.ammar_identity_id=rows[0].identityId;
+  assert.equal(await identityApi.getIdentityCookie(),null);
 });
 test('SEC-010: linking an unrelated guest is refused without mutations',async t=>{
   setup(t);
@@ -43,4 +45,14 @@ test('SEC-010: linking an unrelated guest is refused without mutations',async t=
   const api=await loadRepoModule('src/app/api/link-guest/route.ts');
   const res=await api.POST(new Request('http://localhost/api/link-guest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guestId})}));
   assert.deepEqual({status:res.status,mutations},{status:403,mutations:[]});
+});
+
+test('SEC-009d: signed cookie verifies and tampering fails',async t=>{
+  setup(t);
+  const api=await loadRepoModule('src/lib/groups/identity.ts');
+  const value=/ammar_identity_id=([^;]+)/.exec(api.buildIdentityCookieHeader(id))[1];
+  globalThis.__tasally.cookies.ammar_identity_id=value;
+  assert.equal(await api.getIdentityCookie(),id);
+  globalThis.__tasally.cookies.ammar_identity_id=value.replace(id,'99999999-2222-4333-8444-555555555555');
+  assert.equal(await api.getIdentityCookie(),null);
 });

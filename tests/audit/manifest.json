@@ -7,7 +7,7 @@
         "DATA-001"
       ],
       "cases": 4,
-      "required": false
+      "required": true
     },
     {
       "file": "identity.test.mjs",
@@ -15,8 +15,8 @@
         "SEC-009",
         "SEC-010"
       ],
-      "cases": 4,
-      "required": false
+      "cases": 5,
+      "required": true
     },
     {
       "file": "waffle.test.mjs",
