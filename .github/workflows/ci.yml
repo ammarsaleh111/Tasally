@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [master]
   push:
-    branches: [master, "fix/**"]
+    branches: [master, fixPhases, "fix/**"]
 
 jobs:
   verify:
@@ -40,7 +40,7 @@ jobs:
         run: npm ci
 
       - name: TypeScript check
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
       - name: Lint
         run: npm run lint
@@ -48,14 +48,8 @@ jobs:
       - name: Validate 1-year puzzle datasets
         run: npm run validate:puzzles
 
-      - name: Run puzzle, identity, game-engine & SW unit tests
-        run: |
-          npm run test:puzzles
-          node --test tests/identity-lookup.test.mjs
-          npx tsx --test tests/game-engines.test.ts
-          node --test tests/sw-offline.test.mjs
-          npx tsx --test tests/db-initialization.test.ts
-          npx tsx --test tests/result-identity.test.ts
+      - name: Run all unit tests
+        run: npm test
 
       - name: Production build (no production DB secrets)
         env:
@@ -72,6 +66,7 @@ jobs:
           set -euo pipefail
           node scripts/bootstrap-test-db.mjs |
             docker exec -i "${{ job.services.postgres.id }}" psql -X -U tasally -d tasally -v ON_ERROR_STOP=1 --single-transaction -f -
+          TASALLY_TEST_DATABASE_URL="$DATABASE_URL" npx tsx --test tests/hardening.test.ts tests/paymob.test.ts
           export NEXTAUTH_SECRET="$(openssl rand -hex 32)"
           export TASALLY_SERVER_DATA_DIR="${RUNNER_TEMP}/tasally-server-data"
           npm run dev -- --hostname 127.0.0.1 > "${RUNNER_TEMP}/tasally-dev.log" 2>&1 &
@@ -81,4 +76,5 @@ jobs:
             if curl -fsS --max-time 15 http://127.0.0.1:3000/api/health -o /dev/null; then break; fi
             sleep 1
           done
+          curl -fsS --max-time 15 http://127.0.0.1:3000/api/health -o /dev/null
           API_BASE_URL=http://127.0.0.1:3000 npm run test:api
