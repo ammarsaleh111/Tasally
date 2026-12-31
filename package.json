@@ -18,7 +18,9 @@
     "test:api": "tsx scripts/api-smoke.ts",
     "generate:puzzles": "node scripts/generate-puzzles.mjs",
     "validate:puzzles": "tsx scripts/validate-puzzles.ts",
-    "test:puzzles": "tsx --test tests/daily-data.test.ts"
+    "test:puzzles": "tsx --test tests/daily-data.test.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts tests/*.test.mjs"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.3",
