@@ -1,115 +1,98 @@
 'use client';
 
-/**
- * PWARegister
- * Registers the service worker once the page is loaded.
- * Renders nothing — purely a side-effect component.
- * Safe to add to the root layout.
- */
-import { useEffect } from 'react';
-
-function getCanonicalSwScriptUrl(buildVersion) {
-  const version = buildVersion || 'dev';
-  return `/sw.js?v=${encodeURIComponent(version)}`;
-}
-
-async function unregisterLegacyWorkers(scopeOrigin) {
-  const registrations = await navigator.serviceWorker.getRegistrations();
-
-  await Promise.all(
-    registrations.map(async (registration) => {
-      const scriptUrl =
-        registration.active?.scriptURL ||
-        registration.waiting?.scriptURL ||
-        registration.installing?.scriptURL;
-
-      if (!scriptUrl) {
-        return;
-      }
-
-      const parsedUrl = new URL(scriptUrl);
-      if (parsedUrl.origin !== scopeOrigin) {
-        return;
-      }
-
-      if (parsedUrl.pathname !== '/sw.js') {
-        await registration.unregister();
-      }
-    })
-  );
-}
+import { useEffect, useState } from 'react';
 
 export default function PWARegister({ buildVersion }) {
+  const [waiting, setWaiting] = useState(null);
+  const [reloadReady, setReloadReady] = useState(false);
+  const [applying, setApplying] = useState(false);
+
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (!('serviceWorker' in navigator)) return;
-    // Never register the SW in development — CacheFirst for _next/static
-    // chunks would serve stale bundles during HMR / Turbopack rebuilds.
-    if (process.env.NODE_ENV !== 'production') return;
+    if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return;
 
-    const register = async () => {
-      try {
-        await unregisterLegacyWorkers(window.location.origin);
+    const workers = navigator.serviceWorker;
+    let controller = workers.controller;
+    const listeners = new AbortController();
+    const { signal } = listeners;
 
-        const registration = await navigator.serviceWorker.register(getCanonicalSwScriptUrl(buildVersion), {
-          scope: '/',
-          updateViaCache: 'none',
-        });
-
-        await registration.update();
-
-        registration.addEventListener('updatefound', () => {
-          const newWorker = registration.installing;
-          if (!newWorker) return;
-          newWorker.addEventListener('statechange', () => {
-            if (
-              newWorker.state === 'installed' &&
-              navigator.serviceWorker.controller
-            ) {
-              console.log('[PWA] New offline bundle installed and waiting for the next full restart.');
-            }
-          });
-        });
-
-        const updateOnResume = () => {
-          registration.update().catch(() => {});
-        };
-
-        document.addEventListener('visibilitychange', updateOnResume, { passive: true });
-        window.addEventListener('online', updateOnResume, { passive: true });
-
-        return () => {
-          document.removeEventListener('visibilitychange', updateOnResume);
-          window.removeEventListener('online', updateOnResume);
-        };
-      } catch (err) {
-        // SW registration failure should never break the page
-        console.warn('[PWA] Service worker registration failed:', err);
+    workers.addEventListener('controllerchange', () => {
+      const previous = controller;
+      controller = workers.controller;
+      if (previous && controller && previous !== controller) {
+        setWaiting(null);
+        setReloadReady(true);
       }
-    };
+    }, { signal });
 
-    // Defer registration until after the page is interactive
-    if (document.readyState === 'complete') {
-      let cleanup;
-      Promise.resolve(register()).then((nextCleanup) => {
-        cleanup = nextCleanup;
-      });
-      return () => cleanup?.();
-    } else {
-      let cleanup;
-      const onLoad = () => {
-        Promise.resolve(register()).then((nextCleanup) => {
-          cleanup = nextCleanup;
-        });
-      };
+    async function register() {
+      try {
+        const old = await workers.getRegistration('/');
+        const previous = old?.active ?? old?.waiting ?? old?.installing;
+        if (previous && new URL(previous.scriptURL).pathname !== '/sw.js') {
+          await old.unregister();
+        }
+        if (signal.aborted) return;
 
-      window.addEventListener('load', onLoad);
-      return () => {
-        window.removeEventListener('load', onLoad);
-        cleanup?.();
-      };
+        const registration = await workers.register(
+          `/sw.js?v=${encodeURIComponent(buildVersion || 'dev')}`,
+          { scope: '/', updateViaCache: 'none' }
+        );
+        if (signal.aborted) return;
+
+        const showWaiting = () => {
+          if (registration.waiting && workers.controller) setWaiting(registration.waiting);
+        };
+        const watchInstalling = () => {
+          registration.installing?.addEventListener('statechange', showWaiting, { signal });
+        };
+        registration.addEventListener('updatefound', watchInstalling, { signal });
+        watchInstalling();
+        showWaiting();
+
+        const check = () => {
+          if (document.visibilityState === 'visible') void registration.update().catch(() => {});
+        };
+        document.addEventListener('visibilitychange', check, { signal });
+        window.addEventListener('online', check, { signal });
+        check();
+      } catch (error) {
+        console.warn('[PWA] Service worker registration failed:', error);
+      }
     }
+
+    if (document.readyState === 'complete') void register();
+    else window.addEventListener('load', register, { once: true, signal });
+
+    return () => listeners.abort();
   }, [buildVersion]);
 
-  return null;
+  useEffect(() => {
+    if (applying && reloadReady) window.location.reload();
+    if (applying && !reloadReady) {
+      const timer = setTimeout(() => setApplying(false), 8000);
+      return () => clearTimeout(timer);
+    }
+  }, [applying, reloadReady]);
+
+  if (!waiting && !reloadReady) return null;
+
+  return (
+    <aside className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2 text-sm text-foreground shadow-lg">
+      <p role="status">{applying ? 'Installing the update…' : 'A Tasally update is available.'}</p>
+      <button
+        type="button"
+        className="min-h-11 shrink-0 rounded-lg bg-button-primary px-4 font-semibold text-button-text"
+        disabled={applying}
+        onClick={() => {
+          if (reloadReady) window.location.reload();
+          else if (waiting) {
+            setApplying(true);
+            waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
+        }}
+      >
+        {reloadReady ? 'Reload to update' : 'Update now'}
+      </button>
+    </aside>
+  );
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { absoluteUrl } from "@/lib/seo";
+import { siteSocialImages, absoluteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Theme Settings",
@@ -10,12 +10,14 @@ export const metadata: Metadata = {
     canonical: "/themes",
   },
   openGraph: {
+    images: siteSocialImages,
     title: "Themes | Tasally",
     description:
       "Customize game appearance with seasonal styles and event themes.",
     url: absoluteUrl("/themes"),
   },
   twitter: {
+    images: siteSocialImages,
     title: "Themes | Tasally",
     description:
       "Customize game appearance with seasonal styles and event themes.",

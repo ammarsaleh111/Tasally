@@ -1,6 +1,6 @@
 import Link from "next/link";
 import GamesPageClient from "./GamesPageClient";
-import { absoluteUrl, buildBreadcrumbJsonLd } from "@/lib/seo";
+import { siteSocialImages, absoluteUrl, buildBreadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata = {
   title: "Play 9 Daily Puzzle Games Online",
@@ -8,18 +8,17 @@ export const metadata = {
     "Choose from nine daily puzzle games — Wordle, Connections, Mini Crossword, Numbers, Trivia, Strands, Waffle, Combinations, and Spelling Bee. No download required.",
   alternates: {
     canonical: "/games",
-    languages: {
-      en: "/games",
-      ar: "/العاب-تسالي",
-    },
+    languages: { en: "/games", ar: "/العاب-تسالي", "x-default": "/games" },
   },
   openGraph: {
+    images: siteSocialImages,
     title: "Play 9 Daily Puzzle Games Online | Tasally",
     description:
       "Choose from daily word games, number puzzles, trivia quizzes, and logic challenges — six free and three with Premium, new puzzles every day.",
     url: absoluteUrl("/games"),
   },
   twitter: {
+    images: siteSocialImages,
     card: "summary_large_image",
     title: "Play 9 Daily Puzzle Games Online | Tasally",
     description:

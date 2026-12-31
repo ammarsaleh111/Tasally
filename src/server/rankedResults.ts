@@ -105,7 +105,9 @@ export function verifyEvidence(gameKey: GameKey, puzzle: any, evidence: unknown)
       const guesses = z.array(z.string().regex(/^[a-zA-Z]{4,6}$/)).min(1).max(MAX_GUESSES).safeParse(evidence);
       if (!guesses.success || guesses.data.some(guess => guess.length !== puzzle.answer.length)) return null;
       const solution = puzzle.answer.toUpperCase();
-      const winningGuess = guesses.data.findIndex(guess => guess.toUpperCase() === solution);
+      const normalized = guesses.data.map(guess => guess.toUpperCase());
+      if (normalized.some(guess => guess !== solution && !isValidWord(guess))) return null;
+      const winningGuess = normalized.indexOf(solution);
       const won = winningGuess >= 0;
       if (won ? winningGuess !== guesses.data.length - 1 : guesses.data.length !== MAX_GUESSES) return null;
       return { won, moves: guesses.data.length, metadata: { wordLength: solution.length } };

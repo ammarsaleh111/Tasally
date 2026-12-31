@@ -8,6 +8,8 @@ const nextConfig = {
   // Keep the canonical Arabic URLs while using ASCII prerender segment keys.
   async rewrites() {
     return [
+      { source: '/opengraph-image', destination: '/opengraph-image.png' },
+      { source: '/twitter-image', destination: '/opengraph-image.png' },
       { source: encodeURI('/تسالي'), destination: '/ar/tasally' },
       { source: encodeURI('/العاب-تسالي'), destination: '/ar/games' },
       { source: encodeURI('/العاب-ذكاء-يومية'), destination: '/ar/daily-brain-games' },
@@ -44,7 +46,9 @@ const nextConfig = {
             key: 'Content-Security-Policy',
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval'", // unsafe-inline needed for Next.js dev/hydration
+              process.env.NODE_ENV === "production"
+                ? "script-src 'self' 'unsafe-inline'"
+                : "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
               "style-src 'self' 'unsafe-inline'", // unsafe-inline needed for Tailwind
               "img-src 'self' data: blob: https://lh3.googleusercontent.com",
               "font-src 'self' data:",
@@ -53,7 +57,7 @@ const nextConfig = {
               "frame-ancestors 'none'", // Prevent clickjacking
               "base-uri 'self'",
               "form-action 'self'",
-              "upgrade-insecure-requests",
+              ...(process.env.VERCEL_ENV || process.env.CONTEXT === "production" ? ["upgrade-insecure-requests"] : []),
             ].join('; '),
           },
           // Prevent clickjacking
@@ -126,7 +130,7 @@ const nextConfig = {
         ],
       },
       {
-        source: '/(sitemap.xml|robots.txt|manifest.webmanifest)',
+        source: '/(sitemap.xml|robots.txt|manifest.webmanifest|manifest-ar.webmanifest)',
         headers: [
           {
             key: 'Cache-Control',

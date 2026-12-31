@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { isDateKey, getCairoDateKey } from '../src/data/all-data/utils/date';
 import { getDailyGameDataWithMeta, DailyPuzzleUnavailableError } from '../src/data/all-data';
 import { GAME_KEYS } from '../src/data/all-data/manifest';
+import { puzzlesHealthCheck } from '../src/app/games/strands/strandsLogic';
 
 test('calendar dates must exist', () => {
   assert.equal(isDateKey('2026-02-29'), false);
@@ -35,4 +36,15 @@ test('all 9 games serve 365 consecutive days from 2026-11-25 to 2027-11-24 with 
       assert.equal(res.usingFallback, false);
     }
   }
+});
+
+test('the supported Strands catalog is playable, including published three-letter words', () => {
+  const puzzles = Array.from({ length: 365 }, (_, i) => {
+    const date = new Date(Date.UTC(2026, 10, 25 + i)).toISOString().slice(0, 10);
+    const { data } = getDailyGameDataWithMeta<Record<string, unknown>>('strands', date);
+    return { ...data, date };
+  });
+
+  const result = puzzlesHealthCheck(puzzles);
+  assert.deepEqual(result.invalid, []);
 });

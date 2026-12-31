@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { premiumStatus } from "@/lib/premium";
-import { absoluteUrl, buildBreadcrumbJsonLd, buildGameJsonLd, gameSeo } from "@/lib/seo";
+import { siteSocialImages, absoluteUrl, buildBreadcrumbJsonLd, buildGameJsonLd, gameSeo } from "@/lib/seo";
 
 const config = gameSeo.spelling;
 
@@ -9,18 +9,16 @@ export const metadata = {
   description: config.description,
   alternates: {
     canonical: config.path,
-    languages: {
-      en: config.path,
-      ar: "/العاب-تسالي",
-    },
   },
   keywords: config.keywords,
   openGraph: {
+    images: siteSocialImages,
     title: `Tasally ${config.name} — Daily Vocabulary Challenge`,
     description: config.description,
     url: absoluteUrl(config.path),
   },
   twitter: {
+    images: siteSocialImages,
     card: "summary_large_image",
     title: `Tasally ${config.name} — Daily Vocabulary Challenge`,
     description: config.description,

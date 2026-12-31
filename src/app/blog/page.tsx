@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { absoluteUrl } from "@/lib/seo";
+import { siteSocialImages, absoluteUrl } from "@/lib/seo";
 
 const gameLinks = [
   { href: "/games/wordle", label: "Play Tasally Daily Word Game" },
@@ -20,16 +20,13 @@ export const metadata: Metadata = {
     "Read Tasally puzzle strategy updates and jump directly to play every daily game category.",
   alternates: {
     canonical: "/blog",
-    languages: {
-      en: "/blog",
-      ar: "/العاب-تسالي",
-    },
   },
   robots: {
     index: false,
     follow: true,
   },
   openGraph: {
+    images: siteSocialImages,
     title: "Tasally Blog — Puzzle Strategy & Daily Game Tips",
     description:
       "Read strategy notes and continue playing Tasally daily puzzles.",

@@ -1,5 +1,6 @@
 import SeoContentPage from "@/components/seo/SeoContentPage";
 import {
+  siteSocialImages,
   absoluteUrl,
   brandKeywords,
   siteDescriptionArabic,
@@ -13,17 +14,16 @@ export const metadata = {
   keywords: brandKeywords,
   alternates: {
     canonical: "/تسالي",
-    languages: {
-      ar: "/تسالي",
-      en: "/about-tasally",
-    },
+    languages: { en: "/", ar: "/تسالي", "x-default": "/" },
   },
   openGraph: {
+    images: siteSocialImages,
     title: "تسالي (Tasally) — منصة ألعاب وألغاز يومية",
     description: siteDescriptionArabic,
     url: absoluteUrl("/تسالي"),
   },
   twitter: {
+    images: siteSocialImages,
     card: "summary_large_image",
     title: "تسالي (Tasally) — منصة ألعاب وألغاز يومية",
     description: siteDescription,

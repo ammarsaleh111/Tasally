@@ -1,17 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { 
-  getDailyWord, 
-  getRandomWord,
-  evaluateGuess, 
-  loadGameState, 
-  saveGameState,
-  LETTER_STATUS,
-  DEFAULT_WORD_LENGTH,
-  MAX_GUESSES
-} from './wordleLogic';
-import { validateWordAsync, isWordLocallyKnown } from '@/utils/wordValidation';
+import { DEFAULT_WORD_LENGTH, MAX_GUESSES, LETTER_STATUS, evaluateGuess } from './wordleRules';
+import { loadGameState, saveGameState } from './wordleStorage';
+import { validateWordAsync } from '@/utils/wordValidation';
 import WordleGrid from '@/components/WordleGrid';
 import Keyboard from '@/components/Keyboard';
 import GameHeader from '@/components/GameHeader';
@@ -180,31 +172,32 @@ export default function WordleGame({ dailyDate }) {
     setBadgeUnlocks(achievements || []);
   }, [mode, gameDate, solution, dailyRound]);
 
-  /**
-   * Validates that a word matches the expected length.
-   * Returns the word if valid, or fetches a new one if not.
-   */
-  const validateAndGetWord = useCallback((word, expectedLength, mode) => {
-    if (word && word.length === expectedLength) {
-      return word;
-    }
-    // Word length mismatch - this should not happen with fixed logic
-    if (process.env.NODE_ENV === 'development') {
-      console.warn(`[Wordle] Word length mismatch: "${word}" (${word?.length}) vs expected ${expectedLength}. Fetching new word.`);
-    }
-    return mode === 'daily' ? getDailyWord() : getRandomWord(expectedLength);
-  }, []);
-
-  // --- Initialization ---
   const startGame = async (targetMode, targetLength) => {
     if (starting.current) return;
     starting.current = true;
-    const round = targetMode === 'unlimited'
-      ? await startRankedRound({ gameKey: 'wordle', mode: 'unlimited', wordLength: targetLength, groupId })
-      : null;
+    const date = targetMode === 'daily' ? getTodayString() : null;
+    const savedState = date ? loadGameState(targetMode, targetLength) : null;
+    let round = null;
+    let preparedSolution = '';
+    try {
+      if (date) {
+        const { getDailyWord } = await import('./wordlePuzzle');
+        preparedSolution = getDailyWord(new Date(`${date}T12:00:00Z`));
+      } else {
+        round = await startRankedRound({ gameKey: 'wordle', mode: 'unlimited', wordLength: targetLength, groupId });
+        if (!round) {
+          const { getRandomWord } = await import('./wordleLogic');
+          preparedSolution = getRandomWord(targetLength);
+        }
+      }
+    } catch {
+      showToast('Could not load this puzzle. Try again when connected.', 'error');
+      return;
+    } finally {
+      starting.current = false;
+    }
     unlimitedRound.current = round;
-    starting.current = false;
-    setGameDate(targetMode === 'daily' ? getTodayString() : null);
+    setGameDate(date);
     // Save preferences
     setMode(targetMode);
     setWordLength(targetLength);
@@ -221,7 +214,6 @@ export default function WordleGame({ dailyDate }) {
     startTimeRef.current = Date.now();
     setElapsedMs(null);
 
-    const savedState = targetMode === "daily" ? loadGameState(targetMode, targetLength) : null;
     
     // Check if we have an active game in storage matching this config, OR if it's daily and already completed
     if (savedState && (savedState.status === 'playing' || (targetMode === 'daily'))) {
@@ -229,10 +221,7 @@ export default function WordleGame({ dailyDate }) {
       if (savedState.status === 'playing' && Number.isFinite(savedState.startedAt) && savedState.startedAt <= Date.now()) {
         startTimeRef.current = savedState.startedAt;
       }
-      let restoredSolution = savedState.solution || (targetMode === 'daily' ? getDailyWord() : getRandomWord(targetLength));
-      // CRITICAL: Validate word length matches
-      restoredSolution = validateAndGetWord(restoredSolution, targetLength, targetMode);
-      setSolution(restoredSolution);
+      setSolution(preparedSolution);
       const restoredGuesses = (savedState.guesses || []).map((guess, index) => ({
         id: `restored-${index}`,
         word: guess.word,
@@ -244,10 +233,7 @@ export default function WordleGame({ dailyDate }) {
       setKeyStatuses({});
       setCurrentGuess('');
     } else {
-      const newSolution = round ? '' : validateAndGetWord(
-        targetMode === 'daily' ? getDailyWord() : getRandomWord(targetLength), targetLength, targetMode,
-      );
-      setSolution(newSolution);
+      setSolution(preparedSolution);
       syncGuesses(() => []);
       setGameStatus('playing');
       setKeyStatuses({});
@@ -385,25 +371,14 @@ export default function WordleGame({ dailyDate }) {
     setIsChecking(true);
 
     try {
-      let validationResult = { valid: true, source: 'local' };
-      
-      // If locally known, skip async entirely for speed
-      if (!isWordLocallyKnown(guessWord)) {
-        try {
-          validationResult = await validateWordAsync(guessWord);
-        } catch (error) {
-          validationResult = { valid: false, source: 'error' };
+      const round = unlimitedRound.current;
+      if (!round) {
+        const validation = await validateWordAsync(guessWord);
+        if (!validation.valid) {
+          triggerInvalidWordFeedback(validation.unavailable ? 'Could not check your guess. Try again.' : 'Not in word list');
+          return;
         }
       }
-
-      // If invalid, REJECT immediately without ever adding the row
-      if (!validationResult?.valid) {
-        triggerInvalidWordFeedback('Not in word list');
-        return;
-      }
-
-      // If valid, Proceed to Add Row and Score
-      const round = unlimitedRound.current;
       const feedback = round ? await submitRankedAnswer(round, guessesRef.current.length, guessWord) : null;
       if (feedback?.solution) setSolution(feedback.solution);
       const evaluation = feedback?.evaluation ?? evaluateGuess(guessWord, solution);
@@ -484,6 +459,7 @@ export default function WordleGame({ dailyDate }) {
     return (
       <>
         <GameHeader title="Wordle" returnUrl={returnUrl} returnLabel={returnLabel} />
+        {toast && <Toast key={toast.id} message={toast.message} type={toast.type} onExited={handleToastExit} />}
         <ModeSelection dailyDate={dailyDate} onSelectMode={startGame} isGroupGame={isGroupGame} groupName={groupName} />
       </>
     );

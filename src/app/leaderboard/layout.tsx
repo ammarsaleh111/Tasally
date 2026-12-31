@@ -7,10 +7,6 @@ export const metadata: Metadata = {
     "Track daily and monthly rankings across all Tasally puzzle games and compare your progress with players worldwide.",
   alternates: {
     canonical: "/leaderboard",
-    languages: {
-      en: "/leaderboard",
-      ar: "/العاب-تسالي",
-    },
   },
   robots: {
     index: false,

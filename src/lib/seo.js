@@ -45,11 +45,17 @@ export const brandKeywords = [
   "brain games",
   "puzzle platform",
 ];
-export const siteUrl = PRIMARY_SITE_URL;
+export const siteUrl = normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL);
 export const siteHost = new URL(siteUrl).host;
+export const siteSocialImages = [{
+  url: "/opengraph-image.png",
+  width: 1200,
+  height: 630,
+  alt: "Tasally daily word games, logic puzzles, and trivia",
+}];
 
 export const isProductionDeploy =
-  process.env.CONTEXT ? process.env.CONTEXT === "production" : process.env.NODE_ENV === "production";
+  (process.env.VERCEL_ENV || process.env.CONTEXT || process.env.NODE_ENV) === "production";
 
 export function absoluteUrl(pathname = "/") {
   const normalizedPath = pathname.startsWith("/") ? pathname : `/${pathname}`;

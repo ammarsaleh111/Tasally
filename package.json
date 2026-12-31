@@ -24,7 +24,8 @@
     "test:audit": "node scripts/run-audit-regressions.mjs",
     "test:audit:required": "node scripts/run-audit-regressions.mjs --required",
     "test:browser:baseline": "node tests/browser/baseline.mjs",
-    "test:browser:phase3": "node tests/browser/phase3.mjs"
+    "test:browser:phase3": "node tests/browser/phase3.mjs",
+    "test:browser:phase45": "node tests/browser/phase45.mjs"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.3",

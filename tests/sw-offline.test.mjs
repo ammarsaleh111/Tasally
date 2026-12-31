@@ -5,15 +5,87 @@ import vm from 'node:vm';
 
 const swSource = fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 
-test('Service Worker restricts offline POST queueing to safe game/progress endpoints', () => {
-  assert.match(swSource, /QUEUEABLE_API_PATTERNS/);
-  assert.match(swSource, /isQueueableApiPost/);
-  // Must not queue all /api/ POSTs unconditionally
-  assert.doesNotMatch(swSource, /if \(request\.method === 'POST'\) \{\s*event\.respondWith\(handleApiPost/);
-  // Must include identity check & max age in replayFailedRequests
-  assert.match(swSource, /MAX_QUEUE_AGE_MS/);
-  assert.match(swSource, /\/api\/identity\/me/);
-  assert.match(swSource, /credentials:\s*'same-origin'/);
+test('The fetch listener persists only opted-in results when offline', async () => {
+  const handlers = new Map();
+  const entries = [];
+  const indexedDB = {
+    open() {
+      const open = {
+        result: {
+          transaction() {
+            const transaction = {
+              objectStore: () => ({
+                getAll() {
+                  const read = { result: [...entries] };
+                  queueMicrotask(() => {
+                    read.onsuccess();
+                    transaction.oncomplete();
+                  });
+                  return read;
+                },
+                add(entry) { entries.push(entry); },
+              }),
+            };
+            return transaction;
+          },
+        },
+      };
+      queueMicrotask(() => open.onsuccess());
+      return open;
+    },
+  };
+  const context = vm.createContext({
+    URL, Response, indexedDB,
+    self: {
+      location: { href: 'https://example.test/sw.js', origin: 'https://example.test' },
+      addEventListener(name, handler) { handlers.set(name, handler); },
+      registration: {},
+    },
+    fetch: async () => { throw new TypeError('Offline'); },
+  });
+  vm.runInContext(swSource, context);
+
+  function post(path, identity) {
+    let response;
+    const request = new Request(`https://example.test${path}`, {
+      method: 'POST',
+      headers: identity ? { 'x-tasally-identity': identity } : {},
+      body: '{"gameKey":"wordle"}',
+    });
+    handlers.get('fetch')({ request, respondWith(value) { response = value; } });
+    return response;
+  }
+
+  assert.equal(post('/api/account/delete', 'player'), undefined);
+  assert.equal(post('/api/results'), undefined);
+  assert.equal((await post('/api/results', 'player')).status, 202);
+  assert.equal((await post('/api/results', 'player')).status, 202);
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].headers['x-tasally-identity'], 'player');
+});
+
+test('Only a same-origin tab can activate a waiting worker early', async () => {
+  let activate;
+  let activated = 0;
+  const context = vm.createContext({
+    URL,
+    self: {
+      location: { href: 'https://example.test/sw.js' },
+      addEventListener(name, handler) { if (name === 'message') activate = handler; },
+      async skipWaiting() { activated++; },
+    },
+  });
+  vm.runInContext(swSource, context);
+  for (const origin of ['https://other.test', 'https://example.test']) {
+    let completion;
+    activate({
+      source: { url: origin },
+      data: { type: 'SKIP_WAITING' },
+      waitUntil(value) { completion = value; },
+    });
+    await completion;
+  }
+  assert.equal(activated, 1);
 });
 
 test('Service Worker replays only requests owned by the active identity', async () => {

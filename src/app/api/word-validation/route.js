@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { isWordInLocalDictionary, addWordToLocalDictionary } from '@/utils/localDictionary';
+import { isValidWord } from '@/games/wordle/wordleLogic';
 import { sanitizeWord, isRateLimited } from '@/utils/inputSanitizer';
 
 const WORDNIK_ENDPOINT = 'https://api.wordnik.com/v4/word.json';
@@ -113,6 +114,10 @@ export async function POST(request) {
   }
 
   const normalized = normalizeWord(sanitized);
+
+  if (body?.game === 'wordle') {
+    return NextResponse.json({ valid: /^[a-z]{4,6}$/.test(normalized) && isValidWord(normalized) });
+  }
 
   // 6. Garbage Filter
   if (!passesGarbageFilter(normalized)) {

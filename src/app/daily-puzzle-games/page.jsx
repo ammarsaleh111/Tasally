@@ -1,24 +1,23 @@
 import SeoContentPage from "@/components/seo/SeoContentPage";
-import { absoluteUrl, brandKeywords, siteDescription } from "@/lib/seo";
+import { siteSocialImages, absoluteUrl, brandKeywords, siteDescription } from "@/lib/seo";
 
 export const metadata = {
-  title: "Daily Puzzle Games by Tasally — Word, Numbers, Trivia & Logic",
+  title: "Daily Word, Logic & Trivia Puzzles | Tasally",
   description:
     "Play Tasally daily puzzle games with fresh challenges in Wordle-style, Connections-style, Mini Crossword, Numbers Game, and Daily Trivia.",
   keywords: [...brandKeywords, "daily puzzle games", "tasally puzzle", "tasally games"],
   alternates: {
     canonical: "/daily-puzzle-games",
-    languages: {
-      en: "/daily-puzzle-games",
-      ar: "/العاب-ذكاء-يومية",
-    },
+    languages: { en: "/daily-puzzle-games", ar: "/العاب-ذكاء-يومية", "x-default": "/daily-puzzle-games" },
   },
   openGraph: {
+    images: siteSocialImages,
     title: "Daily Puzzle Games by Tasally",
     description: siteDescription,
     url: absoluteUrl("/daily-puzzle-games"),
   },
   twitter: {
+    images: siteSocialImages,
     card: "summary_large_image",
     title: "Daily Puzzle Games by Tasally",
     description: siteDescription,

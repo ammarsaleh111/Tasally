@@ -219,6 +219,7 @@ export default function SiteHeader({ showInstall = false } = {}) {
             {/* Auth Button - Mobile */}
             <div className="pt-2 border-t border-[hsl(var(--border))]">
               <AuthButton />
+              {showInstall && <div className="mt-2"><InstallAppHeaderButton /></div>}
             </div>
           </div>
         </div>

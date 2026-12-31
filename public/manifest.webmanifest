@@ -6,12 +6,16 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "background_color": "#0f1729",
   "theme_color": "#0f1729",
   "lang": "en",
   "dir": "ltr",
-  "categories": ["games", "entertainment", "education"],
+  "categories": [
+    "games",
+    "entertainment",
+    "education"
+  ],
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -40,7 +44,7 @@
   ],
   "screenshots": [
     {
-      "src": "/opengraph-image",
+      "src": "/screenshots/home-wide.png",
       "sizes": "1200x630",
       "type": "image/png",
       "form_factor": "wide",

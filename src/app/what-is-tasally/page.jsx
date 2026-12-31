@@ -1,5 +1,5 @@
 import SeoContentPage from "@/components/seo/SeoContentPage";
-import { absoluteUrl, brandKeywords, siteDescription } from "@/lib/seo";
+import { siteSocialImages, absoluteUrl, brandKeywords, siteDescription } from "@/lib/seo";
 
 export const metadata = {
   title: "What Is Tasally? (تسالي) Full Platform Overview",
@@ -8,17 +8,15 @@ export const metadata = {
   keywords: brandKeywords,
   alternates: {
     canonical: "/what-is-tasally",
-    languages: {
-      en: "/what-is-tasally",
-      ar: "/تسالي",
-    },
   },
   openGraph: {
+    images: siteSocialImages,
     title: "What Is Tasally? (تسالي) Full Platform Overview",
     description: siteDescription,
     url: absoluteUrl("/what-is-tasally"),
   },
   twitter: {
+    images: siteSocialImages,
     card: "summary_large_image",
     title: "What Is Tasally? (تسالي) Full Platform Overview",
     description: siteDescription,

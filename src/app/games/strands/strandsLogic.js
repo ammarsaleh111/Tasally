@@ -4,7 +4,7 @@ import { getUserStorageKey } from '@/utils/storageKeys';
 export const serializePos = (r, c) => `${r},${c}`;
 export const parsePos = (s) => s.split(',').map(Number);
 
-const WORD_MIN_LENGTH = 4;
+const WORD_MIN_LENGTH = 3;
 
 const normalizeWord = (value) => String(value || '').toUpperCase().replace(/[^A-Z]/g, '');
 

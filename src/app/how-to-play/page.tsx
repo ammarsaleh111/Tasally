@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { absoluteUrl, buildBreadcrumbJsonLd } from "@/lib/seo";
+import { siteSocialImages, absoluteUrl, buildBreadcrumbJsonLd } from "@/lib/seo";
 
 const gameGuides = [
   {
@@ -65,12 +65,14 @@ export const metadata: Metadata = {
     "word game strategies",
   ],
   openGraph: {
+    images: siteSocialImages,
     title: "How To Play — Rules & Tips for All 9 Puzzle Games | Tasally",
     description:
       "Learn rules, strategies, and quick-start tips for all 9 daily puzzle games on Tasally.",
     url: absoluteUrl("/how-to-play"),
   },
   twitter: {
+    images: siteSocialImages,
     card: "summary_large_image",
     title: "How To Play — Rules & Tips | Tasally",
     description:

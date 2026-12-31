@@ -1,4 +1,4 @@
-import { absoluteUrl, siteDescription } from "@/lib/seo";
+import { siteSocialImages, absoluteUrl, siteDescription } from "@/lib/seo";
 
 export const metadata = {
   title: "Tasally Games — Daily Puzzle & Brain Challenges",
@@ -6,18 +6,16 @@ export const metadata = {
     "Browse all Tasally daily puzzle games including Wordle, Connections, Mini Crossword, Numbers, Trivia, Strands, Waffle, Combinations, and Spelling Bee.",
   alternates: {
     canonical: "/games",
-    languages: {
-      en: "/games",
-      ar: "/العاب-تسالي",
-    },
   },
   openGraph: {
+    images: siteSocialImages,
     title: "Tasally Games — Daily Puzzle & Brain Challenges",
     description:
       "Play daily puzzle games from one hub: word games, number puzzles, trivia, and more.",
     url: absoluteUrl("/games"),
   },
   twitter: {
+    images: siteSocialImages,
     title: "Tasally Games — Daily Puzzle & Brain Challenges",
     description: siteDescription,
   },

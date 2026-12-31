@@ -1,5 +1,6 @@
 import SeoContentPage from "@/components/seo/SeoContentPage";
 import {
+  siteSocialImages,
   absoluteUrl,
   brandKeywords,
   siteDescriptionArabic,
@@ -13,17 +14,16 @@ export const metadata = {
   keywords: brandKeywords,
   alternates: {
     canonical: "/العاب-تسالي",
-    languages: {
-      ar: "/العاب-تسالي",
-      en: "/tasally-games",
-    },
+    languages: { en: "/games", ar: "/العاب-تسالي", "x-default": "/games" },
   },
   openGraph: {
+    images: siteSocialImages,
     title: "العاب تسالي — ألعاب ذكاء وألغاز يومية",
     description: siteDescriptionArabic,
     url: absoluteUrl("/العاب-تسالي"),
   },
   twitter: {
+    images: siteSocialImages,
     card: "summary_large_image",
     title: "العاب تسالي — ألعاب ذكاء وألغاز يومية",
     description: siteDescription,

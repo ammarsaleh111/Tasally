@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { absoluteUrl, buildBreadcrumbJsonLd } from "@/lib/seo";
+import { siteSocialImages, absoluteUrl, buildBreadcrumbJsonLd } from "@/lib/seo";
 
 const searchIndex = [
   {
@@ -155,16 +155,13 @@ export const metadata = {
   description: "Search Tasally games and SEO guides by keyword.",
   alternates: {
     canonical: "/search",
-    languages: {
-      en: "/search",
-      ar: "/العاب-ذكاء-يومية",
-    },
   },
   robots: {
     index: true,
     follow: true,
   },
   openGraph: {
+    images: siteSocialImages,
     title: "Tasally Search",
     description: "Find Tasally game pages and puzzle guides quickly.",
     url: absoluteUrl("/search"),

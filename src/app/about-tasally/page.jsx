@@ -1,5 +1,5 @@
 import SeoContentPage from "@/components/seo/SeoContentPage";
-import { absoluteUrl, brandKeywords, siteDescription } from "@/lib/seo";
+import { siteSocialImages, absoluteUrl, brandKeywords, siteDescription } from "@/lib/seo";
 
 export const metadata = {
   title: "About Tasally (تسالي) — Daily Puzzle & Brain Games Brand",
@@ -8,17 +8,15 @@ export const metadata = {
   keywords: brandKeywords,
   alternates: {
     canonical: "/about-tasally",
-    languages: {
-      en: "/about-tasally",
-      ar: "/تسالي",
-    },
   },
   openGraph: {
+    images: siteSocialImages,
     title: "About Tasally (تسالي) — Daily Puzzle & Brain Games Brand",
     description: siteDescription,
     url: absoluteUrl("/about-tasally"),
   },
   twitter: {
+    images: siteSocialImages,
     card: "summary_large_image",
     title: "About Tasally (تسالي) — Daily Puzzle & Brain Games Brand",
     description: siteDescription,

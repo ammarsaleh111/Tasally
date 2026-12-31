@@ -2,7 +2,9 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import type { PaymentProvider } from "@/lib/payments/constants";
+import { BASE_AMOUNT_PIASTERS, MIN_PIASTER_OFFSET, MAX_PIASTER_OFFSET, RENEWAL_DAYS, formatPiastersToEgp, type PaymentProvider } from "@/lib/payments/constants";
+
+const priceRange = `${formatPiastersToEgp(BASE_AMOUNT_PIASTERS + MIN_PIASTER_OFFSET)}–${formatPiastersToEgp(BASE_AMOUNT_PIASTERS + MAX_PIASTER_OFFSET)} EGP`;
 
 export interface PaymentOrderView {
   id: string;
@@ -23,6 +25,8 @@ export interface MembershipView {
 
 interface PremiumCheckoutClientProps {
   isAuthenticated: boolean;
+  loginHref: string;
+  entryPoint: { path: string; label: string } | null;
   userEmail: string | null;
   initialMembership: MembershipView;
   initialActiveOrder: PaymentOrderView | null;
@@ -64,6 +68,8 @@ function providerLabel(provider: string | null): string {
 
 export default function PremiumCheckoutClient({
   isAuthenticated,
+  loginHref,
+  entryPoint,
   userEmail,
   initialMembership,
   initialActiveOrder,
@@ -228,6 +234,13 @@ export default function PremiumCheckoutClient({
         >
           اشترك لمدة ٣٠ يوم عبر فودافون كاش أو إنستاباي بتفعيل تلقائي فوري بدون أي رسوم إضافية.
         </p>
+        <p className="text-lg font-semibold text-foreground">{priceRange} for {RENEWAL_DAYS} days</p>
+        <p className="text-sm text-muted-foreground">An exact transfer amount is assigned at checkout.</p>
+        {entryPoint && membership.isPremium && (
+          <Link href={entryPoint.path} className="inline-flex min-h-11 items-center rounded-xl bg-button-primary px-5 font-semibold text-button-text">
+            Continue to {entryPoint.label}
+          </Link>
+        )}
       </header>
 
       {/* Unauthenticated Gate */}
@@ -244,7 +257,7 @@ export default function PremiumCheckoutClient({
           </p>
           <div className="pt-2">
             <Link
-              href="/login?callbackUrl=/premium"
+              href={loginHref}
               className="inline-flex items-center justify-center px-6 py-3 rounded-xl font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 transition-colors"
             >
               Sign in / Create Account
@@ -322,7 +335,7 @@ export default function PremiumCheckoutClient({
                 </p>
               </div>
               <span className="text-xs font-mono px-2.5 py-1 rounded-md bg-[hsl(var(--muted))] text-[hsl(var(--foreground))]">
-                32.01–32.99 EGP / 30d
+                {priceRange} / {RENEWAL_DAYS} days
               </span>
             </div>
 

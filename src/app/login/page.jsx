@@ -14,8 +14,12 @@ function LoginPageContent() {
   const reason = searchParams.get("reason");
 
   const nextPath = useMemo(() => {
-    const nextParam = searchParams.get("next");
-    return nextParam && nextParam.startsWith("/") ? nextParam : "/";
+    const nextParam = searchParams.get("next") ?? searchParams.get("callbackUrl");
+    if (!nextParam || !/^\/(?![\/\\])/.test(nextParam) || /[\\\s]/.test(nextParam)) return "/";
+    const destination = new URL(nextParam, "https://tasally.invalid");
+    return destination.origin === "https://tasally.invalid" && !destination.pathname.startsWith("//")
+      ? destination.pathname + destination.search + destination.hash
+      : "/";
   }, [searchParams]);
 
   useEffect(() => {

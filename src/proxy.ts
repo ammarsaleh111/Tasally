@@ -15,6 +15,26 @@ export function proxy(request: NextRequest) {
   if (!enforceCanonical || requestHost === canonicalHost || !["GET", "HEAD"].includes(request.method)) {
     const headers = new Headers(request.headers);
     headers.set("x-tasally-locale", isArabicRoute(pathname) ? "ar" : "en");
+    if (process.env.NODE_ENV === "production" && request.method === "GET" &&
+        !request.headers.has("rsc") && request.headers.get("accept")?.includes("text/html")) {
+      const nonce = btoa(crypto.randomUUID());
+      const policy = [
+        "default-src 'self'",
+        `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob: https://lh3.googleusercontent.com",
+        "font-src 'self' data:",
+        "connect-src 'self' https://formspree.io https://api.dictionaryapi.dev https://accounts.google.com https://www.googleapis.com",
+        "worker-src 'self'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ].join("; ");
+      // Next extracts the nonce from the forwarded policy for its scripts.
+      headers.set("Content-Security-Policy", policy);
+      const response = NextResponse.next({ request: { headers } });
+      response.headers.set("Content-Security-Policy-Report-Only", policy);
+      return response;
+    }
     return NextResponse.next({ request: { headers } });
   }
 

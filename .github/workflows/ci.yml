@@ -102,7 +102,7 @@ jobs:
           curl -fsS --max-time 15 http://127.0.0.1:3000/api/health -o /dev/null
           API_BASE_URL=http://127.0.0.1:3000 npm run test:api
 
-      - name: Phase 3 browser checks and accessibility baseline
+      - name: Browser journeys and accessibility baseline
         timeout-minutes: 12
         env:
           DATABASE_URL: postgresql://tasally@127.0.0.1:55432/tasally
@@ -112,7 +112,7 @@ jobs:
           set -euo pipefail
           export TASALLY_BROWSER_TOOLS="${RUNNER_TEMP}/tasally-browser-tools"
           npm install --prefix "$TASALLY_BROWSER_TOOLS" --no-save --package-lock=false --no-audit --no-fund playwright@1.56.1 axe-core@4.10.3
-          "$TASALLY_BROWSER_TOOLS/node_modules/.bin/playwright" install --with-deps chromium
+          "$TASALLY_BROWSER_TOOLS/node_modules/.bin/playwright" install --with-deps chromium firefox webkit
           export NEXTAUTH_SECRET="$(openssl rand -hex 32)"
           export TASALLY_SERVER_DATA_DIR="${RUNNER_TEMP}/tasally-browser-data"
           docker exec -u postgres "${{ job.services.postgres.id }}" sh -ec '
@@ -122,6 +122,8 @@ jobs:
             psql -X -U tasally -d postgres -v ON_ERROR_STOP=1 \
               -c "ALTER SYSTEM SET ssl = on" -c "SELECT pg_reload_conf()"
           '
+          export PAYMENT_WEBHOOK_SECRET="$(openssl rand -hex 32)"
+          export TASALLY_BROWSER_ENGINES=chromium,firefox,webkit
           export ADMIN_USERNAME=phase3-admin
           export ADMIN_PASSWORD="$(openssl rand -hex 16)"
           export ADMIN_SECRET="$(openssl rand -hex 32)"
@@ -139,6 +141,7 @@ jobs:
           mkdir -p artifacts/browser-baseline
           status=0
           npm run test:browser:phase3 2>&1 | tee artifacts/browser-baseline/phase3.log || status=$?
+          npm run test:browser:phase45 2>&1 | tee artifacts/browser-baseline/phase45.log || status=$?
           baseline_status=0
           npm run test:browser:baseline || baseline_status=$?
           echo "Browser accessibility baseline exit status: $baseline_status" >> "$GITHUB_STEP_SUMMARY"

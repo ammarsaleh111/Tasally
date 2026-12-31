@@ -7,8 +7,8 @@
  * - Next.js build assets never receive HTML/text fallbacks.
  * - Runtime caches are scoped per build so stale deployments are discarded
  *   when the new worker activates.
- * - The worker does not use skipWaiting() or clients.claim(), which avoids
- *   taking over open tabs that still depend on older chunk hashes.
+ * - Waiting workers activate early only when a user requests the update.
+ *   Keep the prior build assets available for other open tabs.
  */
 
 const WORKER_URL = new URL(self.location.href);
@@ -63,7 +63,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(cleanupOldCaches());
+  event.waitUntil(cleanupOldCaches().then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', (event) => {
@@ -97,7 +97,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (url.pathname.startsWith('/_next/static/')) {
-    event.respondWith(staleWhileRevalidate(request, CACHE_RUNTIME));
+    event.respondWith(serveBuildAsset(request));
     return;
   }
 
@@ -123,6 +123,13 @@ self.addEventListener('sync', (event) => {
 });
 
 self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') {
+    if (event.source?.url && new URL(event.source.url).origin === WORKER_URL.origin) {
+      event.waitUntil(self.skipWaiting());
+    }
+    return;
+  }
+
   if (event.data && event.data.type === 'TRIGGER_SYNC') {
     event.waitUntil(registerSync());
     return;
@@ -150,13 +157,17 @@ async function precacheCore() {
     '/icons/icon-512.png',
     '/icons/maskable-192.png',
     '/icons/maskable-512.png',
+    '/manifest-ar.webmanifest',
+    '/icons/apple-touch-icon-180.png',
   ]);
 }
 
 async function cleanupOldCaches() {
   const keys = await caches.keys();
+  const previousRuntime = keys.filter(key => key.startsWith(`${CACHE_PREFIX}-runtime-`) && key !== CACHE_RUNTIME).at(-1);
   await Promise.all(
     keys
+      .filter((key) => key !== previousRuntime)
       .filter((key) => key.startsWith(`${CACHE_PREFIX}-`) && !KNOWN_CACHES.has(key))
       .map((key) => caches.delete(key))
   );
@@ -248,6 +259,22 @@ async function cacheFirst(request, cacheName) {
   const response = await fetch(request);
   await putInCache(cacheName, request, response);
   return response;
+}
+
+async function serveBuildAsset(request) {
+  // Next's asset paths include a content hash, including across deployments.
+  const keys = await caches.keys();
+  for (const key of [CACHE_RUNTIME, ...keys.filter(key => key.startsWith(`${CACHE_PREFIX}-runtime-`) && key !== CACHE_RUNTIME)]) {
+    const cached = await caches.open(key).then(cache => cache.match(request));
+    if (cached) return cached;
+  }
+  try {
+    const response = await fetch(request);
+    await putInCache(CACHE_RUNTIME, request, response);
+    return response;
+  } catch {
+    return Response.error();
+  }
 }
 
 async function staleWhileRevalidate(request, cacheName) {

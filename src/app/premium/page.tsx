@@ -8,11 +8,25 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Tasally Premium — Vodafone Cash & InstaPay",
+  alternates: { canonical: "/premium" },
   description:
     "Upgrade to Tasally Premium for 30 days using Vodafone Cash or InstaPay with automatic instant verification.",
 };
 
-export default async function PremiumPage() {
+const entryPoints = {
+  crossword: { path: "/games/crossword", label: "Mini Crossword" },
+  spelling: { path: "/games/spelling", label: "Spelling Bee" },
+  strands: { path: "/games/strands", label: "Strands" },
+  groups: { path: "/groups", label: "Groups" },
+  home: { path: "/", label: "Home" },
+} as const;
+
+export default async function PremiumPage({ searchParams }: { searchParams: Promise<{ from?: string | string[] }> }) {
+  const { from } = await searchParams;
+  const entry = typeof from === "string" && Object.prototype.hasOwnProperty.call(entryPoints, from)
+    ? entryPoints[from as keyof typeof entryPoints]
+    : null;
+  const returnTo = entry ? `/premium?from=${encodeURIComponent(from as string)}` : "/premium";
   const session = await auth();
   const userId = session?.user?.id ?? null;
 
@@ -48,6 +62,8 @@ export default async function PremiumPage() {
       <div>
         <PremiumCheckoutClient
           isAuthenticated={Boolean(userId)}
+          loginHref={`/login?next=${encodeURIComponent(returnTo)}`}
+          entryPoint={entry}
           userEmail={session?.user?.email ?? null}
           initialMembership={membership}
           initialActiveOrder={activeOrder}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { absoluteUrl, buildBreadcrumbJsonLd } from "@/lib/seo";
+import { siteSocialImages, absoluteUrl, buildBreadcrumbJsonLd } from "@/lib/seo";
 
 const puzzleCategories = [
   {
@@ -36,12 +36,14 @@ export const metadata: Metadata = {
     "free brain teasers",
   ],
   openGraph: {
+    images: siteSocialImages,
     title: "Free Online Puzzle Games | Tasally",
     description:
       "Play free online puzzle games daily — word puzzles, math challenges, trivia quizzes, and more.",
     url: absoluteUrl("/puzzle-games"),
   },
   twitter: {
+    images: siteSocialImages,
     card: "summary_large_image",
     title: "Free Online Puzzle Games | Tasally",
     description:

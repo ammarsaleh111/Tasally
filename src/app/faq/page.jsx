@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  siteSocialImages,
   absoluteUrl,
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
@@ -13,13 +14,9 @@ export const metadata = {
     "Browse Tasally FAQs for brand, Wordle-like, Connections, Mini Crossword, Numbers, Trivia, and bilingual English/Arabic guidance.",
   alternates: {
     canonical: "/faq",
-    languages: {
-      en: "/faq",
-      ar: "/الأسئلة-الشائعة",
-      "x-default": "/faq",
-    },
   },
   openGraph: {
+    images: siteSocialImages,
     title: "Tasally FAQ — تسالي الأسئلة الشائعة",
     description:
       "All Tasally FAQs in one place, including game-specific questions and Arabic/English sections.",

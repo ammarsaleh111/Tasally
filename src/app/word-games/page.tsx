@@ -1,26 +1,24 @@
 import SeoContentPage from "@/components/seo/SeoContentPage";
-import { absoluteUrl, brandKeywords, siteDescription } from "@/lib/seo";
+import { siteSocialImages, absoluteUrl, brandKeywords, siteDescription } from "@/lib/seo";
 
 export const metadata = {
-  title: "Tasally Word Games — Daily Wordle, Connections & Mini Crossword",
+  title: "Wordle, Connections & Mini Crossword | Tasally",
   description:
     "Play Tasally word games daily: Wordle-style, Connections-style, Mini Crossword, Strands, Spelling Bee, Waffle, and Combinations in one premium puzzle hub.",
   keywords: [...brandKeywords, "tasally word games", "tasally wordle", "tasally crossword", "tasally connections"],
   alternates: {
     canonical: "/word-games",
-    languages: {
-      en: "/word-games",
-      ar: "/العاب-ذكاء-يومية",
-    },
   },
   openGraph: {
-    title: "Tasally Word Games — Daily Wordle, Connections & Mini Crossword",
+    images: siteSocialImages,
+    title: "Wordle, Connections & Mini Crossword | Tasally",
     description: siteDescription,
     url: absoluteUrl("/word-games"),
   },
   twitter: {
+    images: siteSocialImages,
     card: "summary_large_image",
-    title: "Tasally Word Games — Daily Wordle, Connections & Mini Crossword",
+    title: "Wordle, Connections & Mini Crossword | Tasally",
     description: siteDescription,
   },
 };

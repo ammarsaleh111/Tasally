@@ -1,5 +1,5 @@
 import SeoContentPage from "@/components/seo/SeoContentPage";
-import { absoluteUrl, brandKeywords, siteDescriptionArabic, siteDescription } from "@/lib/seo";
+import { siteSocialImages, absoluteUrl, brandKeywords, siteDescriptionArabic, siteDescription } from "@/lib/seo";
 
 export const metadata = {
   title: "العاب ذكاء يومية — تسالي | كلمات ومنطق وأرقام",
@@ -8,17 +8,16 @@ export const metadata = {
   keywords: [...brandKeywords, "العاب ذكاء يومية", "تسالي كلمات", "العاب تسالي"],
   alternates: {
     canonical: "/العاب-ذكاء-يومية",
-    languages: {
-      ar: "/العاب-ذكاء-يومية",
-      en: "/daily-puzzle-games",
-    },
+    languages: { en: "/daily-puzzle-games", ar: "/العاب-ذكاء-يومية", "x-default": "/daily-puzzle-games" },
   },
   openGraph: {
+    images: siteSocialImages,
     title: "العاب ذكاء يومية — تسالي",
     description: siteDescriptionArabic,
     url: absoluteUrl("/العاب-ذكاء-يومية"),
   },
   twitter: {
+    images: siteSocialImages,
     card: "summary_large_image",
     title: "العاب ذكاء يومية — تسالي",
     description: siteDescription,

@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { gzipSync } from 'node:zlib';
+import { readFileSync } from 'node:fs';
 
 const PORT = 3099;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
@@ -21,6 +23,76 @@ async function waitForServer(timeoutMs = 30000) {
   throw new Error('Production server did not start in time');
 }
 
+async function verifyDiscoveryAndBudgets() {
+  const home = await fetch(BASE_URL, { headers: { Accept: 'text/html' } });
+  const html = await home.text();
+  const dictionary = JSON.parse(readFileSync(new URL('../src/data/dictionary/common-english-words.json', import.meta.url)));
+  const markers = dictionary.filter(word => word.length > 12).slice(10, 25);
+  const assets = new Set([...html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+\.(?:js|css))"/g)]
+    .map(match => match[1]));
+  let javascript = 0;
+  let styles = 0;
+  for (const asset of assets) {
+    const response = await fetch(BASE_URL + asset);
+    assert.ok(response.ok, asset);
+    const body = Buffer.from(await response.arrayBuffer());
+    if (asset.endsWith('.js')) {
+      javascript += gzipSync(body).length;
+      assert.ok(!markers.every(marker => body.includes(marker)), `Home eagerly downloads the dictionary via ${asset}`);
+    } else styles += gzipSync(body).length;
+  }
+  assert.ok(javascript > 0 && javascript <= 260 * 1024, `Home JavaScript budget: ${javascript} gzip bytes`);
+  assert.ok(styles > 0 && styles <= 30 * 1024, `Home CSS budget: ${styles} gzip bytes`);
+  console.log(`Cold home assets: ${javascript} B JavaScript and ${styles} B CSS (gzip)`);
+
+  const enforced = home.headers.get('content-security-policy');
+  const reporting = home.headers.get('content-security-policy-report-only');
+  const nonce = reporting?.match(/'nonce-([^']+)'/)?.[1];
+  assert.ok(enforced && !enforced.includes("'unsafe-eval'"));
+  if (!process.env.VERCEL_ENV && process.env.CONTEXT !== 'production') {
+    assert.ok(!enforced.includes('upgrade-insecure-requests'), 'Local production smoke uses HTTP');
+  }
+  assert.ok(nonce && html.includes(`nonce="${nonce}"`), 'Report-only nonce reaches the rendered scripts');
+  assert.equal((html.match(/type="application\/ld\+json"/g) ?? []).length, 1);
+
+  const checkPng = async (path, width, height) => {
+    const response = await fetch(BASE_URL + path);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    assert.ok(response.ok && response.headers.get('content-type')?.startsWith('image/png'));
+    assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], path);
+    assert.equal(bytes.readUInt32BE(16), width, path);
+    assert.equal(bytes.readUInt32BE(20), height, path);
+  };
+  for (const [word, expected] of [['crane', true], ['zzzzz', false]]) {
+    const response = await fetch(BASE_URL + '/api/word-validation', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ word, game: 'wordle' }),
+    });
+    assert.equal((await response.json()).valid, expected, word);
+  }
+  const manifest = await fetch(BASE_URL + '/manifest.webmanifest').then(res => res.json());
+  const arabic = await fetch(BASE_URL + '/manifest-ar.webmanifest').then(res => res.json());
+  assert.equal(manifest.orientation, 'any');
+  assert.equal(arabic.dir, 'rtl');
+  assert.equal(arabic.lang, 'ar');
+  assert.equal(arabic.id, manifest.id);
+  await checkPng(manifest.screenshots[0].src, 1200, 630);
+  await checkPng('/opengraph-image', 1200, 630);
+  await checkPng('/icons/apple-touch-icon-180.png', 180, 180);
+  const sitemap = await fetch(BASE_URL + '/sitemap.xml').then(res => res.text());
+  assert.match(sitemap, /\/premium<\/loc>/);
+  assert.doesNotMatch(sitemap, /\/games\/(crossword|spelling|strands)<\/loc>|month=/);
+  const premium = await fetch(BASE_URL + '/premium?from=crossword').then(res => res.text());
+  assert.match(premium, /rel="canonical" href="https?:\/\/[^"]+\/premium"/);
+  assert.match(premium, /32\.01–32\.99 EGP/);
+  const arabicHome = await fetch(BASE_URL + encodeURI('/تسالي')).then(res => res.text());
+  assert.match(arabicHome, /rel="manifest" href="\/manifest-ar\.webmanifest"/);
+  assert.match(html, /hrefLang="ar" href="https?:\/\/[^"]+\/%D8%AA%D8%B3%D8%A7%D9%84%D9%8A"/);
+  const arabicEnglish = arabicHome.match(/hrefLang="en" href="([^"]+)"/)?.[1];
+  assert.ok(arabicEnglish && new URL(arabicEnglish).pathname === '/', 'Arabic home links back to the English home');
+}
+
 async function main() {
   const server = spawn(
     process.execPath,
@@ -34,6 +106,7 @@ async function main() {
 
   try {
     await waitForServer();
+    await verifyDiscoveryAndBudgets();
 
     const routes = [
       ['/', 200],

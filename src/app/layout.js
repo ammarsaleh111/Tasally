@@ -22,8 +22,6 @@ import {
   siteNameArabic,
   siteUrl,
   brandKeywords,
-  buildWebSiteJsonLd,
-  buildOrganizationJsonLd,
 } from "@/lib/seo";
 import PWARegister from "@/components/PWARegister";
 import { getBuildVersion } from "@/lib/buildVersion";
@@ -57,8 +55,8 @@ export const viewport = {
 export const metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Tasally (تسالي) — Daily Brain Games Platform",
-    template: "%s | Tasally | Daily Puzzle & Brain Games",
+    default: "Tasally — Daily Puzzle Games",
+    template: "%s",
   },
   description: siteDescription,
   applicationName: `${siteName} (${siteNameArabic})`,
@@ -66,14 +64,6 @@ export const metadata = {
   creator: siteName,
   publisher: siteName,
   keywords: brandKeywords,
-  alternates: {
-    canonical: "/",
-    languages: {
-      en: "/",
-      ar: "/تسالي",
-      "x-default": "/",
-    },
-  },
   openGraph: {
     type: "website",
     url: siteUrl,
@@ -84,7 +74,7 @@ export const metadata = {
     description: siteDescription,
     images: [
       {
-        url: "/opengraph-image",
+        url: "/opengraph-image.png",
         width: 1200,
         height: 630,
         alt: "Tasally daily puzzle & brain games",
@@ -95,10 +85,10 @@ export const metadata = {
     card: "summary_large_image",
     title: "Tasally (تسالي) — Daily Brain Games Platform",
     description: siteDescription,
-    images: ["/twitter-image"],
+    images: ["/opengraph-image.png"],
   },
   verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "Bj4vWtesvRNecM3vXkvZwZwBCWm96NFT5j2IZ0RooYw",
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
     other: {
       "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION || undefined,
       yandex: process.env.NEXT_PUBLIC_YANDEX_SITE_VERIFICATION || undefined,
@@ -111,7 +101,7 @@ export const metadata = {
   // PWA
   manifest: '/manifest.webmanifest',
   icons: {
-    apple: '/icons/maskable-192.png',
+    apple: [{ url: '/icons/apple-touch-icon-180.png', sizes: '180x180', type: 'image/png' }],
     icon: [
       { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
       { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -147,8 +137,6 @@ export const metadata = {
 export default async function RootLayout({ children }) {
   const isArabic = (await headers()).get("x-tasally-locale") === "ar";
   const lang = isArabic ? "ar" : "en";
-  const webSiteJsonLd = buildWebSiteJsonLd();
-  const organizationJsonLd = buildOrganizationJsonLd();
   const buildVersion = getBuildVersion();
 
   return (
@@ -156,14 +144,6 @@ export default async function RootLayout({ children }) {
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${cairo.variable} antialiased bg-background text-foreground transition-colors duration-300`}
       >
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
-        />
         <DocumentLocale />
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:inset-s-4 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-background focus:px-4 focus:py-3 focus:text-foreground">
           {isArabic ? "انتقل إلى المحتوى" : "Skip to content"}
